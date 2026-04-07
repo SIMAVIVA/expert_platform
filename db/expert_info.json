@@ -1,0 +1,53 @@
+[
+  {
+    "id": 1,
+    "user_id": 2,
+    "real_name": "张专家",
+    "gender": null,
+    "phone": "13898188888",
+    "email": "expert1@example.com",
+    "organization": "XX大学",
+    "position": "教授级高工",
+    "research_field": "人工智能",
+    "expertise_areas": null,
+    "past_cases": null,
+    "bio": "从事计算机系统结构研究20年，专注于高性能计算、分布式系统领域。",
+    "avatar_url": "/uploads/avatars/a33714e7340c47e8a8af7ce9e99ceb25_jpg",
+    "create_time": "12/1/2026 15:51:21",
+    "update_time": "27/2/2026 21:33:06"
+  },
+  {
+    "id": 2,
+    "user_id": 3,
+    "real_name": "李专家",
+    "gender": null,
+    "phone": null,
+    "email": "expert2@example.com",
+    "organization": "XX研究院",
+    "position": "高级工程师",
+    "research_field": "大数据",
+    "expertise_areas": null,
+    "past_cases": null,
+    "bio": null,
+    "avatar_url": null,
+    "create_time": "12/1/2026 15:51:21",
+    "update_time": "12/1/2026 15:51:21"
+  },
+  {
+    "id": 3,
+    "user_id": 4,
+    "real_name": "21155",
+    "gender": null,
+    "phone": "211",
+    "email": "211@qq.com",
+    "organization": "211",
+    "position": "初级工程师",
+    "research_field": "计算机科学与技术",
+    "expertise_areas": null,
+    "past_cases": null,
+    "bio": "从事计算机系统结构研究20年，专注于高性能计算、分布式系统领域。",
+    "avatar_url": "/uploads/avatars/348da0730e2c4323ad8a26ad5ecda9d6_A.png",
+    "create_time": "27/2/2026 19:41:26",
+    "update_time": "27/2/2026 20:29:47"
+  }
+]

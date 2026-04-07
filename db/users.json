@@ -1,0 +1,54 @@
+[
+  {
+    "id": 1,
+    "username": "admin",
+    "password": "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9",
+    "role": "admin",
+    "status": "enabled",
+    "level": 5,
+    "qualification_status": "pending",
+    "last_login_time": null,
+    "last_login_ip": null,
+    "create_time": "12/1/2026 15:51:21",
+    "update_time": "12/1/2026 15:51:21"
+  },
+  {
+    "id": 2,
+    "username": "expert1",
+    "password": "34a6c1a9600377c8dc05ea00380f406fb52e8104e921dc6bd5869bfdf1516164",
+    "role": "expert",
+    "status": "enabled",
+    "level": 3,
+    "qualification_status": "approved",
+    "last_login_time": null,
+    "last_login_ip": null,
+    "create_time": "12/1/2026 15:51:21",
+    "update_time": "28/2/2026 12:06:17"
+  },
+  {
+    "id": 3,
+    "username": "expert2",
+    "password": "34a6c1a9600377c8dc05ea00380f406fb52e8104e921dc6bd5869bfdf1516164",
+    "role": "expert",
+    "status": "enabled",
+    "level": 2,
+    "qualification_status": "pending",
+    "last_login_time": null,
+    "last_login_ip": null,
+    "create_time": "12/1/2026 15:51:21",
+    "update_time": "12/1/2026 15:51:21"
+  },
+  {
+    "id": 4,
+    "username": "211",
+    "password": "a1c445c41fb1a61eee800a11955eb8761c2334ca303c373a10ddabdae7fd68f7",
+    "role": "expert",
+    "status": "enabled",
+    "level": 1,
+    "qualification_status": "pending",
+    "last_login_time": null,
+    "last_login_ip": null,
+    "create_time": "27/2/2026 19:41:26",
+    "update_time": "27/2/2026 19:41:26"
+  }
+]

@@ -1,0 +1,769 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>智能决策系统 - 专家交互端</title>
+  <!-- AdminLTE 核心CSS（本地优先） -->
+  <link rel="stylesheet" href="/static/css/adminlte.min.css"
+        onerror="this.onerror=null;this.href='/static/css/adminlte.min.css'">
+  <!-- Font Awesome 图标 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- CSS加载失败回退（延迟加载备用CDN） -->
+  <script>
+    // 延迟加载CSS备用CDN，如果主CDN失败，备用CDN会生效
+    setTimeout(function() {
+      // 检查页面是否正常渲染（通过检查AdminLTE特有类）
+      const testWrapper = document.querySelector('.wrapper');
+      if (!testWrapper || window.getComputedStyle(testWrapper).display === 'none') {
+        // 可能CSS未加载，添加备用CDN
+        const adminLTELink = document.createElement('link');
+        adminLTELink.rel = 'stylesheet';
+        adminLTELink.href = 'https://unpkg.com/admin-lte@3.2/dist/css/adminlte.min.css';
+        document.head.appendChild(adminLTELink);
+        
+        const fontAwesomeLink = document.createElement('link');
+        fontAwesomeLink.rel = 'stylesheet';
+        fontAwesomeLink.href = 'https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css';
+        document.head.appendChild(fontAwesomeLink);
+      }
+    }, 2000);
+  </script>
+  <!-- jQuery/Bootstrap/AdminLTE/Chart（本地优先） -->
+  <script src="/static/vendor/jquery/jquery-3.7.1.min.js"
+          onerror="this.onerror=null;this.src='/static/vendor/jquery/jquery-3.7.1.min.js'"></script>
+  <script src="/static/vendor/bootstrap/bootstrap.bundle-4.6.2.min.js"
+          onerror="this.onerror=null;this.src='https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.6.2/js/bootstrap.bundle.min.js'"></script>
+  <script src="/static/js/adminlte.min.js"
+          onerror="this.onerror=null;this.src='/static/js/adminlte.min.js'"></script>
+  <script src="/static/vendor/chart/chart.umd-4.4.8.min.js" defer
+          onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js'"></script>
+  <!-- 资源加载检测脚本 -->
+  <script>
+    // 检测关键资源是否加载成功，如果失败则尝试备用CDN
+    (function checkResourceLoading() {
+      const checkInterval = setInterval(function() {
+        // 检查jQuery
+        if (typeof jQuery === 'undefined' && typeof $ === 'undefined') {
+          // jQuery未加载，尝试备用CDN
+          const jqScript = document.createElement('script');
+          jqScript.src = 'https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js';
+          jqScript.onerror = function() {
+            // 如果备用CDN也失败，尝试另一个
+            this.src = 'https://unpkg.com/jquery@3.7.1/dist/jquery.min.js';
+          };
+          document.head.appendChild(jqScript);
+        }
+        
+        // 检查Bootstrap
+        if (typeof bootstrap === 'undefined' && typeof jQuery !== 'undefined') {
+          const bsScript = document.createElement('script');
+          bsScript.src = 'https://unpkg.com/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js';
+          document.head.appendChild(bsScript);
+        }
+        
+        // 如果关键库都已加载，清除检查
+        if ((typeof jQuery !== 'undefined' || typeof $ !== 'undefined') && 
+            (typeof bootstrap !== 'undefined' || typeof jQuery === 'undefined')) {
+          clearInterval(checkInterval);
+        }
+      }, 500);
+      
+      // 10秒后停止检查
+      setTimeout(function() {
+        clearInterval(checkInterval);
+      }, 10000);
+    })();
+  </script>
+  <!-- 公共样式 -->
+  <link rel="stylesheet" href="css/common.css">
+  <!-- 公共JS -->
+  <script src="js/api.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/expert-api.js"></script>
+  <script src="js/sidebar.js"></script>
+  <script src="js/expert-sidebar.js"></script>
+  
+  <style>
+    /* 浅色主题定制 */
+    body {
+      background-color: #f8f9fa;
+      color: #212529;
+    }
+    
+    .main-sidebar {
+      background-color: #ffffff;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+    }
+    .brand-link {
+      background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+      border-bottom: 1px solid #e9ecef;
+    }
+    .nav-sidebar .nav-link {
+      color: #495057;
+      border-radius: 4px;
+      margin: 2px 10px;
+    }
+    .nav-sidebar .nav-link:hover {
+      background-color: #e9ecef;
+      color: #212529;
+    }
+    .nav-sidebar .nav-link.active {
+      background-color: #4e73df;
+      color: #fff;
+    }
+    
+    .main-header {
+      background-color: #ffffff;
+      border-bottom: 1px solid #e9ecef;
+    }
+    .main-header .navbar-nav .nav-link {
+      color: #495057;
+    }
+    
+    .content-wrapper {
+      background-color: #f8f9fa;
+      padding: 20px 15px;
+    }
+  </style>
+</head>
+
+<body class="hold-transition sidebar-mini layout-fixed">
+<div class="wrapper">
+
+  <!-- 顶部导航栏 -->
+  <nav class="main-header navbar navbar-expand navbar-white navbar-light">
+    <ul class="navbar-nav">
+      <li class="nav-item">
+        <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+      </li>
+    </ul>
+
+    <ul class="navbar-nav ml-auto">
+      <li class="nav-item dropdown">
+        <a class="nav-link" data-toggle="dropdown" href="#">
+          <i class="far fa-bell"></i>
+          <span class="badge badge-warning navbar-badge" id="notification-count">0</span>
+        </a>
+        <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
+          <span class="dropdown-item dropdown-header">通知消息</span>
+          <div class="dropdown-divider"></div>
+          <div id="notification-list">
+            <a href="#" class="dropdown-item text-center text-muted">暂无通知</a>
+          </div>
+        </div>
+      </li>
+      
+      <li class="nav-item dropdown user-menu">
+        <a class="nav-link" data-toggle="dropdown" href="#">
+          <img src="https://adminlte.io/themes/v3/dist/img/user2-160x160.jpg" class="user-image img-circle elevation-2" alt="User Image">
+          <span class="d-none d-md-inline" id="user-name">专家</span>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
+          <li class="user-header bg-primary">
+            <img src="https://adminlte.io/themes/v3/dist/img/user2-160x160.jpg" class="img-circle elevation-2" alt="User Image">
+            <p id="user-info">
+              专家用户
+              <small>专家端</small>
+            </p>
+          </li>
+          <li class="user-body">
+            <div class="row">
+              <div class="col-4 text-center">
+                <a href="expert/information.html">个人信息</a>
+              </div>
+              <div class="col-4 text-center">
+                <a href="#" onclick="loadTasks()">我的任务</a>
+              </div>
+              <div class="col-4 text-center">
+                <a href="#">我的团队</a>
+              </div>
+            </div>
+          </li>
+          <li class="user-footer">
+            <a href="#" class="btn btn-default btn-flat">个人设置</a>
+            <a href="#" class="btn btn-default btn-flat float-right" onclick="handleLogout()">退出登录</a>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- 侧边栏 - 由 expert-sidebar.js 自动生成 -->
+  <aside class="main-sidebar sidebar-light-primary elevation-4" id="expert-sidebar-placeholder">
+    <!-- 侧边栏内容将由 JavaScript 动态生成 -->
+  </aside>
+
+  <!-- 内容区域 -->
+  <div class="content-wrapper">
+    <div class="content-header">
+      <div class="container-fluid">
+        <div class="row mb-2">
+          <div class="col-sm-6">
+            <h1 class="m-0">专家仪表盘</h1>
+          </div>
+          <div class="col-sm-6">
+            <ol class="breadcrumb float-sm-right">
+              <li class="breadcrumb-item"><a href="#">首页</a></li>
+              <li class="breadcrumb-item active">仪表盘</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="content">
+      <div class="container-fluid">
+        <!-- 数据概览卡片 -->
+        <div class="row">
+          <div class="col-lg-3 col-6">
+            <div class="small-box bg-info">
+              <div class="inner">
+                <h3 id="completed-tasks">0</h3>
+                <p>已完成任务</p>
+              </div>
+              <div class="icon">
+                <i class="fas fa-clipboard-check"></i>
+              </div>
+              <a href="/expert/tasks.html?status=completed" class="small-box-footer">查看详情 <i class="fas fa-arrow-circle-right"></i></a>
+            </div>
+          </div>
+          <div class="col-lg-3 col-6">
+            <div class="small-box bg-success">
+              <div class="inner">
+                <h3 id="adoption-rate">0<span style="font-size: 20px">%</span></h3>
+                <p>决策采纳率</p>
+              </div>
+              <div class="icon">
+                <i class="fas fa-chart-line"></i>
+              </div>
+              <a href="/expert/decisions.html?status=published" class="small-box-footer">查看详情 <i class="fas fa-arrow-circle-right"></i></a>
+            </div>
+          </div>
+          <div class="col-lg-3 col-6">
+            <div class="small-box bg-warning">
+              <div class="inner">
+                <h3 id="pending-tasks">0</h3>
+                <p>待处理任务</p>
+              </div>
+              <div class="icon">
+                <i class="fas fa-tasks"></i>
+              </div>
+              <a href="/expert/tasks.html?status=pending" class="small-box-footer">立即处理 <i class="fas fa-arrow-circle-right"></i></a>
+            </div>
+          </div>
+          <div class="col-lg-3 col-6">
+            <div class="small-box bg-danger">
+              <div class="inner">
+                <h3 id="unread-messages">0</h3>
+                <p>未读消息</p>
+              </div>
+              <div class="icon">
+                <i class="fas fa-comments"></i>
+              </div>
+              <a href="/expert/message.html" class="small-box-footer">查看消息 <i class="fas fa-arrow-circle-right"></i></a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 图表和任务列表 -->
+        <div class="row">
+          <div class="col-md-8">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  <i class="fas fa-chart-pie mr-1"></i>
+                  任务完成趋势
+                </h3>
+              </div>
+              <div class="card-body">
+                <div class="chart">
+                  <canvas id="taskChart" style="min-height: 250px; height: 250px; max-height: 250px; max-width: 100%;"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- 待处理任务 -->
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  <i class="fas fa-clipboard-list mr-1"></i>
+                  待处理任务
+                </h3>
+              </div>
+              <div class="card-body p-0">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th style="width: 10px">#</th>
+                      <th>任务名称</th>
+                      <th>类型</th>
+                      <th>发布时间</th>
+                      <th style="width: 120px">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="task-list">
+                    <tr>
+                      <td colspan="5" class="text-center text-muted">加载中...</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="card card-primary card-outline">
+              <div class="card-body box-profile">
+                <div class="text-center">
+                  <img class="profile-user-img img-fluid img-circle"
+                       src="https://adminlte.io/themes/v3/dist/img/user2-160x160.jpg"
+                       alt="User profile picture">
+                </div>
+                <h3 class="profile-username text-center" id="profile-name">专家用户</h3>
+                <p class="text-muted text-center">专家端</p>
+                <ul class="list-group list-group-unbordered mb-3">
+                  <li class="list-group-item">
+                    <b>完成任务</b> <a class="float-right" id="profile-completed">0</a>
+                  </li>
+                  <li class="list-group-item">
+                    <b>决策采纳率</b> <a class="float-right" id="profile-rate">0%</a>
+                  </li>
+                  <li class="list-group-item">
+                    <b>好友</b> <a class="float-right">0</a>
+                  </li>
+                </ul>
+                <a href="expert/information.html" class="btn btn-primary btn-block"><b>编辑个人信息</b></a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+// 趋势图 Chart.js 实例（用于销毁/重建）
+let expertTrendsChart = null;
+
+// 页面加载时检查登录状态（异步，不阻塞）
+(function() {
+    // 立即显示页面结构，不等待验证
+    const user = getLoginUser();
+    if (user) {
+        // 快速更新用户信息显示
+        const userNameEl = document.getElementById('user-name');
+        const profileNameEl = document.getElementById('profile-name');
+        if (userNameEl) userNameEl.textContent = (user.real_name || user.name || user.username) || '专家';
+        if (profileNameEl) profileNameEl.textContent = (user.real_name || user.name || user.username) || '专家用户';
+    }
+    
+    // 异步验证登录状态（不阻塞页面渲染）
+    setTimeout(() => {
+        if (!checkAuth()) {
+            return;
+        }
+        
+        // 加载用户信息
+        loadUserInfo();
+    }, 0);
+    
+    // 延迟加载数据，避免阻塞页面渲染
+    const loadData = () => {
+        if (!checkAuth()) return;
+        // 加载任务列表
+        loadTasks();
+        
+        // 加载卡片数据（完成数/采纳率/未读消息等）
+        loadDashboardCards();
+        
+        // 初始化趋势图（使用真实统计接口）
+        initChart();
+    };
+    
+    // 延迟更长时间，确保页面完全渲染
+    if (window.requestIdleCallback) {
+        requestIdleCallback(loadData, { timeout: 2000 });
+    } else {
+        // 延迟1秒执行，确保页面已渲染
+        setTimeout(loadData, 1000);
+    }
+})();
+
+// 加载用户信息（优化：使用缓存，避免重复DOM操作）
+function loadUserInfo() {
+    const user = getLoginUser();
+    if (!user) return;
+    
+    const username = (user.real_name || user.name || user.username) || '专家用户';
+    const userNameEl = document.getElementById('user-name');
+    const sidebarUserNameEl = document.getElementById('sidebar-user-name');
+    const profileNameEl = document.getElementById('profile-name');
+    const userInfoEl = document.getElementById('user-info');
+    
+    // 批量更新，减少重排
+    if (userNameEl && userNameEl.textContent !== username) {
+        userNameEl.textContent = username;
+    }
+    if (sidebarUserNameEl && sidebarUserNameEl.textContent !== username) {
+        sidebarUserNameEl.textContent = username;
+    }
+    if (profileNameEl && profileNameEl.textContent !== username) {
+        profileNameEl.textContent = username;
+    }
+    if (userInfoEl) {
+        userInfoEl.innerHTML = `${username}<small>专家端</small>`;
+    }
+}
+
+// 加载任务列表
+async function loadTasks() {
+    try {
+        // 显示加载状态
+        const tbody = document.getElementById('task-list');
+        if (tbody) {
+            tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted"><i class="fas fa-spinner fa-spin mr-2"></i>加载中...</td></tr>';
+        }
+        
+        // 只获取待处理任务，减少数据量
+        const result = await getTaskList(1, 10, 'pending');
+        if (result && result.code === 200) {
+            const data = result.data || {};
+            const tasks = data.list || [];
+            renderTaskList(tasks);
+            
+            // 待处理任务总数（不是仅当前页数量）
+            const pendingTotal = Number(data.total) || tasks.length || 0;
+            const pendingEl = document.getElementById('pending-tasks');
+            if (pendingEl) pendingEl.textContent = pendingTotal;
+
+            // 兼容旧页面元素（当前页面通常没有该 badge，做 null-check）
+            const taskCountEl = document.getElementById('task-count');
+            if (taskCountEl) taskCountEl.textContent = pendingTotal;
+        } else {
+            if (tbody) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">暂无待处理任务</td></tr>';
+            }
+            // 不显示错误提示，避免干扰用户
+            console.debug('获取任务列表失败：', result?.msg);
+        }
+    } catch (error) {
+        console.error('加载任务失败：', error);
+        const tbody = document.getElementById('task-list');
+        if (tbody) {
+            tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">加载失败，请稍后刷新</td></tr>';
+        }
+    }
+}
+
+// 渲染任务列表
+function renderTaskList(tasks) {
+    const tbody = document.getElementById('task-list');
+    if (!tasks || tasks.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">暂无待处理任务</td></tr>';
+        return;
+    }
+    
+    tbody.innerHTML = tasks.map((task, index) => {
+        const statusBadge = getStatusBadge(task.status);
+        return `
+            <tr>
+                <td>${index + 1}</td>
+                <td>${escapeHtml(task.title)}</td>
+                <td>${statusBadge}</td>
+                <td>${formatDate(task.create_time)}</td>
+                <td>
+                    <div class="btn-group">
+                        <a href="expert/task-detail.html?id=${task.id}" class="btn btn-sm btn-info">查看</a>
+                        ${task.status === 'pending' ? `
+                            <button type="button" class="btn btn-sm btn-success" onclick="handleAcceptTask(${task.id})">接收</button>
+                            <button type="button" class="btn btn-sm btn-danger" onclick="handleRejectTask(${task.id})">拒绝</button>
+                        ` : task.status === 'in_progress' ? `
+                            <a href="expert/task-handle.html?id=${task.id}" class="btn btn-sm btn-primary">处理</a>
+                        ` : ''}
+                    </div>
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
+// 获取状态徽章
+function getStatusBadge(status) {
+    const badges = {
+        'pending': '<span class="badge bg-warning">待处理</span>',
+        'in_progress': '<span class="badge bg-info">进行中</span>',
+        'completed': '<span class="badge bg-success">已完成</span>',
+        'cancelled': '<span class="badge bg-secondary">已取消</span>'
+    };
+    return badges[status] || '<span class="badge bg-secondary">未知</span>';
+}
+
+// 加载仪表盘卡片数据（完成数/采纳率/未读消息）
+async function loadDashboardCards() {
+    try {
+        const [completedRes, totalDecisionRes, adoptedDecisionRes, messageStatsRes] = await Promise.all([
+            // completed 的 total 用于“已完成任务”
+            getTaskList(1, 1, 'completed'),
+            // 决策总数
+            getDecisionList(1, 1, ''),
+            // 已采纳决策数（以已发布作为采纳口径）
+            getDecisionList(1, 1, 'published'),
+            getMessageStats()
+        ]);
+        
+        const completedTotal = Number(completedRes?.data?.total) || 0;
+        const completedEl = document.getElementById('completed-tasks');
+        if (completedEl) completedEl.textContent = completedTotal;
+        const profileCompletedEl = document.getElementById('profile-completed');
+        if (profileCompletedEl) profileCompletedEl.textContent = completedTotal;
+        
+        // 采纳率 = 已采纳决策数 / 决策总数
+        const totalDecisions = Number(totalDecisionRes?.data?.total) || 0;
+        const adoptedDecisions = Number(adoptedDecisionRes?.data?.total) || 0;
+        const adoptionRounded = totalDecisions > 0
+            ? Math.round((adoptedDecisions / totalDecisions) * 10000) / 100
+            : 0;
+        
+        const adoptionEl = document.getElementById('adoption-rate');
+        if (adoptionEl) {
+            adoptionEl.innerHTML = `${adoptionRounded}<span style="font-size: 20px">%</span>`;
+        }
+        const profileRateEl = document.getElementById('profile-rate');
+        if (profileRateEl) profileRateEl.textContent = `${adoptionRounded}%`;
+        
+        // 未读消息数
+        const unread = Number(messageStatsRes?.data?.unread) || 0;
+        const unreadEl = document.getElementById('unread-messages');
+        if (unreadEl) unreadEl.textContent = unread;
+    } catch (error) {
+        console.error('加载仪表盘卡片失败：', error);
+    }
+}
+
+// 更新任务统计
+function updateTaskStats(tasks) {
+    const completed = tasks.filter(t => t.status === 'completed').length;
+    const pending = tasks.filter(t => t.status === 'pending').length;
+    
+    document.getElementById('completed-tasks').textContent = completed;
+    document.getElementById('pending-tasks').textContent = pending;
+    document.getElementById('task-count').textContent = pending;
+    document.getElementById('profile-completed').textContent = completed;
+    
+    // 计算采纳率（模拟数据）
+    const adoptionRate = tasks.length > 0 ? Math.round((completed / tasks.length) * 100) : 0;
+    document.getElementById('adoption-rate').innerHTML = `${adoptionRate}<span style="font-size: 20px">%</span>`;
+    document.getElementById('profile-rate').textContent = `${adoptionRate}%`;
+}
+
+// 接收任务
+async function handleAcceptTask(taskId) {
+    if (!confirm('确定要接受这个任务吗？')) {
+        return;
+    }
+    
+    try {
+        const result = await acceptTask(taskId);
+        if (result.code === 200) {
+            showToast('任务接受成功', 'success');
+            loadTasks();
+        } else {
+            showToast(result.msg || '接受任务失败', 'danger');
+        }
+    } catch (error) {
+        console.error('接受任务失败：', error);
+        showToast(error.message || '接受任务失败', 'danger');
+    }
+}
+
+// 拒绝任务
+async function handleRejectTask(taskId) {
+    if (!confirm('确定要拒绝这个任务吗？')) {
+        return;
+    }
+    
+    try {
+        const result = await rejectTask(taskId);
+        if (result.code === 200) {
+            showToast('任务已拒绝', 'info');
+            loadTasks();
+        } else {
+            showToast(result.msg || '拒绝任务失败', 'danger');
+        }
+    } catch (error) {
+        console.error('拒绝任务失败：', error);
+        showToast(error.message || '拒绝任务失败', 'danger');
+    }
+}
+
+// 初始化图表（延迟加载Chart.js）
+function initChart() {
+    const canvas = document.getElementById('taskChart');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    
+    const endDate = new Date();
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - 29);
+    const startStr = startDate.toISOString().split('T')[0];
+    const endStr = endDate.toISOString().split('T')[0];
+    
+    // 先拉取数据，后渲染（避免 Chart 未加载时重复请求）
+    (async () => {
+        try {
+            const res = await getWorkTrends('day', startStr, endStr);
+            const trends = res?.data || [];
+            
+            const labels = trends.map(i => i.date);
+            const taskReceived = trends.map(i => Number(i.task_received) || 0);
+            const taskCompleted = trends.map(i => Number(i.task_completed) || 0);
+            const decisionSubmitted = trends.map(i => Number(i.decision_submitted) || 0);
+
+            const renderWhenReady = (attemptsLeft = 20) => {
+                if (typeof Chart === 'undefined') {
+                    if (attemptsLeft <= 0) {
+                        console.error('Chart.js未加载（已重试多次仍失败）！');
+                        return;
+                    }
+                    setTimeout(() => renderWhenReady(attemptsLeft - 1), 200);
+                    return;
+                }
+                
+                try {
+                    if (expertTrendsChart) expertTrendsChart.destroy();
+                    expertTrendsChart = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels,
+                            datasets: [
+                                {
+                                    label: '任务接收数',
+                                    data: taskReceived,
+                                    borderColor: '#36b9cc',
+                                    backgroundColor: 'rgba(54, 185, 204, 0.1)',
+                                    tension: 0.3,
+                                    fill: true
+                                },
+                                {
+                                    label: '任务完成数',
+                                    data: taskCompleted,
+                                    borderColor: '#4e73df',
+                                    backgroundColor: 'rgba(78, 115, 223, 0.1)',
+                                    tension: 0.3,
+                                    fill: true
+                                },
+                                {
+                                    label: '决策提交数',
+                                    data: decisionSubmitted,
+                                    borderColor: '#f6c23e',
+                                    backgroundColor: 'rgba(246, 194, 62, 0.1)',
+                                    tension: 0.3,
+                                    fill: true
+                                }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    display: true,
+                                    position: 'top'
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true
+                                }
+                            }
+                        }
+                    });
+                } catch (error) {
+                    console.debug('图表初始化失败（非关键）：', error);
+                }
+            };
+            
+            renderWhenReady();
+        } catch (error) {
+            console.error('加载趋势数据失败：', error);
+        }
+    })();
+}
+
+// 退出登录
+function handleLogout() {
+    if (confirm('确定要退出登录吗？')) {
+        logout();
+    }
+}
+
+// 检查关键库是否加载成功
+(function checkLibraries() {
+    const errors = [];
+    
+    // 检查jQuery
+    if (typeof jQuery === 'undefined' && typeof $ === 'undefined') {
+        errors.push('jQuery 未加载');
+    }
+    
+    // 检查Bootstrap
+    if (typeof bootstrap === 'undefined') {
+        errors.push('Bootstrap 未加载');
+    }
+    
+    // 如果有错误，显示提示
+    if (errors.length > 0) {
+        console.error('资源加载失败:', errors);
+        // 延迟显示错误，避免阻塞页面渲染
+        setTimeout(() => {
+            const errorMsg = document.createElement('div');
+            errorMsg.className = 'alert alert-danger';
+            errorMsg.style.cssText = 'position: fixed; top: 0; left: 0; right: 0; z-index: 9999; margin: 0; border-radius: 0;';
+            errorMsg.innerHTML = `
+                <strong>资源加载失败！</strong> 请检查网络连接或刷新页面重试。
+                <button type="button" class="close" onclick="this.parentElement.remove()">
+                    <span>&times;</span>
+                </button>
+            `;
+            document.body.insertBefore(errorMsg, document.body.firstChild);
+        }, 2000);
+    }
+})();
+
+// 修复AdminLTE treeview菜单链接跳转问题
+(function initAdminLTE() {
+    // 等待jQuery加载
+    function waitForJQuery() {
+        if (typeof jQuery !== 'undefined' && typeof $ !== 'undefined') {
+            jQuery(document).ready(function($) {
+                // 对于有子菜单的菜单项，允许点击链接跳转
+                $('.nav-sidebar .nav-link[href!="#"]').on('click', function(e) {
+                    // 如果链接不是 #，允许正常跳转
+                    if ($(this).attr('href') !== '#' && $(this).attr('href') !== '') {
+                        // 不阻止默认行为，允许跳转
+                        return true;
+                    }
+                });
+                
+                // 确保没有子菜单的菜单项可以正常跳转
+                $('.nav-sidebar .nav-item:not(:has(.nav-treeview)) .nav-link').on('click', function(e) {
+                    if ($(this).attr('href') !== '#' && $(this).attr('href') !== '') {
+                        window.location.href = $(this).attr('href');
+                    }
+                });
+            });
+        } else {
+            // jQuery未加载，延迟重试
+            setTimeout(waitForJQuery, 100);
+        }
+    }
+    waitForJQuery();
+})();
+</script>
+</body>
+</html>
+
+
+

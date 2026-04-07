@@ -1,0 +1,13 @@
+%%{init: {"theme":"default","themeVariables":{"fontFamily":"SimSun, Microsoft YaHei, Arial","fontSize":"14px"}}}%%
+sequenceDiagram
+  participant M as 管理员
+  participant AF as 管理端前端
+  participant API as 后端服务
+  participant DB as 数据库
+  M->>AF: 创建、修改或删除模板
+  AF->>API: 提交模板查询或写入请求
+  API->>API: 校验模板字段与引用关系
+  API->>DB: 查询或更新 decision_templates
+  DB-->>API: 返回模板记录或处理结果
+  API-->>AF: 返回模板详情与操作结果
+  AF-->>M: 展示模板最新状态

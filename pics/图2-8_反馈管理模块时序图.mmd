@@ -1,0 +1,16 @@
+%%{init: {"theme":"default","themeVariables":{"fontFamily":"SimSun, Microsoft YaHei, Arial","fontSize":"14px"}}}%%
+sequenceDiagram
+  participant M as 管理员
+  participant AF as 管理端前端
+  participant API as 后端服务
+  participant DB as 数据库
+  M->>AF: 针对决策录入反馈与评分
+  AF->>API: 提交新增反馈请求
+  API->>DB: 写入 decision_feedback
+  DB-->>API: 返回反馈编号
+  API-->>AF: 返回新增结果
+  M->>AF: 调整效果指数或回复反馈
+  AF->>API: 提交效果指数更新或反馈回复请求
+  API->>DB: 更新 decisions.effect_index 或 feedback.reply_content
+  DB-->>API: 确认更新
+  API-->>AF: 返回处理结果

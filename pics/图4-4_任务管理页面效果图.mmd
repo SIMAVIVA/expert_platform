@@ -1,0 +1,13 @@
+%%{init: {"theme":"default","themeVariables":{"fontFamily":"SimSun, Microsoft YaHei, Arial","fontSize":"14px"}}}%%
+flowchart LR
+  subgraph Page["任务管理页面结构"]
+    Search[任务筛选区]
+    Table[任务列表]
+    Form[发布任务表单]
+    Attach[附件上传区]
+    Assign[手动/自动分发设置]
+  end
+  Search --> Table
+  Table --> Form
+  Form --> Attach
+  Form --> Assign

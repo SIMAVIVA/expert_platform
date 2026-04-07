@@ -1,0 +1,16 @@
+%%{init: {"theme":"default","themeVariables":{"fontFamily":"SimSun, Microsoft YaHei, Arial","fontSize":"14px"}}}%%
+sequenceDiagram
+  participant M as 管理员
+  participant AF as 管理端前端
+  participant API as 后端服务
+  participant DB as 数据库
+  M->>AF: 查看预警、日志或通知列表
+  AF->>API: 提交查询条件
+  API->>API: 解析筛选项并校验管理员权限
+  API->>DB: 查询 warnings、warning_rules、operation_logs、system_logs、admin_notifications
+  DB-->>API: 返回匹配记录
+  API-->>AF: 返回监控与通知数据
+  M->>AF: 处理预警或标记通知已读
+  AF->>API: 提交处置请求
+  API->>DB: 更新预警状态或通知状态
+  DB-->>API: 确认更新

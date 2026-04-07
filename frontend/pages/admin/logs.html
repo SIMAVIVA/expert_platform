@@ -1,0 +1,1138 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>系统日志 - 管理员端</title>
+  <!-- AdminLTE 核心CSS -->
+  <link rel="stylesheet" href="/static/css/adminlte.min.css">
+  <!-- Font Awesome 图标 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- jQuery -->
+  <script src="/static/vendor/jquery/jquery-3.7.1.min.js"></script>
+  <!-- Bootstrap JS -->
+  <script src="/static/vendor/bootstrap/bootstrap.bundle-4.6.2.min.js"></script>
+  <!-- AdminLTE JS -->
+  <script src="/static/js/adminlte.min.js"></script>
+  <!-- 公共样式 -->
+  <link rel="stylesheet" href="../css/common.css">
+  <!-- 公共JS -->
+  <script src="../js/api.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/admin-api.js"></script>
+  
+  <style>
+    body {
+      background-color: #f8f9fa;
+      color: #212529;
+    }
+    .main-sidebar {
+      background-color: #ffffff;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+    }
+    .brand-link {
+      background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+      border-bottom: 1px solid #e9ecef;
+    }
+    .nav-sidebar .nav-link {
+      color: #495057;
+      border-radius: 4px;
+      margin: 2px 10px;
+    }
+    .nav-sidebar .nav-link:hover {
+      background-color: #e9ecef;
+      color: #212529;
+    }
+    .nav-sidebar .nav-link.active {
+      background-color: #4e73df;
+      color: #fff;
+    }
+    .nav-sidebar .nav-header {
+      color: #6c757d;
+      font-weight: 600;
+    }
+    .main-header {
+      background-color: #ffffff;
+      border-bottom: 1px solid #e9ecef;
+    }
+    .main-header .navbar-nav .nav-link {
+      color: #495057;
+    }
+    .content-wrapper {
+      background-color: #f8f9fa;
+      padding: 20px 15px;
+    }
+    .log-level-info { color: #17a2b8; }
+    .log-level-warning { color: #ffc107; }
+    .log-level-error { color: #dc3545; }
+    .log-type-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 3px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .log-details {
+      max-height: 200px;
+      overflow-y: auto;
+      font-family: monospace;
+      font-size: 12px;
+      background-color: #f8f9fa;
+      padding: 10px;
+      border-radius: 4px;
+    }
+    .log-filter-shell {
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+      padding: 14px;
+    }
+    .log-filter-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-weight: 600;
+      color: #374151;
+    }
+    .log-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: end;
+    }
+    .log-filter-item {
+      min-width: 180px;
+      flex: 1 1 180px;
+    }
+    .log-filter-item.date-item {
+      min-width: 160px;
+      max-width: 220px;
+    }
+    .log-filter-item label {
+      font-size: 12px;
+      color: #6b7280;
+      margin-bottom: 6px;
+    }
+    .log-filter-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed #e5e7eb;
+    }
+    .tab-chip {
+      background: #eef2ff;
+      color: #4f46e5;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+
+<body class="hold-transition sidebar-mini layout-fixed">
+<div class="wrapper">
+
+  <!-- 顶部导航栏 -->
+  <nav class="main-header navbar navbar-expand navbar-white navbar-light">
+    <ul class="navbar-nav">
+      <li class="nav-item">
+        <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+      </li>
+    </ul>
+
+    <ul class="navbar-nav ml-auto">
+      <li class="nav-item dropdown">
+        <a class="nav-link" data-toggle="dropdown" href="#">
+          <i class="far fa-bell"></i>
+          <span class="badge badge-warning navbar-badge">0</span>
+        </a>
+        <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
+          <span class="dropdown-item dropdown-header">通知消息</span>
+          <div class="dropdown-divider"></div>
+          <a href="#" class="dropdown-item text-center text-muted">暂无通知</a>
+        </div>
+      </li>
+      
+      <li class="nav-item dropdown user-menu">
+        <a class="nav-link" data-toggle="dropdown" href="#">
+          <img src="https://ui-avatars.com/api/?name=管理员&background=4e73df&color=ffffff" class="user-image img-circle elevation-2" alt="User Image">
+          <span class="d-none d-md-inline" id="user-name">管理员</span>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
+          <li class="user-header bg-primary">
+            <img src="https://ui-avatars.com/api/?name=管理员&background=4e73df&color=ffffff" class="img-circle elevation-2" alt="User Image">
+            <p id="user-info">
+              管理员
+              <small>管理员端</small>
+            </p>
+          </li>
+          <li class="user-footer">
+            <a href="#" class="btn btn-default btn-flat" onclick="handleLogout(); return false;">退出登录</a>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- 侧边栏 -->
+  <aside class="main-sidebar sidebar-light-primary elevation-4">
+    <a href="/admin_index" class="brand-link">
+      <img src="https://adminlte.io/themes/v3/dist/img/AdminLTELogo.png" alt="AdminLTE Logo" class="brand-image img-circle elevation-3" style="opacity: .8">
+      <span class="brand-text font-weight-light">智能决策系统</span>
+    </a>
+
+    <div class="sidebar">
+      <!-- 用户面板 -->
+      <div class="user-panel mt-3 pb-3 mb-3 d-flex">
+        <div class="image">
+          <img src="https://ui-avatars.com/api/?name=管理员&background=4e73df&color=ffffff" class="img-circle elevation-2" alt="User Image" id="sidebar-user-avatar">
+        </div>
+        <div class="info">
+          <a href="#" class="d-block" id="sidebar-user-name">管理员</a>
+          <small class="text-muted">管理员端</small>
+        </div>
+      </div>
+
+      <!-- 侧边栏搜索 -->
+      <div class="form-inline">
+        <div class="input-group" data-widget="sidebar-search">
+          <input class="form-control form-control-sidebar" type="search" placeholder="搜索功能..." aria-label="Search">
+          <div class="input-group-append">
+            <button class="btn btn-sidebar">
+              <i class="fas fa-search fa-fw"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 菜单 -->
+      <nav class="mt-2">
+        <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+          
+          <!-- 工作台 -->
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              <i class="nav-icon fas fa-tachometer-alt"></i>
+              <p>
+                工作台
+                <i class="right fas fa-angle-left"></i>
+              </p>
+            </a>
+            <ul class="nav nav-treeview">
+              <li class="nav-item">
+                <a href="/admin_index" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>仪表盘</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="/admin/statistics.html" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>数据统计</p>
+                </a>
+              </li>
+            </ul>
+          </li>
+
+          <!-- 用户管理 -->
+          <li class="nav-header">
+            <i class="nav-icon fas fa-users-cog"></i>
+            用户管理
+          </li>
+          <li class="nav-item">
+            <a href="/admin/experts.html" class="nav-link">
+              <i class="nav-icon fas fa-user-tie"></i>
+              <p>
+                专家管理
+                <span class="badge badge-info right" id="experts-count-badge">0</span>
+              </p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/admin/teams.html" class="nav-link">
+              <i class="nav-icon fas fa-users"></i>
+              <p>团队管理</p>
+            </a>
+          </li>
+
+          <!-- 任务管理 -->
+          <li class="nav-header">
+            <i class="nav-icon fas fa-tasks"></i>
+            任务管理
+          </li>
+          <li class="nav-item">
+            <a href="/admin/tasks.html" class="nav-link">
+              <i class="nav-icon fas fa-list-ul"></i>
+              <p>
+                任务列表
+                <span class="badge badge-danger right" id="tasks-count-badge">0</span>
+              </p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/admin/tasks.html?action=publish" class="nav-link">
+              <i class="nav-icon fas fa-plus-circle"></i>
+              <p>发布任务</p>
+            </a>
+          </li>
+
+          <!-- 决策管理 -->
+          <li class="nav-header">
+            <i class="nav-icon fas fa-lightbulb"></i>
+            决策管理
+          </li>
+          <li class="nav-item">
+            <a href="/admin/decisions.html" class="nav-link">
+              <i class="nav-icon fas fa-clipboard-list"></i>
+              <p>
+                决策列表
+                <span class="badge badge-warning right" id="decisions-count-badge">0</span>
+              </p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/admin/templates.html" class="nav-link">
+              <i class="nav-icon fas fa-file-alt"></i>
+              <p>决策模板</p>
+            </a>
+          </li>
+
+          <!-- 内容管理 -->
+          <li class="nav-header">
+            <i class="nav-icon fas fa-comments"></i>
+            内容管理
+          </li>
+          <li class="nav-item">
+            <a href="/admin/feedback.html" class="nav-link">
+              <i class="nav-icon fas fa-comment-dots"></i>
+              <p>
+                反馈管理
+                <span class="badge badge-success right" id="feedback-count-badge">0</span>
+              </p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/admin/community.html" class="nav-link">
+              <i class="nav-icon fas fa-comments"></i>
+              <p>社区管理</p>
+            </a>
+          </li>
+
+          <!-- 系统管理 -->
+          <li class="nav-header">
+            <i class="nav-icon fas fa-cog"></i>
+            系统管理
+          </li>
+          <li class="nav-item">
+            <a href="/admin/warnings.html" class="nav-link">
+              <i class="nav-icon fas fa-exclamation-triangle"></i>
+              <p>
+                异常预警
+                <span class="badge badge-danger right" id="warnings-count-badge">0</span>
+              </p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/admin/logs.html" class="nav-link active">
+              <i class="nav-icon fas fa-file-alt"></i>
+                <p>系统日志</p>
+            </a>
+          </li>
+            
+
+        </ul>
+      </nav>
+    </div>
+  </aside>
+
+  <!-- 内容区域 -->
+  <div class="content-wrapper">
+    <div class="content-header">
+      <div class="container-fluid">
+        <div class="row mb-2">
+          <div class="col-sm-6">
+            <h1 class="m-0">系统日志</h1>
+          </div>
+          <div class="col-sm-6">
+            <ol class="breadcrumb float-sm-right">
+              <li class="breadcrumb-item"><a href="/admin_index">首页</a></li>
+              <li class="breadcrumb-item active">系统日志</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="content">
+      <div class="container-fluid">
+        <!-- 日志类型标签页 -->
+        <div class="card">
+          <div class="card-header p-0">
+            <ul class="nav nav-tabs" id="log-tabs" role="tablist">
+              <li class="nav-item">
+                <a class="nav-link active" id="operation-tab" data-toggle="tab" href="#operation-logs" role="tab" onclick="switchLogType('operation')">
+                  <i class="fas fa-user-cog mr-1"></i>操作日志
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" id="system-tab" data-toggle="tab" href="#system-logs" role="tab" onclick="switchLogType('system')">
+                  <i class="fas fa-server mr-1"></i>系统日志
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" id="error-tab" data-toggle="tab" href="#error-logs" role="tab" onclick="switchLogType('error')">
+                  <i class="fas fa-exclamation-circle mr-1"></i>异常日志
+                </a>
+              </li>
+            </ul>
+          </div>
+          <div class="card-body">
+            <!-- 筛选区域 -->
+            <div class="row mb-3" id="filter-area">
+              <div class="col-md-12">
+                <div class="log-filter-shell">
+                  <div class="log-filter-title">
+                    <span><i class="fas fa-filter mr-1"></i>筛选条件</span>
+                    <span class="tab-chip" id="filter-chip">当前：操作日志</span>
+                  </div>
+                  <div class="log-filter-row">
+                      <!-- 操作日志筛选 -->
+                      <div id="operation-filters" class="filter-group">
+                        <div class="log-filter-item">
+                          <div class="form-group mb-0">
+                            <label>操作类型</label>
+                            <select class="form-control" id="filter-operation-type">
+                              <option value="">全部</option>
+                              <option value="login">登录</option>
+                              <option value="logout">登出</option>
+                              <option value="create">创建</option>
+                              <option value="update">更新</option>
+                              <option value="delete">删除</option>
+                              <option value="review">审核</option>
+                              <option value="publish">发布</option>
+                            </select>
+                          </div>
+                        </div>
+                        <div class="log-filter-item">
+                          <div class="form-group mb-0">
+                            <label>模块</label>
+                            <select class="form-control" id="filter-module">
+                              <option value="">全部</option>
+                              <option value="user">用户</option>
+                              <option value="expert">专家</option>
+                              <option value="team">团队</option>
+                              <option value="task">任务</option>
+                              <option value="decision">决策</option>
+                              <option value="template">模板</option>
+                            </select>
+                          </div>
+                        </div>
+                        <div class="log-filter-item">
+                          <div class="form-group mb-0">
+                            <label>操作人ID</label>
+                            <input type="text" class="form-control" id="filter-user-id" placeholder="用户ID">
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <!-- 系统日志筛选 -->
+                      <div id="system-filters" class="filter-group" style="display: none;">
+                        <div class="log-filter-item">
+                          <div class="form-group mb-0">
+                            <label>日志级别</label>
+                            <select class="form-control" id="filter-log-level">
+                              <option value="">全部</option>
+                              <option value="info">INFO</option>
+                              <option value="warning">WARNING</option>
+                              <option value="error">ERROR</option>
+                            </select>
+                          </div>
+                        </div>
+                        <div class="log-filter-item">
+                          <div class="form-group mb-0">
+                            <label>日志类型</label>
+                            <select class="form-control" id="filter-log-type">
+                              <option value="">全部</option>
+                              <option value="server">服务器运行</option>
+                              <option value="api">API调用</option>
+                              <option value="database">数据库操作</option>
+                            </select>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <!-- 异常日志筛选 -->
+                      <div id="error-filters" class="filter-group" style="display: none;">
+                        <div class="log-filter-item">
+                          <div class="form-group mb-0">
+                            <label>错误类型</label>
+                            <select class="form-control" id="filter-error-type">
+                              <option value="">全部</option>
+                              <option value="exception">报错</option>
+                              <option value="permission">权限越界</option>
+                              <option value="data">数据异常</option>
+                            </select>
+                          </div>
+                        </div>
+                        <div class="log-filter-item">
+                          <div class="form-group mb-0">
+                            <label>用户ID</label>
+                            <input type="text" class="form-control" id="filter-error-user-id" placeholder="用户ID">
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <!-- 通用筛选：时间范围 -->
+                      <div class="log-filter-item date-item">
+                        <div class="form-group mb-0">
+                          <label>开始日期</label>
+                          <input type="date" class="form-control" id="filter-start-date">
+                        </div>
+                      </div>
+                      <div class="log-filter-item date-item">
+                        <div class="form-group mb-0">
+                          <label>结束日期</label>
+                          <input type="date" class="form-control" id="filter-end-date">
+                        </div>
+                      </div>
+                  </div>
+                  <div class="log-filter-actions">
+                        <button type="button" class="btn btn-primary btn-sm" onclick="loadLogs()">
+                          <i class="fas fa-search mr-1"></i>查询
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="resetFilters()">
+                          <i class="fas fa-redo mr-1"></i>重置
+                        </button>
+                        <button type="button" class="btn btn-success btn-sm" onclick="exportLogsData()">
+                          <i class="fas fa-download mr-1"></i>导出
+                        </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 日志列表 -->
+            <div class="tab-content" id="log-tab-content">
+              <!-- 操作日志 -->
+              <div class="tab-pane fade show active" id="operation-logs" role="tabpanel">
+                <div class="card">
+                  <div class="card-body p-0">
+                    <table class="table table-striped table-hover">
+                      <thead>
+                        <tr>
+                          <th style="width: 50px">ID</th>
+                          <th>操作类型</th>
+                          <th>模块</th>
+                          <th>操作人</th>
+                          <th>操作对象</th>
+                          <th>IP地址</th>
+                          <th>操作时间</th>
+                          <th style="width: 100px">操作</th>
+                        </tr>
+                      </thead>
+                      <tbody id="operation-logs-table">
+                        <tr>
+                          <td colspan="8" class="text-center text-muted">加载中...</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="card-footer clearfix">
+                    <div class="float-left">
+                      <span class="text-muted">共 <span id="operation-total">0</span> 条记录</span>
+                    </div>
+                    <ul class="pagination pagination-sm m-0 float-right" id="operation-pagination">
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 系统日志 -->
+              <div class="tab-pane fade" id="system-logs" role="tabpanel">
+                <div class="card">
+                  <div class="card-body p-0">
+                    <table class="table table-striped table-hover">
+                      <thead>
+                        <tr>
+                          <th style="width: 50px">ID</th>
+                          <th>日志级别</th>
+                          <th>日志类型</th>
+                          <th>消息</th>
+                          <th>创建时间</th>
+                          <th style="width: 100px">操作</th>
+                        </tr>
+                      </thead>
+                      <tbody id="system-logs-table">
+                        <tr>
+                          <td colspan="6" class="text-center text-muted">加载中...</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="card-footer clearfix">
+                    <div class="float-left">
+                      <span class="text-muted">共 <span id="system-total">0</span> 条记录</span>
+                    </div>
+                    <ul class="pagination pagination-sm m-0 float-right" id="system-pagination">
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 异常日志 -->
+              <div class="tab-pane fade" id="error-logs" role="tabpanel">
+                <div class="card">
+                  <div class="card-body p-0">
+                    <table class="table table-striped table-hover">
+                      <thead>
+                        <tr>
+                          <th style="width: 50px">ID</th>
+                          <th>错误类型</th>
+                          <th>错误代码</th>
+                          <th>错误消息</th>
+                          <th>用户</th>
+                          <th>请求URL</th>
+                          <th>创建时间</th>
+                          <th style="width: 100px">操作</th>
+                        </tr>
+                      </thead>
+                      <tbody id="error-logs-table">
+                        <tr>
+                          <td colspan="8" class="text-center text-muted">加载中...</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="card-footer clearfix">
+                    <div class="float-left">
+                      <span class="text-muted">共 <span id="error-total">0</span> 条记录</span>
+                    </div>
+                    <ul class="pagination pagination-sm m-0 float-right" id="error-pagination">
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- 日志详情模态框 -->
+<div class="modal fade" id="log-detail-modal">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 class="modal-title">日志详情</h4>
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+      </div>
+      <div class="modal-body" id="log-detail-content">
+        <!-- 详情内容动态加载 -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">关闭</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// 全局变量
+let currentLogType = 'operation';
+let currentPage = {
+  operation: 1,
+  system: 1,
+  error: 1
+};
+const perPage = 20;
+
+// 页面加载时初始化
+document.addEventListener('DOMContentLoaded', function() {
+    if (!checkAuth()) {
+        return;
+    }
+    
+    // 加载用户信息
+    loadUserInfo();
+    
+    // 设置默认日期（最近7天）
+    const endDate = new Date();
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - 7);
+    document.getElementById('filter-start-date').value = startDate.toISOString().split('T')[0];
+    document.getElementById('filter-end-date').value = endDate.toISOString().split('T')[0];
+    
+    // 加载日志
+    loadLogs();
+});
+
+// 切换日志类型
+function switchLogType(type) {
+    currentLogType = type;
+    currentPage[type] = 1;
+    const chip = document.getElementById('filter-chip');
+    if (chip) {
+        const nameMap = {
+            operation: '当前：操作日志',
+            system: '当前：系统日志',
+            error: '当前：异常日志'
+        };
+        chip.textContent = nameMap[type] || '当前：日志';
+    }
+    
+    // 显示/隐藏筛选条件
+    document.querySelectorAll('.filter-group').forEach(group => {
+        group.style.display = 'none';
+    });
+    document.getElementById(type + '-filters').style.display = 'block';
+    
+    // 加载对应类型的日志
+    loadLogs();
+}
+
+// 加载日志列表
+async function loadLogs() {
+    try {
+        const startDate = document.getElementById('filter-start-date').value;
+        const endDate = document.getElementById('filter-end-date').value;
+        
+        let result;
+        
+        if (currentLogType === 'operation') {
+            const operationType = document.getElementById('filter-operation-type').value;
+            const module = document.getElementById('filter-module').value;
+            const userId = document.getElementById('filter-user-id').value;
+            
+            result = await getOperationLogs(
+                currentPage.operation,
+                perPage,
+                operationType,
+                module,
+                userId,
+                startDate,
+                endDate
+            );
+            
+            if (result && result.code === 200) {
+                renderOperationLogs(result.data);
+            }
+        } else if (currentLogType === 'system') {
+            const logLevel = document.getElementById('filter-log-level').value;
+            const logType = document.getElementById('filter-log-type').value;
+            
+            result = await getSystemLogs(
+                currentPage.system,
+                perPage,
+                logLevel,
+                logType,
+                startDate,
+                endDate
+            );
+            
+            if (result && result.code === 200) {
+                renderSystemLogs(result.data);
+            }
+        } else if (currentLogType === 'error') {
+            const errorType = document.getElementById('filter-error-type').value;
+            const userId = document.getElementById('filter-error-user-id').value;
+            
+            result = await getErrorLogs(
+                currentPage.error,
+                perPage,
+                errorType,
+                userId,
+                startDate,
+                endDate
+            );
+            
+            if (result && result.code === 200) {
+                renderErrorLogs(result.data);
+            }
+        }
+        
+        if (result && result.code !== 200) {
+            showToast(result.msg || '加载失败', 'error');
+        }
+    } catch (error) {
+        console.error('加载日志失败：', error);
+        showToast('加载日志失败：' + error.message, 'error');
+    }
+}
+
+// 渲染操作日志
+function renderOperationLogs(data) {
+    const tbody = document.getElementById('operation-logs-table');
+    const totalEl = document.getElementById('operation-total');
+    
+    totalEl.textContent = data.total || 0;
+    
+    if (!data.list || data.list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted">暂无数据</td></tr>';
+        document.getElementById('operation-pagination').innerHTML = '';
+        return;
+    }
+    
+    tbody.innerHTML = data.list.map(log => {
+        const operationTypeBadge = {
+            'login': '<span class="badge bg-success">登录</span>',
+            'logout': '<span class="badge bg-secondary">登出</span>',
+            'create': '<span class="badge bg-primary">创建</span>',
+            'update': '<span class="badge bg-info">更新</span>',
+            'delete': '<span class="badge bg-danger">删除</span>',
+            'review': '<span class="badge bg-warning">审核</span>',
+            'publish': '<span class="badge bg-success">发布</span>'
+        }[log.operation_type] || `<span class="badge bg-secondary">${log.operation_type || '未知'}</span>`;
+        
+        return `
+            <tr>
+                <td>${log.id}</td>
+                <td>${operationTypeBadge}</td>
+                <td>${log.module || '-'}</td>
+                <td>${log.real_name || log.username || '未知'}</td>
+                <td>${log.target_type ? `${log.target_type}#${log.target_id}` : '-'}</td>
+                <td>${log.ip_address || '-'}</td>
+                <td>${formatDate(log.create_time)}</td>
+                <td>
+                    <button class="btn btn-sm btn-info" onclick="showLogDetail('operation', ${log.id})" title="查看详情">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </td>
+            </tr>
+        `;
+    }).join('');
+    
+    // 渲染分页
+    renderPagination('operation-pagination', data.page, data.total_pages, (page) => {
+        currentPage.operation = page;
+        loadLogs();
+    });
+}
+
+// 渲染系统日志
+function renderSystemLogs(data) {
+    const tbody = document.getElementById('system-logs-table');
+    const totalEl = document.getElementById('system-total');
+    
+    totalEl.textContent = data.total || 0;
+    
+    if (!data.list || data.list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">暂无数据</td></tr>';
+        document.getElementById('system-pagination').innerHTML = '';
+        return;
+    }
+    
+    tbody.innerHTML = data.list.map(log => {
+        const levelBadge = {
+            'info': '<span class="badge bg-info">INFO</span>',
+            'warning': '<span class="badge bg-warning">WARNING</span>',
+            'error': '<span class="badge bg-danger">ERROR</span>'
+        }[log.log_level] || `<span class="badge bg-secondary">${log.log_level || '未知'}</span>`;
+        
+        const message = log.message || '';
+        const shortMessage = message.length > 100 ? message.substring(0, 100) + '...' : message;
+        
+        return `
+            <tr>
+                <td>${log.id}</td>
+                <td>${levelBadge}</td>
+                <td>${log.log_type || '-'}</td>
+                <td title="${message}">${shortMessage}</td>
+                <td>${formatDate(log.create_time)}</td>
+                <td>
+                    <button class="btn btn-sm btn-info" onclick="showLogDetail('system', ${log.id})" title="查看详情">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </td>
+            </tr>
+        `;
+    }).join('');
+    
+    // 渲染分页
+    renderPagination('system-pagination', data.page, data.total_pages, (page) => {
+        currentPage.system = page;
+        loadLogs();
+    });
+}
+
+// 渲染异常日志
+function renderErrorLogs(data) {
+    const tbody = document.getElementById('error-logs-table');
+    const totalEl = document.getElementById('error-total');
+    
+    totalEl.textContent = data.total || 0;
+    
+    if (!data.list || data.list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted">暂无数据</td></tr>';
+        document.getElementById('error-pagination').innerHTML = '';
+        return;
+    }
+    
+    tbody.innerHTML = data.list.map(log => {
+        const errorTypeBadge = {
+            'exception': '<span class="badge bg-danger">报错</span>',
+            'permission': '<span class="badge bg-warning">权限越界</span>',
+            'data': '<span class="badge bg-info">数据异常</span>'
+        }[log.error_type] || `<span class="badge bg-secondary">${log.error_type || '未知'}</span>`;
+        
+        const errorMessage = log.error_message || '';
+        const shortMessage = errorMessage.length > 80 ? errorMessage.substring(0, 80) + '...' : errorMessage;
+        
+        return `
+            <tr>
+                <td>${log.id}</td>
+                <td>${errorTypeBadge}</td>
+                <td>${log.error_code || '-'}</td>
+                <td title="${errorMessage}">${shortMessage}</td>
+                <td>${log.real_name || log.username || '-'}</td>
+                <td title="${log.request_url || '-'}">${(log.request_url || '-').substring(0, 30)}${(log.request_url || '').length > 30 ? '...' : ''}</td>
+                <td>${formatDate(log.create_time)}</td>
+                <td>
+                    <button class="btn btn-sm btn-info" onclick="showLogDetail('error', ${log.id})" title="查看详情">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </td>
+            </tr>
+        `;
+    }).join('');
+    
+    // 渲染分页
+    renderPagination('error-pagination', data.page, data.total_pages, (page) => {
+        currentPage.error = page;
+        loadLogs();
+    });
+}
+
+// 显示日志详情
+async function showLogDetail(logType, logId) {
+    try {
+        // 从当前显示的日志列表中查找
+        let log = null;
+        
+        if (logType === 'operation') {
+            const result = await getOperationLogs(1, 1000);
+            if (result && result.code === 200) {
+                log = result.data.list.find(l => l.id === logId);
+            }
+        } else if (logType === 'system') {
+            const result = await getSystemLogs(1, 1000);
+            if (result && result.code === 200) {
+                log = result.data.list.find(l => l.id === logId);
+            }
+        } else if (logType === 'error') {
+            const result = await getErrorLogs(1, 1000);
+            if (result && result.code === 200) {
+                log = result.data.list.find(l => l.id === logId);
+            }
+        }
+        
+        if (!log) {
+            showToast('日志不存在', 'warning');
+            return;
+        }
+        
+        // 渲染详情
+        const content = document.getElementById('log-detail-content');
+        let html = '<div class="table-responsive"><table class="table table-bordered">';
+        
+        if (logType === 'operation') {
+            html += `
+                <tr><th style="width: 150px">ID</th><td>${log.id}</td></tr>
+                <tr><th>操作类型</th><td>${log.operation_type || '-'}</td></tr>
+                <tr><th>模块</th><td>${log.module || '-'}</td></tr>
+                <tr><th>操作人</th><td>${log.real_name || log.username || '-'} (ID: ${log.user_id || '-'})</td></tr>
+                <tr><th>操作对象</th><td>${log.target_type ? `${log.target_type}#${log.target_id}` : '-'}</td></tr>
+                <tr><th>操作描述</th><td>${log.description || '-'}</td></tr>
+                <tr><th>IP地址</th><td>${log.ip_address || '-'}</td></tr>
+                <tr><th>用户代理</th><td>${log.user_agent || '-'}</td></tr>
+                <tr><th>创建时间</th><td>${formatDate(log.create_time)}</td></tr>
+            `;
+        } else if (logType === 'system') {
+            html += `
+                <tr><th style="width: 150px">ID</th><td>${log.id}</td></tr>
+                <tr><th>日志级别</th><td>${log.log_level || '-'}</td></tr>
+                <tr><th>日志类型</th><td>${log.log_type || '-'}</td></tr>
+                <tr><th>消息</th><td>${log.message || '-'}</td></tr>
+                <tr><th>详细信息</th><td><div class="log-details">${log.details || '-'}</div></td></tr>
+                <tr><th>创建时间</th><td>${formatDate(log.create_time)}</td></tr>
+            `;
+        } else if (logType === 'error') {
+            html += `
+                <tr><th style="width: 150px">ID</th><td>${log.id}</td></tr>
+                <tr><th>错误类型</th><td>${log.error_type || '-'}</td></tr>
+                <tr><th>错误代码</th><td>${log.error_code || '-'}</td></tr>
+                <tr><th>错误消息</th><td>${log.error_message || '-'}</td></tr>
+                <tr><th>堆栈跟踪</th><td><div class="log-details">${log.stack_trace || '-'}</div></td></tr>
+                <tr><th>用户</th><td>${log.real_name || log.username || '-'} (ID: ${log.user_id || '-'})</td></tr>
+                <tr><th>请求URL</th><td>${log.request_url || '-'}</td></tr>
+                <tr><th>请求方法</th><td>${log.request_method || '-'}</td></tr>
+                <tr><th>请求参数</th><td><div class="log-details">${log.request_params || '-'}</div></td></tr>
+                <tr><th>创建时间</th><td>${formatDate(log.create_time)}</td></tr>
+            `;
+        }
+        
+        html += '</table></div>';
+        content.innerHTML = html;
+        
+        $('#log-detail-modal').modal('show');
+    } catch (error) {
+        console.error('获取日志详情失败：', error);
+        showToast('获取日志详情失败：' + error.message, 'error');
+    }
+}
+
+// 重置筛选条件
+function resetFilters() {
+    document.getElementById('filter-operation-type').value = '';
+    document.getElementById('filter-module').value = '';
+    document.getElementById('filter-user-id').value = '';
+    document.getElementById('filter-log-level').value = '';
+    document.getElementById('filter-log-type').value = '';
+    document.getElementById('filter-error-type').value = '';
+    document.getElementById('filter-error-user-id').value = '';
+    
+    // 重置日期为最近7天
+    const endDate = new Date();
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - 7);
+    document.getElementById('filter-start-date').value = startDate.toISOString().split('T')[0];
+    document.getElementById('filter-end-date').value = endDate.toISOString().split('T')[0];
+    
+    currentPage[currentLogType] = 1;
+    loadLogs();
+}
+
+// 导出日志
+async function exportLogsData() {
+    try {
+        const startDate = document.getElementById('filter-start-date').value;
+        const endDate = document.getElementById('filter-end-date').value;
+        
+        let filters = {
+            start_date: startDate,
+            end_date: endDate
+        };
+        
+        if (currentLogType === 'operation') {
+            const operationType = document.getElementById('filter-operation-type').value;
+            const module = document.getElementById('filter-module').value;
+            if (operationType) filters.operation_type = operationType;
+            if (module) filters.module = module;
+        } else if (currentLogType === 'system') {
+            const logLevel = document.getElementById('filter-log-level').value;
+            const logType = document.getElementById('filter-log-type').value;
+            if (logLevel) filters.log_level = logLevel;
+            if (logType) filters.log_type = logType;
+        } else if (currentLogType === 'error') {
+            const errorType = document.getElementById('filter-error-type').value;
+            if (errorType) filters.error_type = errorType;
+        }
+        
+        showToast('正在导出，请稍候...', 'info');
+        
+        const result = await exportLogs(currentLogType, 'csv', filters);
+        
+        if (result && result.code === 200) {
+            // 创建下载链接
+            const blob = new Blob([result.data.content], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', result.data.filename);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showToast('导出成功', 'success');
+        } else {
+            showToast(result?.msg || '导出失败', 'error');
+        }
+    } catch (error) {
+        console.error('导出日志失败：', error);
+        showToast('导出日志失败：' + error.message, 'error');
+    }
+}
+
+// 加载用户信息
+function loadUserInfo() {
+    const user = getLoginUser();
+    if (user) {
+        document.getElementById('user-name').textContent = user.username || '管理员';
+        document.getElementById('sidebar-user-name').textContent = user.username || '管理员';
+    }
+}
+
+// 退出登录
+function handleLogout() {
+    if (confirm('确定要退出登录吗？')) {
+        logout().then(() => {
+            window.location.href = '/login';
+        });
+    }
+}
+
+// 渲染分页
+function renderPagination(containerId, currentPageNum, totalPages, onPageChange) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    
+    if (totalPages <= 1) {
+        container.innerHTML = '';
+        return;
+    }
+    
+    let html = '';
+    
+    // 上一页
+    html += `<li class="page-item ${currentPageNum === 1 ? 'disabled' : ''}">
+        <a class="page-link" href="#" onclick="event.preventDefault(); ${currentPageNum === 1 ? '' : `onPageChange(${currentPageNum - 1})`}">«</a>
+    </li>`;
+    
+    // 页码
+    const maxPages = 5;
+    let startPage = Math.max(1, currentPageNum - Math.floor(maxPages / 2));
+    let endPage = Math.min(totalPages, startPage + maxPages - 1);
+    
+    if (endPage - startPage < maxPages - 1) {
+        startPage = Math.max(1, endPage - maxPages + 1);
+    }
+    
+    if (startPage > 1) {
+        html += `<li class="page-item"><a class="page-link" href="#" onclick="event.preventDefault(); onPageChange(1)">1</a></li>`;
+        if (startPage > 2) {
+            html += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
+        }
+    }
+    
+    for (let i = startPage; i <= endPage; i++) {
+        html += `<li class="page-item ${i === currentPageNum ? 'active' : ''}">
+            <a class="page-link" href="#" onclick="event.preventDefault(); onPageChange(${i})">${i}</a>
+        </li>`;
+    }
+    
+    if (endPage < totalPages) {
+        if (endPage < totalPages - 1) {
+            html += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
+        }
+        html += `<li class="page-item"><a class="page-link" href="#" onclick="event.preventDefault(); onPageChange(${totalPages})">${totalPages}</a></li>`;
+    }
+    
+    // 下一页
+    html += `<li class="page-item ${currentPageNum === totalPages ? 'disabled' : ''}">
+        <a class="page-link" href="#" onclick="event.preventDefault(); ${currentPageNum === totalPages ? '' : `onPageChange(${currentPageNum + 1})`}">»</a>
+    </li>`;
+    
+    container.innerHTML = html;
+}
+</script>
+
+</body>
+</html>
+

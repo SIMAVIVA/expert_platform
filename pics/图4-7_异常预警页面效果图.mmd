@@ -1,0 +1,13 @@
+%%{init: {"theme":"default","themeVariables":{"fontFamily":"SimSun, Microsoft YaHei, Arial","fontSize":"14px"}}}%%
+flowchart LR
+  subgraph Page["异常预警页面结构"]
+    Filter[类型/等级/状态筛选]
+    List[预警列表]
+    Detail[预警详情]
+    Link[关联任务/决策信息]
+    Handle[处置记录]
+  end
+  Filter --> List
+  List --> Detail
+  Detail --> Link
+  Detail --> Handle

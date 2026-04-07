@@ -1,0 +1,14 @@
+%%{init: {"theme":"default","themeVariables":{"fontFamily":"SimSun, Microsoft YaHei, Arial","fontSize":"14px"}}}%%
+flowchart LR
+  A[打开任务中心] --> B[加载任务列表]
+  B --> C[提交接收任务]
+  C --> D{任务归属且状态可接收?}
+  D -->|否| E[返回 404 或 400]
+  D -->|是| F[更新任务为 in_progress]
+  F --> G[可选邀请协作者]
+  G --> H[填写并提交决策]
+  H --> I{任务状态为 in_progress?}
+  I -->|否| J[不允许提交]
+  I -->|是| K[写入 decisions pending]
+  K --> L[写入词条和附件]
+  L --> M[更新任务为 completed]

@@ -1,0 +1,1172 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数据展示 - 专家端</title>
+  <!-- AdminLTE 核心CSS（本地优先） -->
+  <link rel="stylesheet" href="/static/css/adminlte.min.css">
+  <!-- Font Awesome 图标（CDN失败时降级到其他CDN） -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+        onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css'">
+  <!-- Chart.js 图表库（本地优先，CDN兜底） -->
+  <script src="/static/vendor/chart/chart.umd-4.4.8.min.js"
+          onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js'"></script>
+  <!-- jQuery（本地优先，CDN兜底） -->
+  <script src="/static/vendor/jquery/jquery-3.7.1.min.js"
+          onerror="this.onerror=null;this.src='/static/vendor/jquery/jquery-3.7.1.min.js'"></script>
+  <!-- Bootstrap JS（本地优先，CDN兜底） -->
+  <script src="/static/vendor/bootstrap/bootstrap.bundle-4.6.2.min.js"
+          onerror="this.onerror=null;this.src='https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.6.2/js/bootstrap.bundle.min.js'"></script>
+  <!-- AdminLTE JS（本地优先） -->
+  <script src="/static/js/adminlte.min.js"
+          onerror="this.onerror=null;this.src='/static/js/adminlte.min.js'"></script>
+  <!-- 公共样式 -->
+  <link rel="stylesheet" href="../../css/common.css">
+  <!-- 公共JS -->
+  <script src="../../js/api.js"></script>
+  <script src="../../js/utils.js"></script>
+  <script src="../../js/expert-api.js"></script>
+  <script src="../../js/sidebar.js"></script>
+  <script src="../../js/expert-sidebar.js"></script>
+  
+  <style>
+    body {
+      background-color: #f8f9fa;
+      color: #212529;
+    }
+    .main-sidebar {
+      background-color: #ffffff;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+    }
+    .brand-link {
+      background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+      border-bottom: 1px solid #e9ecef;
+    }
+    .nav-sidebar .nav-link {
+      color: #495057;
+      border-radius: 4px;
+      margin: 2px 10px;
+    }
+    .nav-sidebar .nav-link:hover {
+      background-color: #e9ecef;
+      color: #212529;
+    }
+    .nav-sidebar .nav-link.active {
+      background-color: #4e73df;
+      color: #fff;
+    }
+    .main-header {
+      background-color: #ffffff;
+      border-bottom: 1px solid #e9ecef;
+    }
+    .main-header .navbar-nav .nav-link {
+      color: #495057;
+    }
+    .content-wrapper {
+      background-color: #f8f9fa;
+      padding: 20px 15px;
+    }
+    .stat-card {
+      border-left: 4px solid #4e73df;
+    }
+    .stat-card.success {
+      border-left-color: #28a745;
+    }
+    .stat-card.warning {
+      border-left-color: #ffc107;
+    }
+    .stat-card.danger {
+      border-left-color: #dc3545;
+    }
+    .stat-card.info {
+      border-left-color: #17a2b8;
+    }
+    .comparison-badge {
+      font-size: 12px;
+      padding: 2px 6px;
+      border-radius: 3px;
+    }
+    .comparison-up {
+      background-color: #d4edda;
+      color: #155724;
+    }
+    .comparison-down {
+      background-color: #f8d7da;
+      color: #721c24;
+    }
+  </style>
+</head>
+
+<body class="hold-transition sidebar-mini layout-fixed">
+<div class="wrapper">
+
+  <!-- 顶部导航栏 -->
+  <nav class="main-header navbar navbar-expand navbar-white navbar-light">
+    <ul class="navbar-nav">
+      <li class="nav-item">
+        <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+      </li>
+    </ul>
+
+    <ul class="navbar-nav ml-auto">
+      <li class="nav-item dropdown">
+        <a class="nav-link" data-toggle="dropdown" href="#">
+          <i class="far fa-bell"></i>
+          <span class="badge badge-warning navbar-badge" id="notification-count">0</span>
+        </a>
+        <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
+          <span class="dropdown-item dropdown-header">通知消息</span>
+          <div class="dropdown-divider"></div>
+          <div id="notification-list">
+            <a href="#" class="dropdown-item text-center text-muted">暂无通知</a>
+          </div>
+        </div>
+      </li>
+      
+      <li class="nav-item dropdown user-menu">
+        <a class="nav-link" data-toggle="dropdown" href="#">
+          <img src="https://adminlte.io/themes/v3/dist/img/user2-160x160.jpg" class="user-image img-circle elevation-2" alt="User Image">
+          <span class="d-none d-md-inline" id="user-name">专家用户</span>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
+          <li class="user-header bg-primary">
+            <img src="https://adminlte.io/themes/v3/dist/img/user2-160x160.jpg" class="img-circle elevation-2" alt="User Image">
+            <p id="user-info">
+              专家用户
+              <small>专家端</small>
+            </p>
+          </li>
+          <li class="user-footer">
+            <a href="#" class="btn btn-default btn-flat" onclick="handleLogout(); return false;">退出登录</a>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- 侧边栏 - 由 expert-sidebar.js 自动生成 -->
+  <aside class="main-sidebar sidebar-light-primary elevation-4" id="expert-sidebar-placeholder">
+    <!-- 侧边栏内容将由 JavaScript 动态生成 -->
+  </aside>
+
+  <!-- 内容区域 -->
+  <div class="content-wrapper">
+    <div class="content-header">
+      <div class="container-fluid">
+        <div class="row mb-2">
+          <div class="col-sm-6">
+            <h1 class="m-0"><i class="fas fa-chart-line mr-2"></i>数据展示</h1>
+          </div>
+          <div class="col-sm-6">
+            <ol class="breadcrumb float-sm-right">
+              <li class="breadcrumb-item"><a href="/expert_index">首页</a></li>
+              <li class="breadcrumb-item active">数据展示</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="content">
+      <div class="container-fluid">
+        <!-- 筛选区域 -->
+        <div class="card card-outline card-primary">
+          <div class="card-header">
+            <h3 class="card-title">
+              <i class="fas fa-filter mr-1"></i>筛选条件
+            </h3>
+            <div class="card-tools">
+              <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                <i class="fas fa-minus"></i>
+              </button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-3">
+                <div class="form-group">
+                  <label>时间维度</label>
+                  <select class="form-control" id="time-dimension">
+                    <option value="day">按天</option>
+                    <option value="week">按周</option>
+                    <option value="month">按月</option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="form-group">
+                  <label>快速选择</label>
+                  <select class="form-control" id="quick-date-range" onchange="applyQuickDateRange()">
+                    <option value="">自定义</option>
+                    <option value="7">最近7天</option>
+                    <option value="30" selected>最近30天</option>
+                    <option value="90">最近3个月</option>
+                    <option value="180">最近6个月</option>
+                    <option value="365">最近1年</option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="form-group">
+                  <label>开始日期</label>
+                  <input type="date" class="form-control" id="start-date">
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="form-group">
+                  <label>结束日期</label>
+                  <input type="date" class="form-control" id="end-date">
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-3">
+                <div class="form-group">
+                  <label>任务类型</label>
+                  <select class="form-control" id="task-type-filter">
+                    <option value="">全部类型</option>
+                    <option value="technical">技术决策</option>
+                    <option value="management">管理决策</option>
+                    <option value="strategic">战略决策</option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="form-group">
+                  <label>决策类型</label>
+                  <select class="form-control" id="decision-type-filter">
+                    <option value="">全部类型</option>
+                    <option value="draft">草稿</option>
+                    <option value="pending">待审核</option>
+                    <option value="approved">已通过</option>
+                    <option value="published">已发布</option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>关键词搜索</label>
+                  <div class="input-group">
+                    <input type="text" class="form-control" id="keyword-search" placeholder="搜索任务标题、决策标题等...">
+                    <div class="input-group-append">
+                      <button class="btn btn-outline-secondary" type="button" onclick="loadAllData()">
+                        <i class="fas fa-search"></i>
+                    </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-12">
+                <button type="button" class="btn btn-primary" onclick="loadAllData()">
+                  <i class="fas fa-search mr-1"></i>查询
+                </button>
+                <button type="button" class="btn btn-secondary ml-2" onclick="resetFilters()">
+                  <i class="fas fa-redo mr-1"></i>重置
+                </button>
+                <button type="button" class="btn btn-info ml-2" onclick="saveFilterConditions()">
+                  <i class="fas fa-save mr-1"></i>保存筛选条件
+                </button>
+                <button type="button" class="btn btn-outline-info ml-2" onclick="loadSavedFilters()">
+                  <i class="fas fa-folder-open mr-1"></i>加载已保存
+                </button>
+                <button type="button" class="btn btn-success ml-2" onclick="exportAllData()">
+                  <i class="fas fa-download mr-1"></i>导出数据
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 工作参数趋势图 -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">
+              <i class="fas fa-chart-line mr-1"></i>工作参数趋势图
+            </h3>
+            <div class="card-tools">
+              <button type="button" class="btn btn-sm btn-primary" onclick="exportTrends()">
+                <i class="fas fa-download mr-1"></i>导出
+              </button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="chart">
+              <canvas id="trendsChart" style="min-height: 300px; height: 300px; max-height: 300px; max-width: 100%;"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- 任务处理效率统计 -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">
+              <i class="fas fa-tasks mr-1"></i>任务处理效率统计
+            </h3>
+            <div class="card-tools">
+              <button type="button" class="btn btn-sm btn-primary" onclick="exportEfficiency()">
+                <i class="fas fa-download mr-1"></i>导出
+              </button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="row mb-3">
+              <div class="col-md-3">
+                <div class="card stat-card">
+                  <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                      <div>
+                        <h5 class="mb-0">总任务数</h5>
+                        <h3 class="mb-0" id="stat-total-tasks">0</h3>
+                      </div>
+                      <div class="align-self-center">
+                        <i class="fas fa-clipboard-list fa-2x text-muted"></i>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="card stat-card success">
+                  <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                      <div>
+                        <h5 class="mb-0">完成率</h5>
+                        <h3 class="mb-0" id="stat-completion-rate">0%</h3>
+                        <small id="stat-completion-compare" class="text-muted"></small>
+                      </div>
+                      <div class="align-self-center">
+                        <i class="fas fa-check-circle fa-2x text-success"></i>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="card stat-card warning">
+                  <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                      <div>
+                        <h5 class="mb-0">平均响应时间</h5>
+                        <h3 class="mb-0" id="stat-avg-response">0</h3>
+                        <small id="stat-response-compare" class="text-muted"></small>
+                      </div>
+                      <div class="align-self-center">
+                        <i class="fas fa-clock fa-2x text-warning"></i>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="card stat-card danger">
+                  <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                      <div>
+                        <h5 class="mb-0">拒绝率</h5>
+                        <h3 class="mb-0" id="stat-rejection-rate">0%</h3>
+                      </div>
+                      <div class="align-self-center">
+                        <i class="fas fa-times-circle fa-2x text-danger"></i>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-bordered table-hover">
+                <thead>
+                  <tr>
+                    <th>指标</th>
+                    <th>当前值</th>
+                    <th>历史值</th>
+                    <th>变化</th>
+                  </tr>
+                </thead>
+                <tbody id="efficiency-table">
+                  <tr>
+                    <td colspan="4" class="text-center text-muted">加载中...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 数据统计汇总 -->
+        <div class="card card-outline card-info">
+          <div class="card-header">
+            <h3 class="card-title">
+              <i class="fas fa-info-circle mr-1"></i>数据统计汇总
+            </h3>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-3">
+                <div class="info-box">
+                  <span class="info-box-icon bg-info"><i class="fas fa-chart-line"></i></span>
+                  <div class="info-box-content">
+                    <span class="info-box-text">趋势数据点</span>
+                    <span class="info-box-number" id="summary-trends-count">0</span>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="info-box">
+                  <span class="info-box-icon bg-success"><i class="fas fa-tasks"></i></span>
+                  <div class="info-box-content">
+                    <span class="info-box-text">任务统计</span>
+                    <span class="info-box-number" id="summary-tasks-count">0</span>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="info-box">
+                  <span class="info-box-icon bg-warning"><i class="fas fa-lightbulb"></i></span>
+                  <div class="info-box-content">
+                    <span class="info-box-text">决策方案</span>
+                    <span class="info-box-number" id="summary-decisions-count">0</span>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="info-box">
+                  <span class="info-box-icon bg-danger"><i class="fas fa-filter"></i></span>
+                  <div class="info-box-content">
+                    <span class="info-box-text">筛选结果</span>
+                    <span class="info-box-number" id="summary-filtered-count">-</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 决策效果对比 -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">
+              <i class="fas fa-chart-bar mr-1"></i>决策效果对比
+            </h3>
+            <div class="card-tools">
+              <button type="button" class="btn btn-sm btn-primary" onclick="exportDecisions()">
+                <i class="fas fa-download mr-1"></i>导出
+              </button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="row mb-3">
+              <div class="col-md-12">
+                <div class="form-group">
+                  <label>选择对比维度</label>
+                  <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                    <label class="btn btn-outline-primary active" onclick="switchComparisonType('iteration')">
+                      <input type="radio" name="comparison-type" value="iteration" checked> 迭代次数
+                    </label>
+                    <label class="btn btn-outline-primary" onclick="switchComparisonType('effect')">
+                      <input type="radio" name="comparison-type" value="effect"> 效果指数
+                    </label>
+                    <label class="btn btn-outline-primary" onclick="switchComparisonType('rating')">
+                      <input type="radio" name="comparison-type" value="rating"> 反馈评分
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="chart">
+              <canvas id="decisionChart" style="min-height: 300px; height: 300px; max-height: 300px; max-width: 100%;"></canvas>
+            </div>
+            <div class="table-responsive mt-3">
+              <table class="table table-bordered table-hover">
+                <thead>
+                  <tr>
+                    <th>决策ID</th>
+                    <th>决策标题</th>
+                    <th>迭代次数</th>
+                    <th>效果指数</th>
+                    <th>平均反馈评分</th>
+                    <th>反馈数量</th>
+                    <th>创建时间</th>
+                  </tr>
+                </thead>
+                <tbody id="decision-table">
+                  <tr>
+                    <td colspan="7" class="text-center text-muted">加载中...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+// 全局变量
+let trendsChart = null;
+let decisionChart = null;
+let currentComparisonType = 'iteration';
+
+// 页面加载时初始化
+document.addEventListener('DOMContentLoaded', function() {
+    if (!checkAuth()) {
+        return;
+    }
+    
+    // 初始化侧边栏
+    initExpertSidebar();
+    
+    // 加载用户信息
+    loadUserInfo();
+    
+    // 设置默认日期（最近30天）
+    const endDate = new Date();
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - 30);
+    document.getElementById('start-date').value = startDate.toISOString().split('T')[0];
+    document.getElementById('end-date').value = endDate.toISOString().split('T')[0];
+    
+    // 加载所有数据
+    loadAllData();
+});
+
+// 加载所有数据
+async function loadAllData() {
+    // 显示加载提示
+    showToast('正在加载数据...', 'info');
+    
+    try {
+    await Promise.all([
+        loadTrends(),
+        loadEfficiency(),
+        loadDecisions()
+    ]);
+        
+        // 更新筛选结果数量
+        updateFilteredCount();
+        
+        showToast('数据加载完成', 'success');
+    } catch (error) {
+        console.error('加载数据失败：', error);
+        showToast('加载数据失败：' + error.message, 'error');
+    }
+}
+
+// 更新筛选结果数量
+function updateFilteredCount() {
+    const keyword = document.getElementById('keyword-search').value;
+    const taskType = document.getElementById('task-type-filter').value;
+    const decisionType = document.getElementById('decision-type-filter').value;
+    
+    let hasFilter = false;
+    if (keyword || taskType || decisionType) {
+        hasFilter = true;
+    }
+    
+    document.getElementById('summary-filtered-count').textContent = hasFilter ? '已筛选' : '全部';
+}
+
+// 加载趋势数据
+async function loadTrends() {
+    try {
+        const dimension = document.getElementById('time-dimension').value;
+        const startDate = document.getElementById('start-date').value;
+        const endDate = document.getElementById('end-date').value;
+        const keyword = document.getElementById('keyword-search').value;
+        
+        const result = await getWorkTrends(dimension, startDate, endDate);
+        
+        if (result && result.code === 200) {
+            // 如果有关键词，过滤数据
+            let data = result.data;
+            if (keyword) {
+                data = data.filter(item => {
+                    return (item.task_title && item.task_title.includes(keyword)) ||
+                           (item.decision_title && item.decision_title.includes(keyword));
+                });
+            }
+            renderTrendsChart(data);
+        } else {
+            showToast(result?.msg || '加载趋势数据失败', 'error');
+        }
+    } catch (error) {
+        console.error('加载趋势数据失败：', error);
+        showToast('加载趋势数据失败：' + error.message, 'error');
+    }
+}
+
+// 渲染趋势图
+function renderTrendsChart(data) {
+    if (typeof Chart === 'undefined') {
+        showToast('图表库加载失败，请检查网络后重试', 'error');
+        return;
+    }
+    const ctx = document.getElementById('trendsChart').getContext('2d');
+    
+    if (trendsChart) {
+        trendsChart.destroy();
+    }
+    
+    // 更新统计汇总
+    document.getElementById('summary-trends-count').textContent = data.length || 0;
+    
+    if (!data || data.length === 0) {
+        // 显示空数据提示
+        const canvas = document.getElementById('trendsChart');
+        const ctx2 = canvas.getContext('2d');
+        ctx2.clearRect(0, 0, canvas.width, canvas.height);
+        ctx2.font = '16px Arial';
+        ctx2.fillStyle = '#999';
+        ctx2.textAlign = 'center';
+        ctx2.fillText('暂无数据', canvas.width / 2, canvas.height / 2);
+        return;
+    }
+    
+    const labels = data.map(item => item.date);
+    const taskReceived = data.map(item => item.task_received || 0);
+    const taskCompleted = data.map(item => item.task_completed || 0);
+    const decisionSubmitted = data.map(item => item.decision_submitted || 0);
+    
+    trendsChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: '任务接收数',
+                    data: taskReceived,
+                    borderColor: 'rgb(75, 192, 192)',
+                    backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                    tension: 0.1,
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                },
+                {
+                    label: '任务完成数',
+                    data: taskCompleted,
+                    borderColor: 'rgb(54, 162, 235)',
+                    backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                    tension: 0.1,
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                },
+                {
+                    label: '决策提交数',
+                    data: decisionSubmitted,
+                    borderColor: 'rgb(255, 99, 132)',
+                    backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                    tension: 0.1,
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+                mode: 'index',
+                intersect: false,
+            },
+            plugins: {
+                legend: {
+                    position: 'top',
+                },
+                tooltip: {
+                    mode: 'index',
+                    intersect: false,
+                    callbacks: {
+                        label: function(context) {
+                            return context.dataset.label + ': ' + context.parsed.y;
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    }
+                }
+            }
+        }
+    });
+}
+
+// 加载效率数据
+async function loadEfficiency() {
+    try {
+        const startDate = document.getElementById('start-date').value;
+        const endDate = document.getElementById('end-date').value;
+        const taskType = document.getElementById('task-type-filter').value;
+        
+        const result = await getTaskEfficiency(startDate, endDate);
+        
+        if (result && result.code === 200) {
+            // 如果有任务类型筛选，过滤数据
+            let data = result.data;
+            if (taskType && data.tasks) {
+                data.tasks = data.tasks.filter(task => task.type === taskType);
+                // 重新计算统计数据
+                const total = data.tasks.length;
+                const completed = data.tasks.filter(t => t.status === 'completed').length;
+                const rejected = data.tasks.filter(t => t.status === 'rejected').length;
+                data.total_tasks = total;
+                data.completion_rate = total > 0 ? (completed / total * 100) : 0;
+                data.rejection_rate = total > 0 ? (rejected / total * 100) : 0;
+            }
+            renderEfficiencyStats(data);
+        } else {
+            showToast(result?.msg || '加载效率数据失败', 'error');
+        }
+    } catch (error) {
+        console.error('加载效率数据失败：', error);
+        showToast('加载效率数据失败：' + error.message, 'error');
+    }
+}
+
+// 渲染效率统计
+function renderEfficiencyStats(data) {
+    const num = (v) => Number(v) || 0;
+    // 更新统计卡片
+    const totalTasks = num(data.total_tasks);
+    const completionRate = num(data.completion_rate);
+    const avgResponse = num(data.avg_response_time);
+    const rejectionRate = num(data.rejection_rate);
+    
+    document.getElementById('stat-total-tasks').textContent = totalTasks;
+    document.getElementById('stat-completion-rate').textContent = completionRate.toFixed(2) + '%';
+    document.getElementById('stat-avg-response').textContent = avgResponse.toFixed(2) + '小时';
+    document.getElementById('stat-rejection-rate').textContent = rejectionRate.toFixed(2) + '%';
+    
+    // 更新统计汇总
+    document.getElementById('summary-tasks-count').textContent = totalTasks;
+    
+    // 显示对比数据
+    if (data.historical) {
+        const completionDiff = num(data.completion_rate) - num(data.historical.completion_rate);
+        const responseDiff = num(data.avg_response_time) - num(data.historical.avg_response_time);
+        
+        document.getElementById('stat-completion-compare').innerHTML = 
+            completionDiff >= 0 
+                ? `<span class="comparison-badge comparison-up">↑ ${completionDiff.toFixed(2)}%</span>`
+                : `<span class="comparison-badge comparison-down">↓ ${Math.abs(completionDiff).toFixed(2)}%</span>`;
+        
+        document.getElementById('stat-response-compare').innerHTML = 
+            responseDiff <= 0 
+                ? `<span class="comparison-badge comparison-up">↓ ${Math.abs(responseDiff).toFixed(2)}小时</span>`
+                : `<span class="comparison-badge comparison-down">↑ ${responseDiff.toFixed(2)}小时</span>`;
+    }
+    
+    // 渲染对比表格
+    const tbody = document.getElementById('efficiency-table');
+    if (data.historical) {
+        tbody.innerHTML = `
+            <tr>
+                <td>总任务数</td>
+                <td>${num(data.total_tasks)}</td>
+                <td>${num(data.historical.total_tasks)}</td>
+                <td>${num(data.total_tasks) - num(data.historical.total_tasks)}</td>
+            </tr>
+            <tr>
+                <td>完成率</td>
+                <td>${num(data.completion_rate).toFixed(2)}%</td>
+                <td>${num(data.historical.completion_rate).toFixed(2)}%</td>
+                <td>${(num(data.completion_rate) - num(data.historical.completion_rate)).toFixed(2)}%</td>
+            </tr>
+            <tr>
+                <td>平均响应时间</td>
+                <td>${num(data.avg_response_time).toFixed(2)}小时</td>
+                <td>${num(data.historical.avg_response_time).toFixed(2)}小时</td>
+                <td>${(num(data.avg_response_time) - num(data.historical.avg_response_time)).toFixed(2)}小时</td>
+            </tr>
+        `;
+    } else {
+        tbody.innerHTML = `
+            <tr>
+                <td>总任务数</td>
+                <td>${num(data.total_tasks)}</td>
+                <td>-</td>
+                <td>-</td>
+            </tr>
+            <tr>
+                <td>完成率</td>
+                <td>${num(data.completion_rate).toFixed(2)}%</td>
+                <td>-</td>
+                <td>-</td>
+            </tr>
+            <tr>
+                <td>平均响应时间</td>
+                <td>${num(data.avg_response_time).toFixed(2)}小时</td>
+                <td>-</td>
+                <td>-</td>
+            </tr>
+        `;
+    }
+}
+
+// 加载决策对比数据
+async function loadDecisions() {
+    try {
+        const startDate = document.getElementById('start-date').value;
+        const endDate = document.getElementById('end-date').value;
+        const decisionType = document.getElementById('decision-type-filter').value;
+        const keyword = document.getElementById('keyword-search').value;
+        
+        const result = await getDecisionComparison(startDate, endDate);
+        
+        if (result && result.code === 200) {
+            let data = result.data;
+            
+            // 应用决策类型筛选
+            if (decisionType) {
+                data = data.filter(item => {
+                    if (decisionType === 'draft') return item.status === 'draft';
+                    if (decisionType === 'pending') return item.status === 'pending';
+                    if (decisionType === 'approved') return item.status === 'approved';
+                    if (decisionType === 'published') return item.status === 'published';
+                    return true;
+                });
+            }
+            
+            // 应用关键词筛选
+            if (keyword) {
+                data = data.filter(item => {
+                    return (item.title && item.title.includes(keyword)) ||
+                           (item.content && item.content.includes(keyword));
+                });
+            }
+            
+            renderDecisionChart(data);
+            renderDecisionTable(data);
+        } else {
+            showToast(result?.msg || '加载决策数据失败', 'error');
+        }
+    } catch (error) {
+        console.error('加载决策数据失败：', error);
+        showToast('加载决策数据失败：' + error.message, 'error');
+    }
+}
+
+// 渲染决策对比图
+function renderDecisionChart(data) {
+    if (typeof Chart === 'undefined') {
+        showToast('图表库加载失败，请检查网络后重试', 'error');
+        return;
+    }
+    const ctx = document.getElementById('decisionChart').getContext('2d');
+    
+    if (decisionChart) {
+        decisionChart.destroy();
+    }
+    
+    if (!data || data.length === 0) {
+        return;
+    }
+    
+    const labels = data.map(item => item.title || `决策#${item.id}`).slice(0, 10); // 最多显示10个
+    let datasetData = [];
+    let label = '';
+    let color = '';
+    
+    if (currentComparisonType === 'iteration') {
+        datasetData = data.map(item => Number(item.iteration_count) || 0).slice(0, 10);
+        label = '迭代次数';
+        color = 'rgb(54, 162, 235)';
+    } else if (currentComparisonType === 'effect') {
+        datasetData = data.map(item => item.effect_index || 0).slice(0, 10);
+        label = '效果指数';
+        color = 'rgb(75, 192, 192)';
+    } else {
+        datasetData = data.map(item => parseFloat(item.avg_feedback_rating) || 0).slice(0, 10);
+        label = '平均反馈评分';
+        color = 'rgb(255, 99, 132)';
+    }
+    
+    decisionChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: label,
+                data: datasetData,
+                backgroundColor: color.replace('rgb', 'rgba').replace(')', ', 0.6)'),
+                borderColor: color,
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return label + ': ' + context.parsed.y.toFixed(2);
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+
+// 渲染决策表格
+function renderDecisionTable(data) {
+    const tbody = document.getElementById('decision-table');
+    const num = (v) => {
+        const n = Number(v);
+        return Number.isFinite(n) ? n : 0;
+    };
+    
+    // 更新统计汇总
+    document.getElementById('summary-decisions-count').textContent = data.length || 0;
+    
+    if (!data || data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">暂无数据</td></tr>';
+        return;
+    }
+    
+    tbody.innerHTML = data.map(item => {
+        return `
+            <tr>
+                <td>${item.id}</td>
+                <td>${item.title || '-'}</td>
+                <td>${Number(item.iteration_count) || 0}</td>
+                <td>${num(item.effect_index).toFixed(2)}</td>
+                <td>${num(item.avg_feedback_rating).toFixed(2)}</td>
+                <td>${item.feedback_count || 0}</td>
+                <td>${formatDate(item.create_time)}</td>
+            </tr>
+        `;
+    }).join('');
+}
+
+// 切换对比类型
+function switchComparisonType(type) {
+    currentComparisonType = type;
+    loadDecisions();
+}
+
+// 应用快速日期范围
+function applyQuickDateRange() {
+    const quickRange = document.getElementById('quick-date-range').value;
+    if (!quickRange) return;
+    
+    const endDate = new Date();
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - parseInt(quickRange));
+    
+    document.getElementById('start-date').value = startDate.toISOString().split('T')[0];
+    document.getElementById('end-date').value = endDate.toISOString().split('T')[0];
+}
+
+// 重置筛选条件
+function resetFilters() {
+    document.getElementById('time-dimension').value = 'day';
+    document.getElementById('quick-date-range').value = '30';
+    document.getElementById('task-type-filter').value = '';
+    document.getElementById('decision-type-filter').value = '';
+    document.getElementById('keyword-search').value = '';
+    
+    const endDate = new Date();
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - 30);
+    document.getElementById('start-date').value = startDate.toISOString().split('T')[0];
+    document.getElementById('end-date').value = endDate.toISOString().split('T')[0];
+    
+    loadAllData();
+}
+
+// 保存筛选条件
+function saveFilterConditions() {
+    const filterConditions = {
+        time_dimension: document.getElementById('time-dimension').value,
+        quick_date_range: document.getElementById('quick-date-range').value,
+        start_date: document.getElementById('start-date').value,
+        end_date: document.getElementById('end-date').value,
+        task_type: document.getElementById('task-type-filter').value,
+        decision_type: document.getElementById('decision-type-filter').value,
+        keyword: document.getElementById('keyword-search').value
+    };
+    
+    const filterName = prompt('请输入筛选条件名称：');
+    if (!filterName) return;
+    
+    const savedFilters = JSON.parse(localStorage.getItem('statistics_saved_filters') || '{}');
+    savedFilters[filterName] = filterConditions;
+    localStorage.setItem('statistics_saved_filters', JSON.stringify(savedFilters));
+    
+    showToast('筛选条件已保存', 'success');
+}
+
+// 加载已保存的筛选条件
+function loadSavedFilters() {
+    const savedFilters = JSON.parse(localStorage.getItem('statistics_saved_filters') || '{}');
+    const filterNames = Object.keys(savedFilters);
+    
+    if (filterNames.length === 0) {
+        showToast('没有已保存的筛选条件', 'info');
+        return;
+    }
+    
+    const filterName = prompt(`请选择要加载的筛选条件：\n${filterNames.join('\n')}`);
+    if (!filterName || !savedFilters[filterName]) return;
+    
+    const conditions = savedFilters[filterName];
+    document.getElementById('time-dimension').value = conditions.time_dimension || 'day';
+    document.getElementById('quick-date-range').value = conditions.quick_date_range || '';
+    document.getElementById('start-date').value = conditions.start_date || '';
+    document.getElementById('end-date').value = conditions.end_date || '';
+    document.getElementById('task-type-filter').value = conditions.task_type || '';
+    document.getElementById('decision-type-filter').value = conditions.decision_type || '';
+    document.getElementById('keyword-search').value = conditions.keyword || '';
+    
+    loadAllData();
+    showToast('筛选条件已加载', 'success');
+}
+
+// 导出趋势数据
+async function exportTrends() {
+    try {
+        const dimension = document.getElementById('time-dimension').value;
+        const startDate = document.getElementById('start-date').value;
+        const endDate = document.getElementById('end-date').value;
+        
+        showToast('正在导出，请稍候...', 'info');
+        
+        const result = await exportStatistics('trends', {
+            dimension: dimension,
+            start_date: startDate,
+            end_date: endDate
+        });
+        
+        if (result && result.code === 200) {
+            downloadCSV(result.data.content, result.data.filename);
+            showToast('导出成功', 'success');
+        } else {
+            showToast(result?.msg || '导出失败', 'error');
+        }
+    } catch (error) {
+        console.error('导出失败：', error);
+        showToast('导出失败：' + error.message, 'error');
+    }
+}
+
+// 导出效率数据
+async function exportEfficiency() {
+    try {
+        const startDate = document.getElementById('start-date').value;
+        const endDate = document.getElementById('end-date').value;
+        
+        showToast('正在导出，请稍候...', 'info');
+        
+        const result = await exportStatistics('efficiency', {
+            start_date: startDate,
+            end_date: endDate
+        });
+        
+        if (result && result.code === 200) {
+            downloadCSV(result.data.content, result.data.filename);
+            showToast('导出成功', 'success');
+        } else {
+            showToast(result?.msg || '导出失败', 'error');
+        }
+    } catch (error) {
+        console.error('导出失败：', error);
+        showToast('导出失败：' + error.message, 'error');
+    }
+}
+
+// 导出决策数据
+async function exportDecisions() {
+    try {
+        const startDate = document.getElementById('start-date').value;
+        const endDate = document.getElementById('end-date').value;
+        
+        showToast('正在导出，请稍候...', 'info');
+        
+        const result = await exportStatistics('decisions', {
+            start_date: startDate,
+            end_date: endDate
+        });
+        
+        if (result && result.code === 200) {
+            downloadCSV(result.data.content, result.data.filename);
+            showToast('导出成功', 'success');
+        } else {
+            showToast(result?.msg || '导出失败', 'error');
+        }
+    } catch (error) {
+        console.error('导出失败：', error);
+        showToast('导出失败：' + error.message, 'error');
+    }
+}
+
+// 导出所有数据
+async function exportAllData() {
+    if (confirm('确定要导出所有统计数据吗？')) {
+        await Promise.all([
+            exportTrends(),
+            exportEfficiency(),
+            exportDecisions()
+        ]);
+    }
+}
+
+// 下载CSV文件
+function downloadCSV(content, filename) {
+    const blob = new Blob(['\ufeff' + content], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', filename);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+// 加载用户信息
+function loadUserInfo() {
+    const user = getLoginUser();
+    if (user) {
+        document.getElementById('user-name').textContent = (user.real_name || user.name || user.username) || '专家用户';
+        const userInfo = document.getElementById('user-info');
+        if (userInfo) {
+            userInfo.innerHTML = `
+                ${(user.real_name || user.name || user.username) || '专家用户'}
+                <small>专家端</small>
+            `;
+        }
+    }
+}
+
+// 退出登录
+function handleLogout() {
+    if (confirm('确定要退出登录吗？')) {
+        logout().then(() => {
+            window.location.href = '/login';
+        });
+    }
+}
+</script>
+
+</body>
+</html>
+
+

@@ -1,0 +1,11 @@
+%%{init: {"theme":"default","themeVariables":{"fontFamily":"SimSun, Microsoft YaHei, Arial","fontSize":"14px"}}}%%
+flowchart LR
+  subgraph Page["聊天页面结构"]
+    Groups[会话/群组列表]
+    Timeline[消息时间线]
+    Input[消息输入框]
+    Send[发送与未读状态]
+  end
+  Groups --> Timeline
+  Timeline --> Input
+  Input --> Send

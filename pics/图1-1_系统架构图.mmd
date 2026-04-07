@@ -1,0 +1,42 @@
+%%{init: {"theme":"default","themeVariables":{"fontFamily":"SimSun, Microsoft YaHei, Arial","fontSize":"14px"}}}%%
+flowchart TB
+  subgraph Client["用户交互层"]
+    AdminUI[决策智辅端]
+    ExpertUI[用户交互端]
+  end
+  subgraph Service["应用服务层"]
+    Auth[认证与鉴权]
+    TaskSvc[任务服务]
+    DecisionSvc[决策服务]
+    CommunitySvc[社区与协同服务]
+    MonitorSvc[预警与日志服务]
+  end
+  subgraph Data["数据层"]
+    MySQL[(MySQL)]
+    Uploads[(文件存储)]
+  end
+  subgraph Infra["基础设施层"]
+    JWT[JWT]
+    CORS[CORS]
+    Log[日志审计]
+    Config[配置管理]
+  end
+  AdminUI --> Auth
+  ExpertUI --> Auth
+  AdminUI --> TaskSvc
+  AdminUI --> DecisionSvc
+  AdminUI --> MonitorSvc
+  ExpertUI --> TaskSvc
+  ExpertUI --> DecisionSvc
+  ExpertUI --> CommunitySvc
+  Auth --> MySQL
+  TaskSvc --> MySQL
+  DecisionSvc --> MySQL
+  CommunitySvc --> MySQL
+  MonitorSvc --> MySQL
+  TaskSvc --> Uploads
+  DecisionSvc --> Uploads
+  Auth --- JWT
+  Service --- CORS
+  Service --- Log
+  Service --- Config

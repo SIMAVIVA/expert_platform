@@ -1,0 +1,1222 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>任务管理 - 管理员端</title>
+  <!-- AdminLTE 核心CSS -->
+  <link rel="stylesheet" href="/static/css/adminlte.min.css">
+  <!-- Font Awesome 图标 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- jQuery -->
+  <script src="/static/vendor/jquery/jquery-3.7.1.min.js"></script>
+  <!-- Bootstrap JS -->
+  <script src="/static/vendor/bootstrap/bootstrap.bundle-4.6.2.min.js"></script>
+  <!-- AdminLTE JS -->
+  <script src="/static/js/adminlte.min.js"></script>
+  <!-- 公共样式 -->
+  <link rel="stylesheet" href="../css/common.css">
+  <!-- 公共JS -->
+  <script src="../js/api.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/admin-api.js"></script>
+  
+  <style>
+    body {
+      background-color: #f8f9fa;
+      color: #212529;
+    }
+    .main-sidebar {
+      background-color: #ffffff;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+    }
+    .brand-link {
+      background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+      border-bottom: 1px solid #e9ecef;
+    }
+    .nav-sidebar .nav-link {
+      color: #495057;
+      border-radius: 4px;
+      margin: 2px 10px;
+    }
+    .nav-sidebar .nav-link:hover {
+      background-color: #e9ecef;
+      color: #212529;
+    }
+    .nav-sidebar .nav-link.active {
+      background-color: #4e73df;
+      color: #fff;
+    }
+    .nav-sidebar .nav-header {
+      color: #6c757d;
+      font-weight: 600;
+    }
+    .main-header {
+      background-color: #ffffff;
+      border-bottom: 1px solid #e9ecef;
+    }
+    .main-header .navbar-nav .nav-link {
+      color: #495057;
+    }
+    .content-wrapper {
+      background-color: #f8f9fa;
+      padding: 20px 15px;
+    }
+    .filter-badge {
+      cursor: pointer;
+      margin-right: 5px;
+      padding: 5px 10px;
+    }
+    .filter-badge.active {
+      background-color: #4e73df !important;
+    }
+  </style>
+</head>
+
+<body class="hold-transition sidebar-mini layout-fixed">
+<div class="wrapper">
+
+  <!-- 顶部导航栏 -->
+  <nav class="main-header navbar navbar-expand navbar-white navbar-light">
+    <ul class="navbar-nav">
+      <li class="nav-item">
+        <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+      </li>
+    </ul>
+
+    <ul class="navbar-nav ml-auto">
+      <li class="nav-item dropdown">
+        <a class="nav-link" data-toggle="dropdown" href="#">
+          <i class="far fa-bell"></i>
+          <span class="badge badge-warning navbar-badge">0</span>
+        </a>
+        <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
+          <span class="dropdown-item dropdown-header">通知消息</span>
+          <div class="dropdown-divider"></div>
+          <a href="#" class="dropdown-item text-center text-muted">暂无通知</a>
+        </div>
+      </li>
+      
+      <li class="nav-item dropdown user-menu">
+        <a class="nav-link" data-toggle="dropdown" href="#">
+          <img src="https://ui-avatars.com/api/?name=管理员&background=4e73df&color=ffffff" class="user-image img-circle elevation-2" alt="User Image">
+          <span class="d-none d-md-inline" id="user-name">管理员</span>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
+          <li class="user-header bg-primary">
+            <img src="https://ui-avatars.com/api/?name=管理员&background=4e73df&color=ffffff" class="img-circle elevation-2" alt="User Image">
+            <p id="user-info">
+              管理员
+              <small>管理员端</small>
+            </p>
+          </li>
+          <li class="user-footer">
+            <a href="#" class="btn btn-default btn-flat" onclick="handleLogout(); return false;">退出登录</a>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- 侧边栏 -->
+  <aside class="main-sidebar sidebar-light-primary elevation-4">
+    <a href="/admin_index" class="brand-link">
+      <img src="https://adminlte.io/themes/v3/dist/img/AdminLTELogo.png" alt="AdminLTE Logo" class="brand-image img-circle elevation-3" style="opacity: .8">
+      <span class="brand-text font-weight-light">智能决策系统</span>
+    </a>
+
+    <div class="sidebar">
+      <!-- 用户面板 -->
+      <div class="user-panel mt-3 pb-3 mb-3 d-flex">
+        <div class="image">
+          <img src="https://ui-avatars.com/api/?name=管理员&background=4e73df&color=ffffff" class="img-circle elevation-2" alt="User Image">
+        </div>
+        <div class="info">
+          <a href="#" class="d-block" id="sidebar-user-name">管理员</a>
+          <small class="text-muted">管理员端</small>
+        </div>
+      </div>
+
+      <!-- 侧边栏搜索 -->
+      <div class="form-inline">
+        <div class="input-group" data-widget="sidebar-search">
+          <input class="form-control form-control-sidebar" type="search" placeholder="搜索功能..." aria-label="Search">
+          <div class="input-group-append">
+            <button class="btn btn-sidebar">
+              <i class="fas fa-search fa-fw"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 菜单 -->
+      <nav class="mt-2">
+        <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+          
+          <!-- 工作台 -->
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              <i class="nav-icon fas fa-tachometer-alt"></i>
+              <p>
+                工作台
+                <i class="right fas fa-angle-left"></i>
+              </p>
+            </a>
+            <ul class="nav nav-treeview">
+              <li class="nav-item">
+                <a href="/admin_index" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+              <p>仪表盘</p>
+            </a>
+              </li>
+              <li class="nav-item">
+                <a href="/admin/statistics.html" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>数据统计</p>
+                </a>
+              </li>
+            </ul>
+          </li>
+
+          <!-- 用户管理 -->
+          <li class="nav-header">
+            <i class="nav-icon fas fa-users-cog"></i>
+            用户管理
+          </li>
+          <li class="nav-item">
+            <a href="/admin/experts.html" class="nav-link">
+              <i class="nav-icon fas fa-user-tie"></i>
+              <p>
+                专家管理
+                <span class="badge badge-info right" id="experts-count-badge">0</span>
+              </p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/admin/teams.html" class="nav-link">
+              <i class="nav-icon fas fa-users"></i>
+              <p>团队管理</p>
+            </a>
+          </li>
+
+          <!-- 任务管理 -->
+          <li class="nav-header">
+            <i class="nav-icon fas fa-tasks"></i>
+            任务管理
+          </li>
+          <li class="nav-item">
+            <a href="/admin/tasks.html" class="nav-link active">
+              <i class="nav-icon fas fa-list-ul"></i>
+              <p>
+                任务列表
+                <span class="badge badge-danger right" id="tasks-count-badge">0</span>
+              </p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/admin/tasks.html?action=publish" class="nav-link">
+              <i class="nav-icon fas fa-plus-circle"></i>
+              <p>发布任务</p>
+            </a>
+          </li>
+
+          <!-- 决策管理 -->
+          <li class="nav-header">
+            <i class="nav-icon fas fa-lightbulb"></i>
+            决策管理
+          </li>
+          <li class="nav-item">
+            <a href="/admin/decisions.html" class="nav-link">
+              <i class="nav-icon fas fa-clipboard-list"></i>
+              <p>
+                决策列表
+                <span class="badge badge-warning right" id="decisions-count-badge">0</span>
+              </p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/admin/templates.html" class="nav-link">
+              <i class="nav-icon fas fa-file-alt"></i>
+              <p>决策模板</p>
+            </a>
+          </li>
+
+          <!-- 内容管理 -->
+          <li class="nav-header">
+            <i class="nav-icon fas fa-comments"></i>
+            内容管理
+          </li>
+          <li class="nav-item">
+            <a href="/admin/feedback.html" class="nav-link">
+              <i class="nav-icon fas fa-comment-dots"></i>
+              <p>
+                反馈管理
+                <span class="badge badge-success right" id="feedback-count-badge">0</span>
+              </p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/admin/community.html" class="nav-link">
+              <i class="nav-icon fas fa-comments"></i>
+              <p>社区管理</p>
+            </a>
+          </li>
+
+          <!-- 系统管理 -->
+          <li class="nav-header">
+            <i class="nav-icon fas fa-cog"></i>
+            系统管理
+          </li>
+          <li class="nav-item">
+            <a href="/admin/warnings.html" class="nav-link">
+              <i class="nav-icon fas fa-exclamation-triangle"></i>
+              <p>
+                异常预警
+                <span class="badge badge-danger right" id="warnings-count-badge">0</span>
+              </p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/admin/logs.html" class="nav-link">
+              <i class="nav-icon fas fa-file-alt"></i>
+              <p>系统日志</p>
+            </a>
+          </li>
+          
+
+        </ul>
+      </nav>
+    </div>
+  </aside>
+
+  <div class="content-wrapper">
+    <div class="content-header">
+      <div class="container-fluid">
+        <div class="row mb-2">
+          <div class="col-sm-6">
+            <h1 class="m-0"><i class="fas fa-tasks mr-2"></i>任务管理</h1>
+          </div>
+          <div class="col-sm-6">
+            <ol class="breadcrumb float-sm-right">
+              <li class="breadcrumb-item"><a href="../admin_index.html">首页</a></li>
+              <li class="breadcrumb-item active">任务管理</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="content">
+      <div class="container-fluid">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">任务列表</h3>
+            <div class="card-tools">
+              <div class="input-group input-group-sm" style="width: 250px; margin-right: 10px;">
+                <input type="text" class="form-control" id="task-search-input" placeholder="搜索任务..." onkeypress="if(event.key==='Enter') searchTasks()">
+                <div class="input-group-append">
+                  <button class="btn btn-default" onclick="searchTasks()">
+                    <i class="fas fa-search"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="btn-group" role="group" style="margin-right: 10px;">
+                <span class="badge filter-badge bg-secondary active" onclick="filterTasks('')">全部</span>
+                <span class="badge filter-badge bg-warning" onclick="filterTasks('pending')">待处理</span>
+                <span class="badge filter-badge bg-info" onclick="filterTasks('in_progress')">进行中</span>
+                <span class="badge filter-badge bg-success" onclick="filterTasks('completed')">已完成</span>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="showPublishTaskModal()">
+                <i class="fas fa-plus mr-1"></i>发布任务
+              </button>
+            </div>
+          </div>
+          <div class="card-body p-0">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>任务名称</th>
+                  <th>类型</th>
+                  <th>发布人</th>
+                  <th>状态</th>
+                  <th>发布时间</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="tasks-table">
+                <tr><td colspan="7" class="text-center text-muted"><i class="fas fa-spinner fa-spin mr-2"></i>加载中...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card-footer">
+            <nav>
+              <ul class="pagination justify-content-center mb-0" id="pagination">
+              </ul>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- 发布任务模态框 -->
+<div class="modal fade" id="taskModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">发布新任务</h5>
+        <button type="button" class="close" data-dismiss="modal">
+          <span>&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="task-form">
+          <div class="form-group">
+            <label>任务标题 <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="task-title" required placeholder="请输入任务标题">
+          </div>
+          
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label>任务类型 <span class="text-danger">*</span></label>
+                <select class="form-control" id="task-type" required>
+                  <option value="">请选择</option>
+                  <option value="技术决策">技术决策</option>
+                  <option value="技术咨询">技术咨询</option>
+                  <option value="风险决策">风险决策</option>
+                  <option value="业务决策">业务决策</option>
+                  <option value="战略决策">战略决策</option>
+                </select>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label>行业分类</label>
+                <select class="form-control" id="task-industry">
+                  <option value="">请选择</option>
+                  <option value="IT互联网">IT互联网</option>
+                  <option value="金融">金融</option>
+                  <option value="制造业">制造业</option>
+                  <option value="医疗健康">医疗健康</option>
+                  <option value="教育">教育</option>
+                  <option value="其他">其他</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label>任务描述</label>
+            <textarea class="form-control" id="task-description" rows="4" placeholder="请输入任务详细描述..."></textarea>
+          </div>
+          
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label>优先级</label>
+                <select class="form-control" id="task-priority">
+                  <option value="medium">中等</option>
+                  <option value="low">低</option>
+                  <option value="high">高</option>
+                  <option value="urgent">紧急</option>
+                </select>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label>截止时间</label>
+                <input type="datetime-local" class="form-control" id="task-deadline">
+              </div>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label>分发方式 <span class="text-danger">*</span></label>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="assign-mode" id="assign-manual" value="manual" checked onchange="toggleAssignMode()">
+              <label class="form-check-label" for="assign-manual">手动分发</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="assign-mode" id="assign-auto" value="auto" onchange="toggleAssignMode()">
+              <label class="form-check-label" for="assign-auto">自动分发</label>
+            </div>
+          </div>
+          
+          <!-- 手动分发选项 -->
+          <div id="manual-assign-section">
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>分配给专家</label>
+                  <select class="form-control" id="task-assigned-expert">
+                    <option value="">请选择专家</option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>分配给团队</label>
+                  <select class="form-control" id="task-assigned-team">
+                    <option value="">请选择团队</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- 自动分发选项 -->
+          <div id="auto-assign-section" style="display: none;">
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>研究领域</label>
+                  <input type="text" class="form-control" id="task-research-field" placeholder="例如：人工智能、大数据">
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label>最大负荷</label>
+                  <input type="number" class="form-control" id="task-max-load" value="5" min="1" max="10">
+                  <small class="form-text text-muted">专家当前任务数小于此值时才会分配</small>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label>关联决策模板（可选）</label>
+            <select class="form-control" id="task-template">
+              <option value="">不使用模板</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label>附件上传</label>
+            <input type="file" class="form-control-file" id="task-attachments" multiple>
+            <small class="form-text text-muted">支持多文件上传，单个文件不超过10MB</small>
+            <div id="attachment-list" class="mt-2"></div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+        <button type="button" class="btn btn-primary" onclick="submitPublishTask()">
+          <i class="fas fa-paper-plane mr-1"></i>发布
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentStatusFilter = '';
+
+document.addEventListener('DOMContentLoaded', function() {
+    // 检查认证
+    const token = getToken();
+    const userRole = getUserRole();
+    
+    if (!token || userRole !== 'admin') {
+        window.location.href = '/login';
+        return;
+    }
+    
+    loadUserInfo();
+    loadTasks();
+    
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('action') === 'publish') {
+        showPublishTaskModal();
+    }
+});
+
+function loadUserInfo() {
+    const user = getLoginUser();
+    if (user) {
+        document.getElementById('user-name').textContent = user.username || '管理员';
+        document.getElementById('sidebar-user-name').textContent = user.username || '管理员';
+        document.getElementById('user-info').innerHTML = `
+            ${user.username || '管理员'}
+            <small>管理员端</small>
+        `;
+    }
+}
+
+async function loadTasks(page = 1) {
+    currentPage = page;
+    try {
+        const search = document.getElementById('task-search-input')?.value || '';
+        const result = await getTaskList(page, 20, currentStatusFilter, '', '', search);
+        if (result.code === 200) {
+            renderTasks(result.data.list || []);
+            renderPagination(result.data.total, result.data.per_page, result.data.total_pages);
+        } else {
+            showToast(result.msg || '获取任务列表失败', 'danger');
+        }
+    } catch (error) {
+        console.error('加载任务失败：', error);
+        showToast('加载失败：' + error.message, 'danger');
+    }
+}
+
+let currentPage = 1;
+
+function renderPagination(total, perPage, totalPages) {
+    const pagination = document.getElementById('pagination');
+    if (!pagination) return;
+    
+    if (!totalPages || totalPages <= 1) {
+        pagination.innerHTML = '';
+        return;
+    }
+    
+    let html = '';
+    if (currentPage > 1) {
+        html += `<li class="page-item"><a class="page-link" href="#" onclick="loadTasks(${currentPage - 1}); return false;">上一页</a></li>`;
+    }
+    
+    const startPage = Math.max(1, currentPage - 5);
+    const endPage = Math.min(totalPages, currentPage + 5);
+    
+    for (let i = startPage; i <= endPage; i++) {
+        if (i === currentPage) {
+            html += `<li class="page-item active"><span class="page-link">${i}</span></li>`;
+        } else {
+            html += `<li class="page-item"><a class="page-link" href="#" onclick="loadTasks(${i}); return false;">${i}</a></li>`;
+        }
+    }
+    
+    if (currentPage < totalPages) {
+        html += `<li class="page-item"><a class="page-link" href="#" onclick="loadTasks(${currentPage + 1}); return false;">下一页</a></li>`;
+    }
+    
+    pagination.innerHTML = html;
+}
+
+// 搜索任务
+function searchTasks() {
+    loadTasks(1);
+}
+
+function renderTasks(tasks) {
+    const tbody = document.getElementById('tasks-table');
+    if (!tasks || tasks.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">暂无任务</td></tr>';
+        return;
+    }
+    
+    tbody.innerHTML = tasks.map(task => {
+        const statusBadge = getStatusBadge(task.status);
+        const assignedInfo = task.assigned_expert_name 
+            ? `专家：${escapeHtml(task.assigned_expert_name)}`
+            : task.assigned_team_name 
+            ? `团队：${escapeHtml(task.assigned_team_name)}`
+            : '待分配';
+        
+        return `
+            <tr>
+                <td>${task.id}</td>
+                <td>
+                    <strong>${escapeHtml(task.title)}</strong>
+                    ${task.priority === 'urgent' ? '<span class="badge bg-danger ml-1">紧急</span>' : ''}
+                    ${task.priority === 'high' ? '<span class="badge bg-warning ml-1">高</span>' : ''}
+                </td>
+                <td><span class="badge bg-info">${escapeHtml(task.task_type)}</span></td>
+                <td>${escapeHtml(task.publisher_name || '系统')}</td>
+                <td>${statusBadge}</td>
+                <td>
+                    <div>${assignedInfo}</div>
+                    <small class="text-muted">${formatDate(task.create_time)}</small>
+                </td>
+                <td>
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-info" onclick="viewTask(${task.id})" title="查看详情">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        ${task.status === 'pending' || task.status === 'assigned' ? `
+                        <button class="btn btn-warning" onclick="editTask(${task.id})" title="编辑">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        ` : ''}
+                        ${task.status === 'pending' || task.status === 'cancelled' ? `
+                        <button class="btn btn-danger" onclick="deleteTaskConfirm(${task.id})" title="删除">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                        ` : ''}
+                        ${task.status !== 'archived' ? `
+                        <button class="btn btn-secondary" onclick="archiveTaskConfirm(${task.id})" title="归档">
+                            <i class="fas fa-archive"></i>
+                        </button>
+                        ` : ''}
+                    </div>
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
+function getStatusBadge(status) {
+    const badges = {
+        'pending': '<span class="badge bg-warning">待分配</span>',
+        'assigned': '<span class="badge bg-primary">已分配</span>',
+        'in_progress': '<span class="badge bg-info">进行中</span>',
+        'completed': '<span class="badge bg-success">已完成</span>',
+        'cancelled': '<span class="badge bg-secondary">已取消</span>',
+        'rejected': '<span class="badge bg-danger">已拒绝</span>',
+        'archived': '<span class="badge bg-dark">已归档</span>'
+    };
+    return badges[status] || '<span class="badge bg-secondary">未知</span>';
+}
+
+function filterTasks(status) {
+    currentStatusFilter = status;
+    document.querySelectorAll('.filter-badge').forEach(badge => {
+        badge.classList.remove('active');
+    });
+    if (event && event.target) {
+        event.target.classList.add('active');
+    }
+    loadTasks();
+}
+
+// 切换分发方式
+function toggleAssignMode() {
+    const assignMode = document.querySelector('input[name="assign-mode"]:checked').value;
+    if (assignMode === 'auto') {
+        document.getElementById('manual-assign-section').style.display = 'none';
+        document.getElementById('auto-assign-section').style.display = 'block';
+    } else {
+        document.getElementById('manual-assign-section').style.display = 'block';
+        document.getElementById('auto-assign-section').style.display = 'none';
+    }
+}
+
+// 加载专家和团队列表（用于下拉选择）
+async function loadExpertsAndTeams() {
+    try {
+        // 加载专家列表
+        const expertsResult = await getExpertList(1, 100);
+        if (expertsResult.code === 200) {
+            const expertSelect = document.getElementById('task-assigned-expert');
+            expertSelect.innerHTML = '<option value="">请选择专家</option>';
+            expertsResult.data.list.forEach(expert => {
+                if (expert.status === 'enabled') {
+                    expertSelect.innerHTML += `<option value="${expert.id}">${escapeHtml(expert.real_name || expert.username)} (${expert.level}级)</option>`;
+                }
+            });
+        }
+        
+        // 加载团队列表
+        const teamsResult = await getTeamList(1, 100);
+        if (teamsResult.code === 200) {
+            const teamSelect = document.getElementById('task-assigned-team');
+            teamSelect.innerHTML = '<option value="">请选择团队</option>';
+            teamsResult.data.list.forEach(team => {
+                if (team.status === 'enabled') {
+                    teamSelect.innerHTML += `<option value="${team.id}">${escapeHtml(team.name)} (${team.level}级)</option>`;
+                }
+            });
+        }
+        
+        // 加载模板列表
+        const templatesResult = await getTemplateList(1, 100);
+        if (templatesResult.code === 200) {
+            const templateSelect = document.getElementById('task-template');
+            templateSelect.innerHTML = '<option value="">不使用模板</option>';
+            templatesResult.data.list.forEach(template => {
+                templateSelect.innerHTML += `<option value="${template.id}">${escapeHtml(template.name)}</option>`;
+            });
+        }
+    } catch (error) {
+        console.error('加载专家和团队列表失败：', error);
+    }
+}
+
+function showPublishTaskModal() {
+    document.getElementById('task-form').reset();
+    document.getElementById('attachment-list').innerHTML = '';
+    document.getElementById('manual-assign-section').style.display = 'block';
+    document.getElementById('auto-assign-section').style.display = 'none';
+    document.getElementById('assign-manual').checked = true;
+    document.querySelector('#taskModal .modal-title').textContent = '发布新任务';
+    document.querySelector('#taskModal .modal-footer .btn-primary').setAttribute('onclick', 'submitPublishTask()');
+    loadExpertsAndTeams();
+    $('#taskModal').modal('show');
+}
+
+async function submitPublishTask() {
+    const title = document.getElementById('task-title').value.trim();
+    const taskType = document.getElementById('task-type').value;
+    const description = document.getElementById('task-description').value.trim();
+    const industry = document.getElementById('task-industry').value;
+    const priority = document.getElementById('task-priority').value;
+    const deadline = document.getElementById('task-deadline').value;
+    const templateId = document.getElementById('task-template').value;
+    const assignMode = document.querySelector('input[name="assign-mode"]:checked').value;
+    
+    if (!title || !taskType) {
+        showToast('请填写任务标题和类型', 'warning');
+        return;
+    }
+    
+    // 构建任务数据
+    const taskData = {
+        title,
+        description,
+        task_type: taskType,
+        industry: industry || undefined,
+        priority,
+        deadline: deadline || undefined,
+        template_id: templateId ? parseInt(templateId) : undefined,
+        assign_mode: assignMode
+    };
+    
+    // 手动分发
+    if (assignMode === 'manual') {
+        const assignedExpert = document.getElementById('task-assigned-expert').value;
+        const assignedTeam = document.getElementById('task-assigned-team').value;
+        
+        if (!assignedExpert && !assignedTeam) {
+            showToast('请选择要分配的专家或团队', 'warning');
+            return;
+        }
+        
+        if (assignedExpert) {
+            taskData.assigned_to = parseInt(assignedExpert);
+        }
+        if (assignedTeam) {
+            taskData.team_id = parseInt(assignedTeam);
+        }
+    } else {
+        // 自动分发
+        const researchField = document.getElementById('task-research-field').value.trim();
+        const maxLoad = parseInt(document.getElementById('task-max-load').value) || 5;
+        
+        if (!researchField) {
+            showToast('自动分发需要填写研究领域', 'warning');
+            return;
+        }
+        
+        taskData.research_field = researchField;
+        taskData.max_load = maxLoad;
+    }
+    
+    // 处理附件（这里简化处理，实际应该上传文件到服务器）
+    const attachments = [];
+    const fileInput = document.getElementById('task-attachments');
+    if (fileInput.files.length > 0) {
+        // 注意：实际项目中需要先上传文件到服务器，获取URL后再提交
+        showToast('附件上传功能开发中，请先上传附件到服务器', 'info');
+    }
+    taskData.attachments = attachments;
+    
+    try {
+        const result = await publishTask(taskData);
+        if (result.code === 200) {
+            showToast('任务发布成功', 'success');
+            $('#taskModal').modal('hide');
+            loadTasks();
+        } else {
+            showToast(result.msg || '发布失败', 'danger');
+        }
+    } catch (error) {
+        console.error('发布任务失败：', error);
+        showToast('发布失败：' + error.message, 'danger');
+    }
+}
+
+// 查看任务详情
+async function viewTask(taskId) {
+    try {
+        const result = await getTaskDetail(taskId);
+        if (result.code === 200) {
+            const task = result.data.task;
+            const attachments = result.data.attachments || [];
+            const collaborators = result.data.collaborators || [];
+            const decision = result.data.decision || null;
+            
+            const statusBadge = getStatusBadge(task.status);
+            const priorityMap = {
+                'low': '<span class="badge bg-secondary">低</span>',
+                'medium': '<span class="badge bg-info">中</span>',
+                'high': '<span class="badge bg-warning">高</span>',
+                'urgent': '<span class="badge bg-danger">紧急</span>'
+            };
+            const priorityBadge = priorityMap[task.priority] || '<span class="badge bg-secondary">-</span>';
+            
+            let html = `
+                <div class="row">
+                    <div class="col-md-8">
+                        <h4>${escapeHtml(task.title)}</h4>
+                        <p class="text-muted">${escapeHtml(task.description || '无描述')}</p>
+                    </div>
+                    <div class="col-md-4 text-right">
+                        ${statusBadge} ${priorityBadge}
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5><i class="fas fa-info-circle mr-2"></i>基本信息</h5>
+                        <table class="table table-sm">
+                            <tr><th width="120">任务类型：</th><td><span class="badge bg-info">${escapeHtml(task.task_type)}</span></td></tr>
+                            <tr><th>行业分类：</th><td>${escapeHtml(task.industry || '-')}</td></tr>
+                            <tr><th>优先级：</th><td>${priorityBadge}</td></tr>
+                            <tr><th>状态：</th><td>${statusBadge}</td></tr>
+                            <tr><th>发布人：</th><td>${escapeHtml(task.publisher_name || '-')}</td></tr>
+                            <tr><th>发布时间：</th><td>${formatDate(task.create_time)}</td></tr>
+                            ${task.deadline ? `<tr><th>截止时间：</th><td>${formatDate(task.deadline)}</td></tr>` : ''}
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h5><i class="fas fa-user-check mr-2"></i>分配信息</h5>
+                        <table class="table table-sm">
+                            ${task.assigned_expert_name ? `<tr><th width="120">分配给专家：</th><td>${escapeHtml(task.assigned_expert_name)}</td></tr>` : ''}
+                            ${task.assigned_team_name ? `<tr><th>分配给团队：</th><td>${escapeHtml(task.assigned_team_name)}</td></tr>` : ''}
+                            ${!task.assigned_expert_name && !task.assigned_team_name ? '<tr><td colspan="2" class="text-muted">待分配</td></tr>' : ''}
+                            ${task.template_name ? `<tr><th>关联模板：</th><td>${escapeHtml(task.template_name)}</td></tr>` : ''}
+                        </table>
+                    </div>
+                </div>
+                
+                ${attachments.length > 0 ? `
+                    <div class="mt-3">
+                        <h5><i class="fas fa-paperclip mr-2"></i>附件 (${attachments.length})</h5>
+                        <ul class="list-group">
+                            ${attachments.map(att => `
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>
+                                        <i class="fas fa-file mr-2"></i>
+                                        ${escapeHtml(att.file_name)}
+                                        <small class="text-muted ml-2">(${(att.file_size / 1024).toFixed(2)} KB)</small>
+                                    </span>
+                                    ${att.file_url ? `<a href="${att.file_url}" target="_blank" class="btn btn-sm btn-info"><i class="fas fa-download"></i> 下载</a>` : ''}
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                ` : ''}
+                
+                ${collaborators.length > 0 ? `
+                    <div class="mt-3">
+                        <h5><i class="fas fa-users mr-2"></i>协作者 (${collaborators.length})</h5>
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>姓名</th>
+                                        <th>单位</th>
+                                        <th>角色</th>
+                                        <th>加入时间</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${collaborators.map(col => `
+                                        <tr>
+                                            <td>${escapeHtml(col.real_name || col.username)}</td>
+                                            <td>${escapeHtml(col.organization || '-')}</td>
+                                            <td><span class="badge bg-info">${escapeHtml(col.role || '协作者')}</span></td>
+                                            <td>${formatDate(col.join_time)}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                ` : ''}
+                
+                ${task.status === 'completed' && decision ? `
+                    <div class="mt-3 border-top pt-3">
+                        <h5><i class="fas fa-comments mr-2"></i>决策反馈（任务完成后填写）</h5>
+                        <p class="text-muted small">关联决策：${escapeHtml(decision.title || '-')}</p>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="showAddFeedbackModal(${task.id}, ${decision.id})">
+                            <i class="fas fa-plus"></i> 添加决策执行反馈
+                        </button>
+                    </div>
+                ` : ''}
+            `;
+            
+            // 创建详情模态框（如果不存在）
+            if (!document.getElementById('taskDetailModal')) {
+                const modalHtml = `
+                    <div class="modal fade" id="taskDetailModal" tabindex="-1">
+                        <div class="modal-dialog modal-lg">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">任务详情</h5>
+                                    <button type="button" class="close" data-dismiss="modal">
+                                        <span>&times;</span>
+                                    </button>
+                                </div>
+                                <div class="modal-body" id="task-detail-content"></div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">关闭</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                document.body.insertAdjacentHTML('beforeend', modalHtml);
+            }
+            
+            // 添加反馈模态框（任务完成后使用）
+            if (!document.getElementById('addFeedbackModal')) {
+                const addFeedbackModal = `
+                    <div class="modal fade" id="addFeedbackModal" tabindex="-1">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">添加决策执行反馈</h5>
+                                    <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                                </div>
+                                <div class="modal-body">
+                                    <input type="hidden" id="feedback-decision-id">
+                                    <div class="form-group">
+                                        <label>反馈类型</label>
+                                        <select class="form-control" id="feedback-type">
+                                            <option value="effect">效果反馈</option>
+                                            <option value="problem">问题反馈</option>
+                                            <option value="suggestion">建议反馈</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>反馈内容 <span class="text-danger">*</span></label>
+                                        <textarea class="form-control" id="feedback-content" rows="4" required placeholder="请描述决策执行效果、存在问题或改进建议..."></textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>效果评分（1-5，可选）</label>
+                                        <select class="form-control" id="feedback-rating">
+                                            <option value="">不评分</option>
+                                            <option value="1">1 星</option>
+                                            <option value="2">2 星</option>
+                                            <option value="3">3 星</option>
+                                            <option value="4">4 星</option>
+                                            <option value="5">5 星</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                                    <button type="button" class="btn btn-primary" onclick="submitAddFeedback()">提交</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                document.body.insertAdjacentHTML('beforeend', addFeedbackModal);
+            }
+            
+            document.getElementById('task-detail-content').innerHTML = html;
+            $('#taskDetailModal').modal('show');
+        } else {
+            showToast(result.msg || '获取任务详情失败', 'danger');
+        }
+    } catch (error) {
+        console.error('获取任务详情失败：', error);
+        showToast('获取详情失败：' + error.message, 'danger');
+    }
+}
+
+// 编辑任务
+async function editTask(taskId) {
+    try {
+        const result = await getTaskDetail(taskId);
+        if (result.code === 200) {
+            const task = result.data.task;
+            
+            // 填充表单
+            document.getElementById('task-title').value = task.title;
+            document.getElementById('task-description').value = task.description || '';
+            document.getElementById('task-type').value = task.task_type;
+            document.getElementById('task-industry').value = task.industry || '';
+            document.getElementById('task-priority').value = task.priority;
+            if (task.deadline) {
+                const deadlineDate = new Date(task.deadline);
+                document.getElementById('task-deadline').value = deadlineDate.toISOString().slice(0, 16);
+            }
+            document.getElementById('task-template').value = task.template_id || '';
+            
+            // 设置分配方式
+            if (task.assigned_to) {
+                document.getElementById('assign-manual').checked = true;
+                document.getElementById('task-assigned-expert').value = task.assigned_to;
+                toggleAssignMode();
+            } else if (task.team_id) {
+                document.getElementById('assign-manual').checked = true;
+                document.getElementById('task-assigned-team').value = task.team_id;
+                toggleAssignMode();
+            }
+            
+            // 加载专家和团队列表
+            await loadExpertsAndTeams();
+            
+            // 修改模态框标题和提交按钮
+            document.querySelector('#taskModal .modal-title').textContent = '编辑任务';
+            document.querySelector('#taskModal .modal-footer .btn-primary').setAttribute('onclick', `submitUpdateTask(${taskId})`);
+            
+            $('#taskModal').modal('show');
+        } else {
+            showToast(result.msg || '获取任务详情失败', 'danger');
+        }
+    } catch (error) {
+        console.error('获取任务详情失败：', error);
+        showToast('获取详情失败：' + error.message, 'danger');
+    }
+}
+
+// 提交更新任务
+async function submitUpdateTask(taskId) {
+    const title = document.getElementById('task-title').value.trim();
+    const taskType = document.getElementById('task-type').value;
+    const description = document.getElementById('task-description').value.trim();
+    const industry = document.getElementById('task-industry').value;
+    const priority = document.getElementById('task-priority').value;
+    const deadline = document.getElementById('task-deadline').value;
+    
+    if (!title || !taskType) {
+        showToast('请填写任务标题和类型', 'warning');
+        return;
+    }
+    
+    const taskData = {
+        title,
+        description,
+        task_type: taskType,
+        industry: industry || undefined,
+        priority,
+        deadline: deadline || undefined
+    };
+    
+    const assignMode = document.querySelector('input[name="assign-mode"]:checked').value;
+    if (assignMode === 'manual') {
+        const assignedExpert = document.getElementById('task-assigned-expert').value;
+        const assignedTeam = document.getElementById('task-assigned-team').value;
+        
+        if (assignedExpert) {
+            taskData.assigned_to = parseInt(assignedExpert);
+        }
+        if (assignedTeam) {
+            taskData.team_id = parseInt(assignedTeam);
+        }
+    }
+    
+    try {
+        const result = await updateTask(taskId, taskData);
+        if (result.code === 200) {
+            showToast('任务更新成功', 'success');
+            $('#taskModal').modal('hide');
+            // 恢复发布任务按钮
+            document.querySelector('#taskModal .modal-title').textContent = '发布新任务';
+            document.querySelector('#taskModal .modal-footer .btn-primary').setAttribute('onclick', 'submitPublishTask()');
+            loadTasks();
+        } else {
+            showToast(result.msg || '更新失败', 'danger');
+        }
+    } catch (error) {
+        console.error('更新任务失败：', error);
+        showToast('更新失败：' + error.message, 'danger');
+    }
+}
+
+// 归档任务
+async function archiveTaskConfirm(taskId) {
+    if (confirm('确定要归档这个任务吗？')) {
+        try {
+            const result = await archiveTask(taskId);
+            if (result.code === 200) {
+                showToast('任务归档成功', 'success');
+                loadTasks();
+            } else {
+                showToast(result.msg || '归档失败', 'danger');
+            }
+        } catch (error) {
+            console.error('归档任务失败：', error);
+            showToast('归档失败：' + error.message, 'danger');
+        }
+    }
+}
+
+// 删除任务
+async function deleteTaskConfirm(taskId) {
+    if (confirm('确定要删除这个任务吗？只能删除待分配或已取消的任务！')) {
+        try {
+            const result = await deleteTask(taskId);
+            if (result.code === 200) {
+                showToast('任务删除成功', 'success');
+                loadTasks();
+            } else {
+                showToast(result.msg || '删除失败', 'danger');
+            }
+        } catch (error) {
+            console.error('删除任务失败：', error);
+            showToast('删除失败：' + error.message, 'danger');
+        }
+    }
+}
+
+// 显示添加反馈模态框
+function showAddFeedbackModal(taskId, decisionId, decisionTitle) {
+    document.getElementById('feedback-decision-id').value = decisionId;
+    document.getElementById('feedback-type').value = 'effect';
+    document.getElementById('feedback-content').value = '';
+    document.getElementById('feedback-rating').value = '';
+    $('#addFeedbackModal').modal('show');
+}
+
+// 提交添加反馈
+async function submitAddFeedback() {
+    const decisionId = parseInt(document.getElementById('feedback-decision-id').value);
+    const feedbackType = document.getElementById('feedback-type').value;
+    const content = document.getElementById('feedback-content').value.trim();
+    const ratingEl = document.getElementById('feedback-rating');
+    const effectRating = ratingEl.value ? parseInt(ratingEl.value) : null;
+    
+    if (!content) {
+        showToast('请填写反馈内容', 'warning');
+        return;
+    }
+    
+    try {
+        const result = await createDecisionFeedback(decisionId, feedbackType, content, effectRating);
+        if (result.code === 200) {
+            showToast('添加反馈成功', 'success');
+            $('#addFeedbackModal').modal('hide');
+            $('#taskDetailModal').modal('hide');
+            loadTasks();
+        } else {
+            showToast(result.msg || '添加失败', 'danger');
+        }
+    } catch (error) {
+        console.error('添加反馈失败：', error);
+        showToast('添加失败：' + error.message, 'danger');
+    }
+}
+
+// 搜索任务
+function searchTasks() {
+    loadTasks();
+}
+
+function handleLogout() {
+    if (confirm('确定要退出登录吗？')) {
+        logout();
+    }
+}
+
+// 修复AdminLTE treeview菜单链接跳转问题
+jQuery(document).ready(function($) {
+    $('.nav-sidebar .nav-item:not(:has(.nav-treeview)) .nav-link').on('click', function(e) {
+        if ($(this).attr('href') !== '#' && $(this).attr('href') !== '') {
+            window.location.href = $(this).attr('href');
+        }
+    });
+});
+</script>
+</body>
+</html>
+

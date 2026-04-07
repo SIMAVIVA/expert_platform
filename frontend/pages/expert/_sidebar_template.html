@@ -1,0 +1,30 @@
+<!-- 专家端统一侧边栏模板 -->
+<!-- 此模板由 sidebar.js 中的 generateExpertSidebar() 函数动态生成 -->
+<!-- 各页面应使用 initSidebar('expert', currentPage, userInfo) 来初始化侧边栏 -->
+
+<!-- 侧边栏占位符，将被 JavaScript 生成的侧边栏替换 -->
+<aside class="main-sidebar sidebar-light-primary elevation-4" id="expert-sidebar-placeholder">
+  <!-- 侧边栏内容将由 JavaScript 动态生成 -->
+</aside>
+
+<script>
+// 侧边栏初始化脚本
+document.addEventListener('DOMContentLoaded', function() {
+  // 获取当前页面路径
+  const currentPage = window.location.pathname;
+  
+  // 获取用户信息
+  const user = getLoginUser();
+  const userInfo = {
+    name: user?.real_name || user?.name || user?.username || '专家用户',
+    avatar: user?.avatar_url || 'https://adminlte.io/themes/v3/dist/img/user2-160x160.jpg'
+  };
+  
+  // 初始化侧边栏
+  if (typeof initSidebar === 'function') {
+    initSidebar('expert', currentPage, userInfo);
+  } else {
+    console.warn('sidebar.js 未加载，请确保已引入 sidebar.js');
+  }
+});
+</script>

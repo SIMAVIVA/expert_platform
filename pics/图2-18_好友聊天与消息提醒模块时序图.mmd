@@ -1,0 +1,16 @@
+%%{init: {"theme":"default","themeVariables":{"fontFamily":"SimSun, Microsoft YaHei, Arial","fontSize":"14px"}}}%%
+sequenceDiagram
+  participant E as 专家
+  participant EF as 专家端前端
+  participant API as 后端服务
+  participant DB as 数据库
+  E->>EF: 发送好友申请、创建群组或发送消息
+  EF->>API: 提交好友、聊天或消息请求
+  API->>API: 校验专家身份与目标对象合法性
+  API->>DB: 更新 friendships、chat_groups、chat_messages、messages
+  DB-->>API: 返回关系或消息写入结果
+  API-->>EF: 返回申请、发送或已读处理结果
+  E->>EF: 打开消息中心查看提醒
+  EF->>API: 查询消息列表与未读数量
+  API->>DB: 查询 messages 与聊天未读统计
+  DB-->>API: 返回提醒数据

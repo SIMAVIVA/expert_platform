@@ -1,0 +1,59 @@
+%%{init: {"theme":"default","themeVariables":{"fontFamily":"SimSun, Microsoft YaHei, Arial","fontSize":"14px"}}}%%
+flowchart LR
+  Admin["<<actor>><br/>管理员"]
+  Expert["<<actor>><br/>专家"]
+
+  subgraph System[专家辅助决策平台]
+    direction LR
+
+    subgraph AdminUC[管理员端用例]
+      direction TB
+      UC_A1([专家管理])
+      UC_A2([团队管理])
+      UC_A3([统计展示])
+      UC_A4([任务发布与任务管理])
+      UC_A5([模板管理])
+      UC_A6([决策审核与发布])
+      UC_A7([反馈管理])
+      UC_A8([异常预警与日志通知])
+      UC_A9([社区治理])
+    end
+
+    subgraph ExpertUC[专家端用例]
+      direction TB
+      UC_E1([注册登录])
+      UC_E2([资料维护与资质上传])
+      UC_E3([任务接收与协同处理])
+      UC_E4([决策提交])
+      UC_E5([反馈查看与决策迭代])
+      UC_E6([统计展示])
+      UC_E7([团队管理])
+      UC_E8([好友聊天与消息提醒])
+      UC_E9([社区互动])
+    end
+  end
+
+  Admin --- UC_A1
+  Admin --- UC_A2
+  Admin --- UC_A3
+  Admin --- UC_A4
+  Admin --- UC_A5
+  Admin --- UC_A6
+  Admin --- UC_A7
+  Admin --- UC_A8
+  Admin --- UC_A9
+
+  Expert --- UC_E1
+  Expert --- UC_E2
+  Expert --- UC_E3
+  Expert --- UC_E4
+  Expert --- UC_E5
+  Expert --- UC_E6
+  Expert --- UC_E7
+  Expert --- UC_E8
+  Expert --- UC_E9
+
+  classDef actor fill:#ffffff,stroke:#333333,stroke-width:1.5px,color:#111111;
+  classDef usecase fill:#ffffff,stroke:#333333,stroke-width:1px,color:#111111;
+  class Admin,Expert actor;
+  class UC_A1,UC_A2,UC_A3,UC_A4,UC_A5,UC_A6,UC_A7,UC_A8,UC_A9,UC_E1,UC_E2,UC_E3,UC_E4,UC_E5,UC_E6,UC_E7,UC_E8,UC_E9 usecase;

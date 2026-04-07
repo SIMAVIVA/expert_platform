@@ -1,0 +1,1371 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>决策管理 - 管理员端</title>
+  <!-- AdminLTE 核心CSS -->
+  <link rel="stylesheet" href="/static/css/adminlte.min.css">
+  <!-- Font Awesome 图标 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- jQuery -->
+  <script src="/static/vendor/jquery/jquery-3.7.1.min.js"></script>
+  <!-- Bootstrap JS -->
+  <script src="/static/vendor/bootstrap/bootstrap.bundle-4.6.2.min.js"></script>
+  <!-- AdminLTE JS -->
+  <script src="/static/js/adminlte.min.js"></script>
+  <!-- 公共样式 -->
+  <link rel="stylesheet" href="../css/common.css">
+  <!-- 公共JS -->
+  <script src="../js/api.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/admin-api.js"></script>
+  
+  <style>
+    body {
+      background-color: #f8f9fa;
+      color: #212529;
+    }
+    .main-sidebar {
+      background-color: #ffffff;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+    }
+    .brand-link {
+      background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+      border-bottom: 1px solid #e9ecef;
+    }
+    .nav-sidebar .nav-link {
+      color: #495057;
+      border-radius: 4px;
+      margin: 2px 10px;
+    }
+    .nav-sidebar .nav-link:hover {
+      background-color: #e9ecef;
+      color: #212529;
+    }
+    .nav-sidebar .nav-link.active {
+      background-color: #4e73df;
+      color: #fff;
+    }
+    .nav-sidebar .nav-header {
+      color: #6c757d;
+      font-weight: 600;
+    }
+    .main-header {
+      background-color: #ffffff;
+      border-bottom: 1px solid #e9ecef;
+    }
+    .main-header .navbar-nav .nav-link {
+      color: #495057;
+    }
+    .content-wrapper {
+      background-color: #f8f9fa;
+      padding: 20px 15px;
+    }
+  </style>
+</head>
+
+<body class="hold-transition sidebar-mini layout-fixed">
+<div class="wrapper">
+
+  <!-- 顶部导航栏 -->
+  <nav class="main-header navbar navbar-expand navbar-white navbar-light">
+    <ul class="navbar-nav">
+      <li class="nav-item">
+        <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+      </li>
+    </ul>
+
+    <ul class="navbar-nav ml-auto">
+      <li class="nav-item dropdown">
+        <a class="nav-link" data-toggle="dropdown" href="#">
+          <i class="far fa-bell"></i>
+          <span class="badge badge-warning navbar-badge">0</span>
+        </a>
+        <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
+          <span class="dropdown-item dropdown-header">通知消息</span>
+          <div class="dropdown-divider"></div>
+          <a href="#" class="dropdown-item text-center text-muted">暂无通知</a>
+        </div>
+      </li>
+      
+      <li class="nav-item dropdown user-menu">
+        <a class="nav-link" data-toggle="dropdown" href="#">
+          <img src="https://ui-avatars.com/api/?name=管理员&background=4e73df&color=ffffff" class="user-image img-circle elevation-2" alt="User Image">
+          <span class="d-none d-md-inline" id="user-name">管理员</span>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
+          <li class="user-header bg-primary">
+            <img src="https://ui-avatars.com/api/?name=管理员&background=4e73df&color=ffffff" class="img-circle elevation-2" alt="User Image">
+            <p id="user-info">
+              管理员
+              <small>管理员端</small>
+            </p>
+          </li>
+          <li class="user-footer">
+            <a href="#" class="btn btn-default btn-flat" onclick="handleLogout(); return false;">退出登录</a>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- 侧边栏 -->
+  <aside class="main-sidebar sidebar-light-primary elevation-4">
+    <a href="/admin_index" class="brand-link">
+      <img src="https://adminlte.io/themes/v3/dist/img/AdminLTELogo.png" alt="AdminLTE Logo" class="brand-image img-circle elevation-3" style="opacity: .8">
+      <span class="brand-text font-weight-light">智能决策系统</span>
+    </a>
+
+    <div class="sidebar">
+      <!-- 用户面板 -->
+      <div class="user-panel mt-3 pb-3 mb-3 d-flex">
+        <div class="image">
+          <img src="https://ui-avatars.com/api/?name=管理员&background=4e73df&color=ffffff" class="img-circle elevation-2" alt="User Image" id="sidebar-user-avatar">
+        </div>
+        <div class="info">
+          <a href="#" class="d-block" id="sidebar-user-name">管理员</a>
+          <small class="text-muted">管理员端</small>
+        </div>
+      </div>
+
+      <!-- 侧边栏搜索 -->
+      <div class="form-inline">
+        <div class="input-group" data-widget="sidebar-search">
+          <input class="form-control form-control-sidebar" type="search" placeholder="搜索功能..." aria-label="Search">
+          <div class="input-group-append">
+            <button class="btn btn-sidebar">
+              <i class="fas fa-search fa-fw"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 菜单 -->
+      <nav class="mt-2">
+        <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+          
+          <!-- 工作台 -->
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              <i class="nav-icon fas fa-tachometer-alt"></i>
+              <p>
+                工作台
+                <i class="right fas fa-angle-left"></i>
+              </p>
+            </a>
+            <ul class="nav nav-treeview">
+              <li class="nav-item">
+                <a href="/admin_index" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>仪表盘</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="/admin/statistics.html" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>数据统计</p>
+                </a>
+              </li>
+            </ul>
+          </li>
+
+          <!-- 用户管理 -->
+          <li class="nav-header">
+            <i class="nav-icon fas fa-users-cog"></i>
+            用户管理
+          </li>
+          <li class="nav-item">
+            <a href="/admin/experts.html" class="nav-link">
+              <i class="nav-icon fas fa-user-tie"></i>
+              <p>
+                专家管理
+                <span class="badge badge-info right" id="experts-count-badge">0</span>
+              </p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/admin/teams.html" class="nav-link">
+              <i class="nav-icon fas fa-users"></i>
+              <p>团队管理</p>
+            </a>
+          </li>
+
+          <!-- 任务管理 -->
+          <li class="nav-header">
+            <i class="nav-icon fas fa-tasks"></i>
+            任务管理
+          </li>
+          <li class="nav-item">
+            <a href="/admin/tasks.html" class="nav-link">
+              <i class="nav-icon fas fa-list-ul"></i>
+              <p>
+                任务列表
+                <span class="badge badge-danger right" id="tasks-count-badge">0</span>
+              </p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/admin/tasks.html?action=publish" class="nav-link">
+              <i class="nav-icon fas fa-plus-circle"></i>
+              <p>发布任务</p>
+            </a>
+          </li>
+
+          <!-- 决策管理 -->
+          <li class="nav-header">
+            <i class="nav-icon fas fa-lightbulb"></i>
+            决策管理
+          </li>
+          <li class="nav-item">
+            <a href="/admin/decisions.html" class="nav-link active">
+              <i class="nav-icon fas fa-clipboard-list"></i>
+              <p>
+                决策列表
+                <span class="badge badge-warning right" id="decisions-count-badge">0</span>
+              </p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/admin/templates.html" class="nav-link">
+              <i class="nav-icon fas fa-file-alt"></i>
+              <p>决策模板</p>
+            </a>
+          </li>
+
+          <!-- 内容管理 -->
+          <li class="nav-header">
+            <i class="nav-icon fas fa-comments"></i>
+            内容管理
+          </li>
+          <li class="nav-item">
+            <a href="/admin/feedback.html" class="nav-link">
+              <i class="nav-icon fas fa-comment-dots"></i>
+              <p>
+                反馈管理
+                <span class="badge badge-success right" id="feedback-count-badge">0</span>
+              </p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/admin/community.html" class="nav-link">
+              <i class="nav-icon fas fa-comments"></i>
+              <p>社区管理</p>
+            </a>
+          </li>
+
+          <!-- 系统管理 -->
+          <li class="nav-header">
+            <i class="nav-icon fas fa-cog"></i>
+            系统管理
+          </li>
+          <li class="nav-item">
+            <a href="/admin/warnings.html" class="nav-link">
+              <i class="nav-icon fas fa-exclamation-triangle"></i>
+              <p>
+                异常预警
+                <span class="badge badge-danger right" id="warnings-count-badge">0</span>
+              </p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/admin/logs.html" class="nav-link">
+              <i class="nav-icon fas fa-file-alt"></i>
+              <p>系统日志</p>
+            </a>
+          </li>
+          
+
+        </ul>
+      </nav>
+    </div>
+  </aside>
+
+  <div class="content-wrapper">
+    <div class="content-header">
+      <div class="container-fluid">
+        <div class="row mb-2">
+          <div class="col-sm-6">
+            <h1 class="m-0"><i class="fas fa-lightbulb mr-2"></i>决策管理</h1>
+          </div>
+          <div class="col-sm-6">
+            <ol class="breadcrumb float-sm-right">
+              <li class="breadcrumb-item"><a href="../admin_index.html">首页</a></li>
+              <li class="breadcrumb-item active">决策管理</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="content">
+      <div class="container-fluid">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">决策列表</h3>
+            <div class="card-tools">
+              <div class="input-group input-group-sm" style="width: 250px;">
+                <input type="text" class="form-control" id="search-input" placeholder="搜索决策..." onkeypress="if(event.key==='Enter') searchDecisions()">
+                <div class="input-group-append">
+                  <button class="btn btn-default" onclick="searchDecisions()">
+                    <i class="fas fa-search"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- 筛选区域 -->
+          <div class="card-body border-bottom">
+            <div class="row">
+              <div class="col-md-4">
+                <label>状态筛选</label>
+                <select class="form-control form-control-sm" id="status-filter" onchange="loadDecisions(1)">
+                  <option value="">全部状态</option>
+                  <option value="draft">草稿</option>
+                  <option value="pending">待审核</option>
+                  <option value="approved">已通过</option>
+                  <option value="rejected">已驳回</option>
+                  <option value="published">已发布</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label>&nbsp;</label>
+                <div>
+                  <button class="btn btn-secondary btn-sm btn-block" onclick="resetFilters()">
+                    <i class="fas fa-redo mr-1"></i>重置筛选
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card-body p-0">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>决策标题</th>
+                  <th>关联任务</th>
+                  <th>创建人</th>
+                  <th>状态</th>
+                  <th>效果指数</th>
+                  <th>创建时间</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="decisions-table">
+                <tr><td colspan="8" class="text-center text-muted"><i class="fas fa-spinner fa-spin mr-2"></i>加载中...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card-footer">
+            <nav>
+              <ul class="pagination justify-content-center mb-0" id="pagination">
+              </ul>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- 决策详情模态框 -->
+<div class="modal fade" id="decisionDetailModal" tabindex="-1">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">决策详情</h5>
+        <button type="button" class="close" data-dismiss="modal">
+          <span>&times;</span>
+        </button>
+      </div>
+      <div class="modal-body" id="decision-detail-content">
+        <div class="text-center"><i class="fas fa-spinner fa-spin"></i> 加载中...</div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">关闭</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 审核决策模态框 -->
+<div class="modal fade" id="reviewDecisionModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">审核决策</h5>
+        <button type="button" class="close" data-dismiss="modal">
+          <span>&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="review-decision-form">
+          <input type="hidden" id="review-decision-id">
+          <div class="form-group">
+            <label>审核结果</label>
+            <select class="form-control" id="review-status" required>
+              <option value="">请选择</option>
+              <option value="approved">通过</option>
+              <option value="rejected">驳回</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>审核意见</label>
+            <textarea class="form-control" id="review-comment" rows="3" placeholder="请输入审核意见（可选）"></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+        <button type="button" class="btn btn-primary" onclick="submitReview()">提交审核</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 更新效果指数模态框 -->
+<div class="modal fade" id="updateEffectIndexModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">更新效果指数</h5>
+        <button type="button" class="close" data-dismiss="modal">
+          <span>&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="update-effect-index-form">
+          <input type="hidden" id="effect-index-decision-id">
+          <div class="form-group">
+            <label>效果指数（0-100）</label>
+            <input type="number" class="form-control" id="effect-index-value" min="0" max="100" step="0.01" required>
+            <small class="form-text text-muted">请输入0-100之间的数值，表示决策执行效果</small>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+        <button type="button" class="btn btn-primary" onclick="submitUpdateEffectIndex()">提交</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 管理关联专家模态框 -->
+<div class="modal fade" id="manageExpertsModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">管理关联专家</h5>
+        <button type="button" class="close" data-dismiss="modal">
+          <span>&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="manage-experts-decision-id">
+        <div class="mb-3">
+          <button class="btn btn-primary btn-sm" onclick="showAddExpertModal()">
+            <i class="fas fa-plus"></i> 添加专家
+          </button>
+        </div>
+        <div id="experts-list-container">
+          <div class="text-center text-muted"><i class="fas fa-spinner fa-spin"></i> 加载中...</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">关闭</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 添加专家模态框 -->
+<div class="modal fade" id="addExpertModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">添加关联专家</h5>
+        <button type="button" class="close" data-dismiss="modal">
+          <span>&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="add-expert-form">
+          <input type="hidden" id="add-expert-decision-id">
+          <div class="form-group">
+            <label>选择专家</label>
+            <select class="form-control" id="add-expert-id" required>
+              <option value="">请选择专家</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>角色</label>
+            <select class="form-control" id="add-expert-role">
+              <option value="collaborator">协作者</option>
+              <option value="reviewer">审核者</option>
+            </select>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+        <button type="button" class="btn btn-primary" onclick="submitAddExpert()">添加</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 管理决策词条模态框 -->
+<div class="modal fade" id="manageTermsModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">管理决策词条</h5>
+        <button type="button" class="close" data-dismiss="modal">
+          <span>&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="manage-terms-decision-id">
+        <div class="mb-3">
+          <button class="btn btn-primary btn-sm" onclick="showAddTermModal()">
+            <i class="fas fa-plus"></i> 添加词条
+          </button>
+        </div>
+        <div id="terms-list-container">
+          <div class="text-center text-muted"><i class="fas fa-spinner fa-spin"></i> 加载中...</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">关闭</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 添加词条模态框 -->
+<div class="modal fade" id="addTermModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">添加决策词条</h5>
+        <button type="button" class="close" data-dismiss="modal">
+          <span>&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="add-term-form">
+          <input type="hidden" id="add-term-decision-id">
+          <div class="form-group">
+            <label>词条键 <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="add-term-key" required placeholder="例如：决策类型">
+          </div>
+          <div class="form-group">
+            <label>词条值 <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="add-term-value" required placeholder="例如：技术决策">
+          </div>
+          <div class="form-group">
+            <label>词条类型（可选）</label>
+            <input type="text" class="form-control" id="add-term-type" placeholder="例如：分类">
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+        <button type="button" class="btn btn-primary" onclick="submitAddTerm()">添加</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentPage = 1;
+
+document.addEventListener('DOMContentLoaded', function() {
+    // 检查认证
+    const token = getToken();
+    const userRole = getUserRole();
+    
+    if (!token || userRole !== 'admin') {
+        window.location.href = '/login';
+        return;
+    }
+    loadUserInfo();
+    loadDecisions();
+});
+
+function loadUserInfo() {
+    const user = getLoginUser();
+    if (user) {
+        document.getElementById('user-name').textContent = user.username || '管理员';
+        document.getElementById('sidebar-user-name').textContent = user.username || '管理员';
+        document.getElementById('user-info').innerHTML = `
+            ${user.username || '管理员'}
+            <small>管理员端</small>
+        `;
+    }
+}
+
+async function loadDecisions(page = 1) {
+    currentPage = page;
+    try {
+        const search = document.getElementById('search-input')?.value || '';
+        const status = document.getElementById('status-filter')?.value || '';
+        const result = await getDecisionList(page, 20, search, status);
+        if (result.code === 200) {
+            renderDecisions(result.data.list);
+            renderPagination(result.data.total, result.data.per_page, result.data.total_pages);
+        } else {
+            showToast(result.msg || '获取决策列表失败', 'danger');
+        }
+    } catch (error) {
+        console.error('加载决策失败：', error);
+        showToast('加载失败：' + error.message, 'danger');
+    }
+}
+
+function renderDecisions(decisions) {
+    const tbody = document.getElementById('decisions-table');
+    if (!decisions || decisions.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted">暂无决策</td></tr>';
+        return;
+    }
+    
+    tbody.innerHTML = decisions.map(decision => {
+        const statusMap = {
+            'draft': '<span class="badge bg-secondary">草稿</span>',
+            'pending': '<span class="badge bg-warning">待审核</span>',
+            'approved': '<span class="badge bg-success">已通过</span>',
+            'rejected': '<span class="badge bg-danger">已驳回</span>',
+            'published': '<span class="badge bg-primary">已发布</span>',
+            'deleted': '<span class="badge bg-dark">已删除</span>'
+        };
+        const statusBadge = statusMap[decision.status] || '<span class="badge bg-secondary">未知</span>';
+        
+        const effectIndex = Number(decision.effect_index);
+        const effectIndexText = Number.isFinite(effectIndex) ? effectIndex.toFixed(2) : '-';
+        
+        return `
+            <tr>
+                <td>${decision.id}</td>
+                <td><strong>${escapeHtml(decision.title)}</strong></td>
+                <td>${escapeHtml(decision.task_title || '-')}</td>
+                <td>${escapeHtml(decision.creator_real_name || decision.creator_name || '-')}</td>
+                <td>${statusBadge}</td>
+                <td>${effectIndexText}</td>
+                <td>${formatDate(decision.create_time)}</td>
+                <td>
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-info" onclick="viewDecisionDetail(${decision.id})" title="查看详情">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        ${decision.status === 'pending' ? `
+                        <button class="btn btn-success" onclick="showReviewModal(${decision.id})" title="审核">
+                            <i class="fas fa-check"></i>
+                        </button>
+                        ` : ''}
+                        ${decision.status === 'approved' ? `
+                        <button class="btn btn-primary" onclick="publishDecisionConfirm(${decision.id})" title="发布">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                        ` : ''}
+                        ${decision.status === 'published' ? `
+                        <button class="btn btn-warning" onclick="showUpdateEffectIndexModal(${decision.id}, ${decision.effect_index || 0})" title="更新效果指数">
+                            <i class="fas fa-chart-line"></i>
+                        </button>
+                        ` : ''}
+                    </div>
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
+function renderPagination(total, perPage, totalPages) {
+    const pagination = document.getElementById('pagination');
+    
+    if (!totalPages || totalPages <= 1) {
+        pagination.innerHTML = '';
+        return;
+    }
+    
+    let html = '';
+    if (currentPage > 1) {
+        html += `<li class="page-item"><a class="page-link" href="#" onclick="loadDecisions(${currentPage - 1}); return false;">上一页</a></li>`;
+    }
+    
+    const startPage = Math.max(1, currentPage - 5);
+    const endPage = Math.min(totalPages, currentPage + 5);
+    
+    for (let i = startPage; i <= endPage; i++) {
+        if (i === currentPage) {
+            html += `<li class="page-item active"><span class="page-link">${i}</span></li>`;
+        } else {
+            html += `<li class="page-item"><a class="page-link" href="#" onclick="loadDecisions(${i}); return false;">${i}</a></li>`;
+        }
+    }
+    
+    if (currentPage < totalPages) {
+        html += `<li class="page-item"><a class="page-link" href="#" onclick="loadDecisions(${currentPage + 1}); return false;">下一页</a></li>`;
+    }
+    
+    pagination.innerHTML = html;
+}
+
+async function viewDecisionDetail(decisionId) {
+    try {
+        const result = await getDecisionDetail(decisionId);
+        if (result.code === 200) {
+            const decision = result.data.decision;
+            const experts = result.data.experts || [];
+            const teams = result.data.teams || [];
+            const terms = result.data.terms || [];
+            const attachments = result.data.attachments || [];
+            const feedbackStats = result.data.feedback_stats || {};
+            
+            const statusMap = {
+                'draft': '<span class="badge bg-secondary">草稿</span>',
+                'pending': '<span class="badge bg-warning">待审核</span>',
+                'approved': '<span class="badge bg-success">已通过</span>',
+                'rejected': '<span class="badge bg-danger">已驳回</span>',
+                'published': '<span class="badge bg-primary">已发布</span>',
+                'deleted': '<span class="badge bg-dark">已删除</span>'
+            };
+            const statusBadge = statusMap[decision.status] || '<span class="badge bg-secondary">未知</span>';
+            
+            let html = `
+                <div class="row">
+                    <div class="col-md-8">
+                        <h4>${escapeHtml(decision.title)}</h4>
+                        <div class="mb-3">
+                            ${statusBadge}
+                            ${decision.version > 1 ? `<span class="badge bg-info ml-1">v${decision.version}</span>` : ''}
+                        </div>
+                        <div class="border p-3 mb-3" style="background-color: #f8f9fa; max-height: 300px; overflow-y: auto;">
+                            ${escapeHtml(decision.content).replace(/\n/g, '<br>')}
+                        </div>
+                        ${decision.decision_file_url ? `
+                            <div class="mb-3">
+                                <h5><i class="fas fa-file mr-2"></i>决策文件</h5>
+                                <div class="alert alert-info mb-0">
+                                    <i class="fas fa-file"></i> 
+                                    <span>${escapeHtml(decision.decision_file_name || decision.decision_file_url.split('/').pop().replace(/^[^_]+_/, ''))}</span>
+                                    <button class="btn btn-sm btn-primary ml-2" onclick="downloadDecisionFile('${decision.decision_file_url}')">
+                                        <i class="fas fa-download"></i> 下载决策文件
+                                    </button>
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                    <div class="col-md-4">
+                        <h5><i class="fas fa-info-circle mr-2"></i>基本信息</h5>
+                        <table class="table table-sm">
+                            <tr><th width="100">关联任务：</th><td>${escapeHtml(decision.task_title || '-')}</td></tr>
+                            <tr><th>创建人：</th><td>${escapeHtml(decision.creator_real_name || decision.creator_name || '-')}</td></tr>
+                            ${decision.creator_org ? `<tr><th>单位：</th><td>${escapeHtml(decision.creator_org)}</td></tr>` : ''}
+                            ${decision.reviewer_real_name || decision.reviewer_name ? `
+                                <tr><th>审核人：</th><td>${escapeHtml(decision.reviewer_real_name || decision.reviewer_name)}</td></tr>
+                                <tr><th>审核时间：</th><td>${formatDate(decision.review_time)}</td></tr>
+                            ` : ''}
+                            ${decision.publish_time ? `<tr><th>发布时间：</th><td>${formatDate(decision.publish_time)}</td></tr>` : ''}
+                            <tr><th>效果指数：</th><td>${Number.isFinite(Number(decision.effect_index)) ? Number(decision.effect_index).toFixed(2) : '-'}</td></tr>
+                            <tr><th>创建时间：</th><td>${formatDate(decision.create_time)}</td></tr>
+                        </table>
+                        
+                        ${decision.review_comment ? `
+                            <h5 class="mt-3"><i class="fas fa-comment mr-2"></i>审核意见</h5>
+                            <div class="border p-2 bg-light">
+                                ${escapeHtml(decision.review_comment)}
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+                
+                ${experts.length > 0 ? `
+                    <div class="mt-3">
+                        <h5><i class="fas fa-user-tie mr-2"></i>关联专家 (${experts.length})</h5>
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>姓名</th>
+                                        <th>单位</th>
+                                        <th>角色</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${experts.map(exp => `
+                                        <tr>
+                                            <td>${escapeHtml(exp.real_name || exp.username)}</td>
+                                            <td>${escapeHtml(exp.organization || '-')}</td>
+                                            <td>
+                                                ${exp.role === 'creator' ? '<span class="badge bg-primary">创建者</span>' : ''}
+                                                ${exp.role === 'collaborator' ? '<span class="badge bg-info">协作者</span>' : ''}
+                                                ${exp.role === 'reviewer' ? '<span class="badge bg-success">审核者</span>' : ''}
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                ` : ''}
+                
+                ${teams.length > 0 ? `
+                    <div class="mt-3">
+                        <h5><i class="fas fa-users mr-2"></i>关联团队 (${teams.length})</h5>
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>团队名称</th>
+                                        <th>等级</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${teams.map(team => `
+                                        <tr>
+                                            <td>${escapeHtml(team.team_name)}</td>
+                                            <td><span class="badge bg-info">${team.team_level}级</span></td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                ` : ''}
+                
+                ${terms.length > 0 ? `
+                    <div class="mt-3">
+                        <h5><i class="fas fa-tags mr-2"></i>决策词条 (${terms.length})</h5>
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>词条键</th>
+                                        <th>词条值</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${terms.map(term => `
+                                        <tr>
+                                            <td><strong>${escapeHtml(term.term_key)}</strong></td>
+                                            <td>${escapeHtml(term.term_value)}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                ` : ''}
+                
+                ${attachments.length > 0 ? `
+                    <div class="mt-3">
+                        <h5><i class="fas fa-paperclip mr-2"></i>附件 (${attachments.length})</h5>
+                        <ul class="list-group">
+                            ${attachments.map(att => `
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>
+                                        <i class="fas fa-file mr-2"></i>
+                                        ${escapeHtml(att.file_name)}
+                                        <small class="text-muted ml-2">${att.uploader_name ? '上传者：' + escapeHtml(att.uploader_name) : ''}</small>
+                                    </span>
+                                    ${att.file_url ? `<a href="${escapeHtml(att.file_url)}" target="_blank" class="btn btn-sm btn-info"><i class="fas fa-download"></i> 下载</a>` : '<span class="text-muted">未上传文件</span>'}
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                ` : ''}
+                
+                ${feedbackStats.total_feedback > 0 ? `
+                    <div class="mt-3">
+                        <h5><i class="fas fa-comments mr-2"></i>反馈统计</h5>
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="info-box">
+                                    <span class="info-box-icon bg-info"><i class="fas fa-comment"></i></span>
+                                    <div class="info-box-content">
+                                        <span class="info-box-text">总反馈数</span>
+                                        <span class="info-box-number">${feedbackStats.total_feedback}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="info-box">
+                                    <span class="info-box-icon bg-success"><i class="fas fa-star"></i></span>
+                                    <div class="info-box-content">
+                                        <span class="info-box-text">平均评分</span>
+                                        <span class="info-box-number">${feedbackStats.avg_rating ? feedbackStats.avg_rating.toFixed(1) : '-'}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="info-box">
+                                    <span class="info-box-icon bg-warning"><i class="fas fa-thumbs-up"></i></span>
+                                    <div class="info-box-content">
+                                        <span class="info-box-text">效果反馈</span>
+                                        <span class="info-box-number">${feedbackStats.effect_count || 0}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="info-box">
+                                    <span class="info-box-icon bg-danger"><i class="fas fa-exclamation-triangle"></i></span>
+                                    <div class="info-box-content">
+                                        <span class="info-box-text">问题反馈</span>
+                                        <span class="info-box-number">${feedbackStats.problem_count || 0}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                ` : ''}
+                
+                <div class="mt-3 border-top pt-3">
+                    <h5><i class="fas fa-cog mr-2"></i>管理操作</h5>
+                    <div class="btn-group" role="group">
+                        <button class="btn btn-info btn-sm" onclick="showManageExpertsModal(${decision.id})">
+                            <i class="fas fa-user-tie mr-1"></i>管理关联专家
+                        </button>
+                        <button class="btn btn-info btn-sm" onclick="showManageTermsModal(${decision.id})">
+                            <i class="fas fa-tags mr-1"></i>管理决策词条
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('decision-detail-content').innerHTML = html;
+            $('#decisionDetailModal').modal('show');
+        } else {
+            showToast(result.msg || '获取决策详情失败', 'danger');
+        }
+    } catch (error) {
+        console.error('获取决策详情失败：', error);
+        showToast('获取详情失败：' + error.message, 'danger');
+    }
+}
+
+// 下载决策文件
+function downloadDecisionFile(fileUrl) {
+    if (!fileUrl) {
+        showToast('文件不存在', 'warning');
+        return;
+    }
+    
+    const token = getToken();
+    if (!token) {
+        showToast('请先登录', 'warning');
+        return;
+    }
+    
+    // 确保URL格式正确：移除前导斜杠，确保以uploads/开头
+    let normalizedUrl = fileUrl.trim();
+    if (normalizedUrl.startsWith('/')) {
+        normalizedUrl = normalizedUrl.substring(1);
+    }
+    // 确保以uploads/开头
+    if (!normalizedUrl.startsWith('uploads/')) {
+        // 如果URL不包含uploads/，尝试添加
+        if (normalizedUrl.includes('/')) {
+            // 如果包含斜杠，可能是相对路径，添加uploads/前缀
+            normalizedUrl = 'uploads/' + normalizedUrl;
+        } else {
+            // 如果只是文件名，需要知道它在哪个目录
+            normalizedUrl = 'uploads/decisions/' + normalizedUrl;
+        }
+    }
+    
+    const API_BASE_URL = (typeof window !== 'undefined' && (window.API_BASE_URL || window.location.origin)) || 'http://localhost:5000';
+    const downloadUrl = `${API_BASE_URL}/api/upload/download/${normalizedUrl}`;
+    
+    console.log('下载URL:', downloadUrl); // 调试用
+    
+    // 使用fetch下载文件（支持认证）
+    fetch(downloadUrl, {
+        method: 'GET',
+        headers: {
+            'Authorization': `Bearer ${token}`
+        }
+    })
+    .then(response => {
+        if (!response.ok) {
+            if (response.status === 401) {
+                showToast('未授权，请重新登录', 'danger');
+                setTimeout(() => {
+                    window.location.href = '/login';
+                }, 1500);
+                return null;
+            }
+            // 尝试获取错误信息
+            return response.text().then(text => {
+                try {
+                    const errorData = JSON.parse(text);
+                    throw new Error(errorData.msg || `下载失败：${response.status} ${response.statusText}`);
+                } catch (e) {
+                    throw new Error(`下载失败：${response.status} ${response.statusText}`);
+                }
+            });
+        }
+        return response.blob();
+    })
+    .then(blob => {
+        if (!blob) return;
+        
+        // 创建下载链接
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        // 从文件URL中提取文件名
+        const fileName = normalizedUrl.split('/').pop().replace(/^[^_]+_/, '');
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(url);
+        showToast('文件下载成功', 'success');
+    })
+    .catch(error => {
+        console.error('下载失败：', error);
+        showToast('下载失败：' + (error.message || '未知错误'), 'danger');
+    });
+}
+
+function showReviewModal(decisionId) {
+    document.getElementById('review-decision-id').value = decisionId;
+    document.getElementById('review-decision-form').reset();
+    $('#reviewDecisionModal').modal('show');
+}
+
+async function submitReview() {
+    const decisionId = parseInt(document.getElementById('review-decision-id').value);
+    const status = document.getElementById('review-status').value;
+    const comment = document.getElementById('review-comment').value.trim();
+    
+    if (!status) {
+        showToast('请选择审核结果', 'warning');
+        return;
+    }
+    
+    try {
+        const result = await reviewDecision(decisionId, status, comment);
+        if (result.code === 200) {
+            showToast('审核成功', 'success');
+            $('#reviewDecisionModal').modal('hide');
+            loadDecisions(currentPage);
+        } else {
+            showToast(result.msg || '审核失败', 'danger');
+        }
+    } catch (error) {
+        console.error('审核失败：', error);
+        showToast('审核失败：' + error.message, 'danger');
+    }
+}
+
+async function publishDecisionConfirm(decisionId) {
+    if (confirm('确定要发布这个决策吗？发布后决策将对外可见。')) {
+        try {
+            const result = await publishDecision(decisionId);
+            if (result.code === 200) {
+                showToast('发布成功', 'success');
+                loadDecisions(currentPage);
+            } else {
+                showToast(result.msg || '发布失败', 'danger');
+            }
+        } catch (error) {
+            console.error('发布失败：', error);
+            showToast('发布失败：' + error.message, 'danger');
+        }
+    }
+}
+
+function resetFilters() {
+    document.getElementById('status-filter').value = '';
+    document.getElementById('search-input').value = '';
+    loadDecisions(1);
+}
+
+function searchDecisions() {
+    loadDecisions(1);
+}
+
+// 更新效果指数
+function showUpdateEffectIndexModal(decisionId, currentValue) {
+    document.getElementById('effect-index-decision-id').value = decisionId;
+    document.getElementById('effect-index-value').value = currentValue || '';
+    $('#updateEffectIndexModal').modal('show');
+}
+
+async function submitUpdateEffectIndex() {
+    const decisionId = parseInt(document.getElementById('effect-index-decision-id').value);
+    const effectIndex = parseFloat(document.getElementById('effect-index-value').value);
+    
+    if (isNaN(effectIndex) || effectIndex < 0 || effectIndex > 100) {
+        showToast('效果指数必须在0-100之间', 'warning');
+        return;
+    }
+    
+    try {
+        const result = await updateDecisionEffectIndex(decisionId, effectIndex);
+        if (result.code === 200) {
+            showToast('更新效果指数成功', 'success');
+            $('#updateEffectIndexModal').modal('hide');
+            loadDecisions(currentPage);
+        } else {
+            showToast(result.msg || '更新失败', 'danger');
+        }
+    } catch (error) {
+        console.error('更新效果指数失败：', error);
+        showToast('更新失败：' + error.message, 'danger');
+    }
+}
+
+// 管理关联专家
+async function showManageExpertsModal(decisionId) {
+    document.getElementById('manage-experts-decision-id').value = decisionId;
+    
+    try {
+        const result = await getDecisionDetail(decisionId);
+        if (result.code === 200) {
+            const experts = result.data.experts || [];
+            const container = document.getElementById('experts-list-container');
+            
+            if (experts.length === 0) {
+                container.innerHTML = '<p class="text-muted">暂无关联专家</p>';
+            } else {
+                container.innerHTML = `
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>姓名</th>
+                                <th>单位</th>
+                                <th>角色</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${experts.map(exp => `
+                                <tr>
+                                    <td>${escapeHtml(exp.real_name || exp.username)}</td>
+                                    <td>${escapeHtml(exp.organization || '-')}</td>
+                                    <td>
+                                        ${exp.role === 'creator' ? '<span class="badge bg-primary">创建者</span>' : ''}
+                                        ${exp.role === 'collaborator' ? '<span class="badge bg-info">协作者</span>' : ''}
+                                        ${exp.role === 'reviewer' ? '<span class="badge bg-success">审核者</span>' : ''}
+                                    </td>
+                                    <td>
+                                        ${exp.role !== 'creator' ? `
+                                        <button class="btn btn-danger btn-sm" onclick="removeExpertConfirm(${decisionId}, ${exp.expert_id})">
+                                            <i class="fas fa-times"></i> 移除
+                                        </button>
+                                        ` : '<span class="text-muted">不可移除</span>'}
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+            }
+            
+            $('#manageExpertsModal').modal('show');
+        } else {
+            showToast(result.msg || '获取决策详情失败', 'danger');
+        }
+    } catch (error) {
+        console.error('获取决策详情失败：', error);
+        showToast('获取详情失败：' + error.message, 'danger');
+    }
+}
+
+async function showAddExpertModal() {
+    const decisionId = parseInt(document.getElementById('manage-experts-decision-id').value);
+    document.getElementById('add-expert-decision-id').value = decisionId;
+    
+    try {
+        // 加载专家列表
+        const expertsResult = await getExpertList(1, 100, '', 'enabled');
+        if (expertsResult.code === 200) {
+            const expertSelect = document.getElementById('add-expert-id');
+            expertSelect.innerHTML = '<option value="">请选择专家</option>';
+            
+            // 获取已关联的专家ID
+            const decisionResult = await getDecisionDetail(decisionId);
+            const existingExpertIds = (decisionResult.data.experts || []).map(e => e.expert_id);
+            
+            expertsResult.data.list.forEach(expert => {
+                if (expert.status === 'enabled' && !existingExpertIds.includes(expert.id)) {
+                    expertSelect.innerHTML += `<option value="${expert.id}">${escapeHtml(expert.real_name || expert.username)} (${expert.level}级)</option>`;
+                }
+            });
+            
+            $('#addExpertModal').modal('show');
+        } else {
+            showToast('加载专家列表失败', 'danger');
+        }
+    } catch (error) {
+        console.error('加载专家列表失败：', error);
+        showToast('加载失败：' + error.message, 'danger');
+    }
+}
+
+async function submitAddExpert() {
+    const decisionId = parseInt(document.getElementById('add-expert-decision-id').value);
+    const expertId = parseInt(document.getElementById('add-expert-id').value);
+    const role = document.getElementById('add-expert-role').value;
+    
+    if (!expertId) {
+        showToast('请选择专家', 'warning');
+        return;
+    }
+    
+    try {
+        const result = await addDecisionExpert(decisionId, expertId, role);
+        if (result.code === 200) {
+            showToast('添加专家成功', 'success');
+            $('#addExpertModal').modal('hide');
+            showManageExpertsModal(decisionId);
+        } else {
+            showToast(result.msg || '添加失败', 'danger');
+        }
+    } catch (error) {
+        console.error('添加专家失败：', error);
+        showToast('添加失败：' + error.message, 'danger');
+    }
+}
+
+async function removeExpertConfirm(decisionId, expertId) {
+    if (confirm('确定要移除这个专家吗？')) {
+        try {
+            const result = await removeDecisionExpert(decisionId, expertId);
+            if (result.code === 200) {
+                showToast('移除专家成功', 'success');
+                showManageExpertsModal(decisionId);
+            } else {
+                showToast(result.msg || '移除失败', 'danger');
+            }
+        } catch (error) {
+            console.error('移除专家失败：', error);
+            showToast('移除失败：' + error.message, 'danger');
+        }
+    }
+}
+
+// 管理决策词条
+async function showManageTermsModal(decisionId) {
+    document.getElementById('manage-terms-decision-id').value = decisionId;
+    
+    try {
+        const result = await getDecisionDetail(decisionId);
+        if (result.code === 200) {
+            const terms = result.data.terms || [];
+            const container = document.getElementById('terms-list-container');
+            
+            if (terms.length === 0) {
+                container.innerHTML = '<p class="text-muted">暂无决策词条</p>';
+            } else {
+                container.innerHTML = `
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>词条键</th>
+                                <th>词条值</th>
+                                <th>类型</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${terms.map(term => `
+                                <tr>
+                                    <td><strong>${escapeHtml(term.term_key)}</strong></td>
+                                    <td>${escapeHtml(term.term_value)}</td>
+                                    <td>${escapeHtml(term.term_type || '-')}</td>
+                                    <td>
+                                        <button class="btn btn-danger btn-sm" onclick="deleteTermConfirm(${decisionId}, ${term.id})">
+                                            <i class="fas fa-trash"></i> 删除
+                                        </button>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+            }
+            
+            $('#manageTermsModal').modal('show');
+        } else {
+            showToast(result.msg || '获取决策详情失败', 'danger');
+        }
+    } catch (error) {
+        console.error('获取决策详情失败：', error);
+        showToast('获取详情失败：' + error.message, 'danger');
+    }
+}
+
+function showAddTermModal() {
+    const decisionId = parseInt(document.getElementById('manage-terms-decision-id').value);
+    document.getElementById('add-term-decision-id').value = decisionId;
+    document.getElementById('add-term-form').reset();
+    $('#addTermModal').modal('show');
+}
+
+async function submitAddTerm() {
+    const decisionId = parseInt(document.getElementById('add-term-decision-id').value);
+    const termKey = document.getElementById('add-term-key').value.trim();
+    const termValue = document.getElementById('add-term-value').value.trim();
+    const termType = document.getElementById('add-term-type').value.trim();
+    
+    if (!termKey || !termValue) {
+        showToast('请填写词条键和值', 'warning');
+        return;
+    }
+    
+    try {
+        const result = await addDecisionTerm(decisionId, termKey, termValue, termType);
+        if (result.code === 200) {
+            showToast('添加词条成功', 'success');
+            $('#addTermModal').modal('hide');
+            showManageTermsModal(decisionId);
+        } else {
+            showToast(result.msg || '添加失败', 'danger');
+        }
+    } catch (error) {
+        console.error('添加词条失败：', error);
+        showToast('添加失败：' + error.message, 'danger');
+    }
+}
+
+async function deleteTermConfirm(decisionId, termId) {
+    if (confirm('确定要删除这个词条吗？')) {
+        try {
+            const result = await deleteDecisionTerm(decisionId, termId);
+            if (result.code === 200) {
+                showToast('删除词条成功', 'success');
+                showManageTermsModal(decisionId);
+            } else {
+                showToast(result.msg || '删除失败', 'danger');
+            }
+        } catch (error) {
+            console.error('删除词条失败：', error);
+            showToast('删除失败：' + error.message, 'danger');
+        }
+    }
+}
+
+function handleLogout() {
+    if (confirm('确定要退出登录吗？')) {
+        logout();
+    }
+}
+
+// 修复AdminLTE treeview菜单链接跳转问题
+jQuery(document).ready(function($) {
+    $('.nav-sidebar .nav-item:not(:has(.nav-treeview)) .nav-link').on('click', function(e) {
+        if ($(this).attr('href') !== '#' && $(this).attr('href') !== '') {
+            window.location.href = $(this).attr('href');
+        }
+    });
+});
+</script>
+</body>
+</html>
+

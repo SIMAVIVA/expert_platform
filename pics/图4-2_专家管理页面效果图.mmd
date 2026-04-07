@@ -1,0 +1,13 @@
+%%{init: {"theme":"default","themeVariables":{"fontFamily":"SimSun, Microsoft YaHei, Arial","fontSize":"14px"}}}%%
+flowchart LR
+  subgraph Page["专家管理页面结构"]
+    Filter[搜索/筛选区]
+    List[专家列表]
+    Detail[专家详情]
+    Qual[资质材料区]
+    Action[审核与状态操作区]
+  end
+  Filter --> List
+  List --> Detail
+  Detail --> Qual
+  Qual --> Action

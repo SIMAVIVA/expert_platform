@@ -1,0 +1,13 @@
+%%{init: {"theme":"default","themeVariables":{"fontFamily":"SimSun, Microsoft YaHei, Arial","fontSize":"14px"}}}%%
+sequenceDiagram
+  participant M as 管理员
+  participant AF as 管理端前端
+  participant API as 后端服务
+  participant DB as 数据库
+  M->>AF: 选择时间范围并查看统计大屏
+  AF->>API: 提交统计查询请求
+  API->>API: 解析筛选条件并构造聚合规则
+  API->>DB: 查询任务统计、发布频率、专家绩效
+  DB-->>API: 返回聚合数据
+  API-->>AF: 返回图表与表格数据
+  AF-->>M: 展示统计结果

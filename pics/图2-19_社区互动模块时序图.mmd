@@ -1,0 +1,16 @@
+%%{init: {"theme":"default","themeVariables":{"fontFamily":"SimSun, Microsoft YaHei, Arial","fontSize":"14px"}}}%%
+sequenceDiagram
+  participant E as 专家
+  participant EF as 专家端前端
+  participant API as 后端服务
+  participant DB as 数据库
+  E->>EF: 发布话题、评论、点赞或收藏
+  EF->>API: 提交社区互动请求
+  API->>API: 执行身份校验与自动审核评分
+  API->>DB: 写入 community_topics、community_comments、community_likes、community_favorites
+  DB-->>API: 返回互动结果与审核状态
+  API-->>EF: 返回发布、待审或拒绝结果
+  E->>EF: 查看话题详情与评论列表
+  EF->>API: 请求社区详情数据
+  API->>DB: 查询帖子、评论及互动统计
+  DB-->>API: 返回聚合数据

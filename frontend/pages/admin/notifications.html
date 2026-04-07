@@ -1,0 +1,243 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>系统通知 - 管理员端</title>
+  <link rel="stylesheet" href="/static/css/adminlte.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="/static/vendor/jquery/jquery-3.7.1.min.js"></script>
+  <script src="/static/vendor/bootstrap/bootstrap.bundle-4.6.2.min.js"></script>
+  <script src="/static/js/adminlte.min.js" onerror="this.onerror=null;this.src='/static/js/adminlte.min.js'"></script>
+  <link rel="stylesheet" href="../../css/common.css">
+  <script src="../../js/api.js"></script>
+  <script src="../../js/utils.js"></script>
+  <script src="../../js/admin-api.js"></script>
+  <script src="../../js/admin-sidebar.js"></script>
+</head>
+<body class="hold-transition sidebar-mini layout-fixed">
+<div class="wrapper">
+  <aside class="main-sidebar sidebar-light-primary elevation-4"></aside>
+
+  <nav class="main-header navbar navbar-expand navbar-white navbar-light">
+    <ul class="navbar-nav">
+      <li class="nav-item">
+        <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+      </li>
+    </ul>
+    <ul class="navbar-nav ml-auto">
+      <li class="nav-item">
+        <a class="nav-link" href="#" onclick="handleLogout();return false;"><i class="fas fa-sign-out-alt"></i> 退出</a>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="content-wrapper">
+    <section class="content-header">
+      <div class="container-fluid">
+        <div class="row mb-2">
+          <div class="col-sm-6">
+            <h1>系统通知</h1>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="content">
+      <div class="container-fluid">
+        <div class="card">
+          <div class="card-header">
+            <div class="row">
+              <div class="col-md-2">
+                <select class="form-control" id="type-filter">
+                  <option value="">全部类型</option>
+                  <option value="task">任务通知</option>
+                  <option value="decision">决策通知</option>
+                  <option value="review">审核通知</option>
+                  <option value="warning">预警通知</option>
+                  <option value="system">系统通知</option>
+                </select>
+              </div>
+              <div class="col-md-2">
+                <select class="form-control" id="status-filter">
+                  <option value="all">全部状态</option>
+                  <option value="unread">未读</option>
+                  <option value="read">已读</option>
+                </select>
+              </div>
+              <div class="col-md-2"><input type="date" class="form-control" id="start-date"></div>
+              <div class="col-md-2"><input type="date" class="form-control" id="end-date"></div>
+              <div class="col-md-3"><input type="text" class="form-control" id="search-input" placeholder="标题/内容关键词"></div>
+              <div class="col-md-1"><button class="btn btn-primary btn-block" onclick="loadNotifications(1)">筛选</button></div>
+            </div>
+            <div class="mt-3">
+              <button class="btn btn-sm btn-success" onclick="markSelectedRead()">标记已读</button>
+              <button class="btn btn-sm btn-info" onclick="markAllRead()">全部已读</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteSelected()">删除选中</button>
+              <span class="ml-3 text-muted">未读：<b id="unread-count">0</b> 今日：<b id="today-count">0</b></span>
+            </div>
+          </div>
+          <div class="card-body table-responsive p-0">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th style="width: 40px;"><input type="checkbox" id="check-all"></th>
+                  <th style="width: 110px;">类型</th>
+                  <th>标题</th>
+                  <th>内容</th>
+                  <th style="width: 140px;">状态</th>
+                  <th style="width: 180px;">时间</th>
+                  <th style="width: 110px;">操作</th>
+                </tr>
+              </thead>
+              <tbody id="notification-table">
+                <tr><td colspan="7" class="text-center text-muted">加载中...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card-footer d-flex justify-content-between">
+            <small class="text-muted" id="page-info">第 1 页</small>
+            <div>
+              <button class="btn btn-sm btn-outline-secondary" id="prev-btn">上一页</button>
+              <button class="btn btn-sm btn-outline-secondary" id="next-btn">下一页</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+let currentPage = 1;
+let totalPages = 1;
+const perPage = 20;
+
+document.addEventListener('DOMContentLoaded', async function () {
+  if (!checkAuth()) return;
+  initAdminSidebar('/admin/notifications.html', { name: (getLoginUser() || {}).username || '管理员' });
+  bindEvents();
+  await refreshStats();
+  await loadNotifications(1);
+});
+
+function bindEvents() {
+  document.getElementById('check-all').addEventListener('change', function () {
+    document.querySelectorAll('.row-check').forEach(el => { el.checked = this.checked; });
+  });
+  document.getElementById('prev-btn').addEventListener('click', () => {
+    if (currentPage > 1) loadNotifications(currentPage - 1);
+  });
+  document.getElementById('next-btn').addEventListener('click', () => {
+    if (currentPage < totalPages) loadNotifications(currentPage + 1);
+  });
+}
+
+function selectedIds() {
+  return Array.from(document.querySelectorAll('.row-check:checked')).map(el => Number(el.value));
+}
+
+function typeText(type) {
+  const m = { task: '任务', decision: '决策', review: '审核', warning: '预警', system: '系统' };
+  return m[type] || type;
+}
+
+function statusBadge(status) {
+  if (status === 'unread') return '<span class="badge badge-warning">未读</span>';
+  if (status === 'read') return '<span class="badge badge-success">已读</span>';
+  return '<span class="badge badge-secondary">已删除</span>';
+}
+
+async function refreshStats() {
+  try {
+    const res = await getAdminNotificationStats();
+    document.getElementById('unread-count').textContent = res.data?.unread || 0;
+    document.getElementById('today-count').textContent = res.data?.today || 0;
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+async function loadNotifications(page) {
+  currentPage = page;
+  const tbody = document.getElementById('notification-table');
+  tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">加载中...</td></tr>';
+  try {
+    const res = await getAdminNotifications(
+      page,
+      perPage,
+      document.getElementById('type-filter').value,
+      document.getElementById('status-filter').value,
+      document.getElementById('start-date').value,
+      document.getElementById('end-date').value,
+      document.getElementById('search-input').value.trim()
+    );
+    const data = res.data || {};
+    const list = data.list || [];
+    totalPages = data.total_pages || 1;
+    document.getElementById('page-info').textContent = `第 ${data.page || 1} / ${totalPages} 页，共 ${data.total || 0} 条`;
+    document.getElementById('prev-btn').disabled = (currentPage <= 1);
+    document.getElementById('next-btn').disabled = (currentPage >= totalPages);
+
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">暂无数据</td></tr>';
+      return;
+    }
+    tbody.innerHTML = list.map(item => `
+      <tr>
+        <td><input class="row-check" type="checkbox" value="${item.id}"></td>
+        <td>${typeText(item.notification_type)}</td>
+        <td>${escapeHtml(item.title || '')}</td>
+        <td>${escapeHtml(item.content || '')}</td>
+        <td>${statusBadge(item.status)}</td>
+        <td>${formatDate(item.create_time)}</td>
+        <td>
+          <button class="btn btn-xs btn-outline-primary" onclick="markOneRead(${item.id})">已读</button>
+        </td>
+      </tr>
+    `).join('');
+  } catch (e) {
+    console.error(e);
+    tbody.innerHTML = '<tr><td colspan="7" class="text-center text-danger">加载失败</td></tr>';
+  }
+}
+
+async function markOneRead(id) {
+  await markAdminNotificationsRead([id]);
+  await refreshStats();
+  await loadNotifications(currentPage);
+}
+
+async function markSelectedRead() {
+  const ids = selectedIds();
+  if (!ids.length) return showToast('请先选择通知', 'warning');
+  await markAdminNotificationsRead(ids);
+  showToast('标记已读成功', 'success');
+  await refreshStats();
+  await loadNotifications(currentPage);
+}
+
+async function markAllRead() {
+  await markAllAdminNotificationsRead();
+  showToast('已全部标记为已读', 'success');
+  await refreshStats();
+  await loadNotifications(currentPage);
+}
+
+async function deleteSelected() {
+  const ids = selectedIds();
+  if (!ids.length) return showToast('请先选择通知', 'warning');
+  if (!confirm('确认删除选中通知吗？')) return;
+  await deleteAdminNotifications(ids);
+  showToast('删除成功', 'success');
+  await refreshStats();
+  await loadNotifications(currentPage);
+}
+
+function handleLogout() {
+  logout();
+}
+</script>
+</body>
+</html>
+

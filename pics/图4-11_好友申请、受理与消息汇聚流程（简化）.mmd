@@ -1,0 +1,17 @@
+%%{init: {"theme":"default","themeVariables":{"fontFamily":"SimSun, Microsoft YaHei, Arial","fontSize":"14px"}}}%%
+sequenceDiagram
+  participant E1 as 专家A
+  participant API as 后端 expert_bp
+  participant DB as 数据库
+  E1->>API: POST /friends {friend_id 或 username}
+  API->>DB: INSERT friendships pending
+  API-->>E1: 200
+  participant E2 as 专家B
+  E2->>API: GET /friends/requests
+  API-->>E2: 待处理列表
+  E2->>API: PUT /friends/{id}/accept
+  API->>DB: UPDATE friendships accepted
+  API->>DB: INSERT reciprocal friendships accepted
+  E2->>API: GET /messages
+  API->>DB: 聚合好友申请/未读聊天到 expert_messages
+  API-->>E2: 返回消息中心列表

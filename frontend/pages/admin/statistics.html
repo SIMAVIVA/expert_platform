@@ -1,0 +1,873 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数据统计 - 管理员端</title>
+  <!-- AdminLTE 核心CSS -->
+  <link rel="stylesheet" href="/static/css/adminlte.min.css">
+  <!-- Font Awesome 图标 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Chart.js 图表库 -->
+  <script src="/static/vendor/chart/chart.umd-4.4.8.min.js"></script>
+  <!-- jQuery -->
+  <script src="/static/vendor/jquery/jquery-3.7.1.min.js"></script>
+  <!-- Bootstrap JS -->
+  <script src="/static/vendor/bootstrap/bootstrap.bundle-4.6.2.min.js"></script>
+  <!-- AdminLTE JS -->
+  <script src="/static/js/adminlte.min.js"></script>
+  <!-- 公共样式 -->
+  <link rel="stylesheet" href="../css/common.css">
+  <!-- 公共JS -->
+  <script src="../js/api.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/admin-api.js"></script>
+  
+  <style>
+    body {
+      background-color: #f8f9fa;
+      color: #212529;
+    }
+    .main-sidebar {
+      background-color: #ffffff;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+    }
+    .brand-link {
+      background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+      border-bottom: 1px solid #e9ecef;
+    }
+    .nav-sidebar .nav-link {
+      color: #495057;
+      border-radius: 4px;
+      margin: 2px 10px;
+    }
+    .nav-sidebar .nav-link:hover {
+      background-color: #e9ecef;
+      color: #212529;
+    }
+    .nav-sidebar .nav-link.active {
+      background-color: #4e73df;
+      color: #fff;
+    }
+    .nav-sidebar .nav-header {
+      color: #6c757d;
+      font-weight: 600;
+    }
+    .main-header {
+      background-color: #ffffff;
+      border-bottom: 1px solid #e9ecef;
+    }
+    .main-header .navbar-nav .nav-link {
+      color: #495057;
+    }
+    .content-wrapper {
+      background-color: #f8f9fa;
+      padding: 20px 15px;
+    }
+    .stat-card {
+      transition: transform 0.2s;
+    }
+    .stat-card:hover {
+      transform: translateY(-3px);
+    }
+  </style>
+</head>
+
+<body class="hold-transition sidebar-mini layout-fixed">
+<div class="wrapper">
+
+  <!-- 顶部导航栏 -->
+  <nav class="main-header navbar navbar-expand navbar-white navbar-light">
+    <ul class="navbar-nav">
+      <li class="nav-item">
+        <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+      </li>
+    </ul>
+
+    <ul class="navbar-nav ml-auto">
+      <li class="nav-item dropdown">
+        <a class="nav-link" data-toggle="dropdown" href="#">
+          <i class="far fa-bell"></i>
+          <span class="badge badge-warning navbar-badge">0</span>
+        </a>
+        <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
+          <span class="dropdown-item dropdown-header">通知消息</span>
+          <div class="dropdown-divider"></div>
+          <a href="#" class="dropdown-item text-center text-muted">暂无通知</a>
+        </div>
+      </li>
+      
+      <li class="nav-item dropdown user-menu">
+        <a class="nav-link" data-toggle="dropdown" href="#">
+          <img src="https://ui-avatars.com/api/?name=管理员&background=4e73df&color=ffffff" class="user-image img-circle elevation-2" alt="User Image">
+          <span class="d-none d-md-inline" id="user-name">管理员</span>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
+          <li class="user-header bg-primary">
+            <img src="https://ui-avatars.com/api/?name=管理员&background=4e73df&color=ffffff" class="img-circle elevation-2" alt="User Image">
+            <p id="user-info">
+              管理员
+              <small>管理员端</small>
+            </p>
+          </li>
+          <li class="user-footer">
+            <a href="#" class="btn btn-default btn-flat" onclick="handleLogout(); return false;">退出登录</a>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- 侧边栏 -->
+  <aside class="main-sidebar sidebar-light-primary elevation-4">
+    <a href="/admin_index" class="brand-link">
+      <img src="https://adminlte.io/themes/v3/dist/img/AdminLTELogo.png" alt="AdminLTE Logo" class="brand-image img-circle elevation-3" style="opacity: .8">
+      <span class="brand-text font-weight-light">智能决策系统</span>
+    </a>
+
+    <div class="sidebar">
+      <!-- 用户面板 -->
+      <div class="user-panel mt-3 pb-3 mb-3 d-flex">
+        <div class="image">
+          <img src="https://ui-avatars.com/api/?name=管理员&background=4e73df&color=ffffff" class="img-circle elevation-2" alt="User Image" id="sidebar-user-avatar">
+        </div>
+        <div class="info">
+          <a href="#" class="d-block" id="sidebar-user-name">管理员</a>
+          <small class="text-muted">管理员端</small>
+        </div>
+      </div>
+
+      <!-- 侧边栏搜索 -->
+      <div class="form-inline">
+        <div class="input-group" data-widget="sidebar-search">
+          <input class="form-control form-control-sidebar" type="search" placeholder="搜索功能..." aria-label="Search">
+          <div class="input-group-append">
+            <button class="btn btn-sidebar">
+              <i class="fas fa-search fa-fw"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 菜单 -->
+      <nav class="mt-2">
+        <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+          
+          <!-- 工作台 -->
+          <li class="nav-item menu-open">
+            <a href="#" class="nav-link active">
+              <i class="nav-icon fas fa-tachometer-alt"></i>
+              <p>
+                工作台
+                <i class="right fas fa-angle-left"></i>
+              </p>
+            </a>
+            <ul class="nav nav-treeview">
+              <li class="nav-item">
+                <a href="/admin_index" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+              <p>仪表盘</p>
+            </a>
+              </li>
+              <li class="nav-item">
+                <a href="/admin/statistics.html" class="nav-link active">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>数据统计</p>
+                </a>
+              </li>
+            </ul>
+          </li>
+
+          <!-- 用户管理 -->
+          <li class="nav-header">
+            <i class="nav-icon fas fa-users-cog"></i>
+            用户管理
+          </li>
+          <li class="nav-item">
+            <a href="/admin/experts.html" class="nav-link">
+              <i class="nav-icon fas fa-user-tie"></i>
+              <p>
+                专家管理
+                <span class="badge badge-info right" id="experts-count-badge">0</span>
+              </p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/admin/teams.html" class="nav-link">
+              <i class="nav-icon fas fa-users"></i>
+              <p>团队管理</p>
+            </a>
+          </li>
+
+          <!-- 任务管理 -->
+          <li class="nav-header">
+            <i class="nav-icon fas fa-tasks"></i>
+            任务管理
+          </li>
+          <li class="nav-item">
+            <a href="/admin/tasks.html" class="nav-link">
+              <i class="nav-icon fas fa-list-ul"></i>
+              <p>
+                任务列表
+                <span class="badge badge-danger right" id="tasks-count-badge">0</span>
+              </p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/admin/tasks.html?action=publish" class="nav-link">
+              <i class="nav-icon fas fa-plus-circle"></i>
+              <p>发布任务</p>
+            </a>
+          </li>
+
+          <!-- 决策管理 -->
+          <li class="nav-header">
+            <i class="nav-icon fas fa-lightbulb"></i>
+            决策管理
+          </li>
+          <li class="nav-item">
+            <a href="/admin/decisions.html" class="nav-link">
+              <i class="nav-icon fas fa-clipboard-list"></i>
+              <p>
+                决策列表
+                <span class="badge badge-warning right" id="decisions-count-badge">0</span>
+              </p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/admin/templates.html" class="nav-link">
+              <i class="nav-icon fas fa-file-alt"></i>
+              <p>决策模板</p>
+            </a>
+          </li>
+
+          <!-- 内容管理 -->
+          <li class="nav-header">
+            <i class="nav-icon fas fa-comments"></i>
+            内容管理
+          </li>
+          <li class="nav-item">
+            <a href="/admin/feedback.html" class="nav-link">
+              <i class="nav-icon fas fa-comment-dots"></i>
+              <p>
+                反馈管理
+                <span class="badge badge-success right" id="feedback-count-badge">0</span>
+              </p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/admin/community.html" class="nav-link">
+              <i class="nav-icon fas fa-comments"></i>
+              <p>社区管理</p>
+            </a>
+          </li>
+
+          <!-- 系统管理 -->
+          <li class="nav-header">
+            <i class="nav-icon fas fa-cog"></i>
+            系统管理
+          </li>
+          <li class="nav-item">
+            <a href="/admin/warnings.html" class="nav-link">
+              <i class="nav-icon fas fa-exclamation-triangle"></i>
+              <p>
+                异常预警
+                <span class="badge badge-danger right" id="warnings-count-badge">0</span>
+              </p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/admin/logs.html" class="nav-link">
+              <i class="nav-icon fas fa-file-alt"></i>
+              <p>系统日志</p>
+            </a>
+          </li>
+          
+
+        </ul>
+      </nav>
+    </div>
+  </aside>
+
+  <div class="content-wrapper">
+    <div class="content-header">
+      <div class="container-fluid">
+        <div class="row mb-2">
+          <div class="col-sm-6">
+            <h1 class="m-0"><i class="fas fa-chart-pie mr-2"></i>数据统计</h1>
+          </div>
+          <div class="col-sm-6">
+            <ol class="breadcrumb float-sm-right">
+              <li class="breadcrumb-item"><a href="../admin_index.html">首页</a></li>
+              <li class="breadcrumb-item active">数据统计</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="content">
+      <div class="container-fluid">
+        <!-- 日期筛选 -->
+        <div class="card mb-3">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-filter mr-1"></i>筛选条件</h3>
+            <div class="card-tools">
+              <button class="btn btn-sm btn-secondary" onclick="resetDateFilter()">
+                <i class="fas fa-redo mr-1"></i>重置
+              </button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-4">
+                <div class="form-group">
+                  <label>开始日期</label>
+                  <input type="date" class="form-control" id="start-date" onchange="loadStatistics()">
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="form-group">
+                  <label>结束日期</label>
+                  <input type="date" class="form-control" id="end-date" onchange="loadStatistics()">
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="form-group">
+                  <label>快速选择</label>
+                  <select class="form-control" id="quick-date-range" onchange="applyQuickDateRange()">
+                    <option value="">自定义</option>
+                    <option value="today">今天</option>
+                    <option value="week">最近7天</option>
+                    <option value="month">最近30天</option>
+                    <option value="quarter">最近3个月</option>
+                    <option value="year">最近一年</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 统计卡片 -->
+        <div class="row">
+          <div class="col-lg-3 col-6">
+            <div class="small-box bg-info stat-card">
+              <div class="inner">
+                <h3 id="total-tasks">0</h3>
+                <p>任务总数</p>
+              </div>
+              <div class="icon"><i class="fas fa-tasks"></i></div>
+            </div>
+          </div>
+          <div class="col-lg-3 col-6">
+            <div class="small-box bg-success stat-card">
+              <div class="inner">
+                <h3 id="completed-tasks">0</h3>
+                <p>已完成任务</p>
+              </div>
+              <div class="icon"><i class="fas fa-check-circle"></i></div>
+            </div>
+          </div>
+          <div class="col-lg-3 col-6">
+            <div class="small-box bg-warning stat-card">
+              <div class="inner">
+                <h3 id="accept-rate">0<sup style="font-size: 20px">%</sup></h3>
+                <p>接受率</p>
+              </div>
+              <div class="icon"><i class="fas fa-hand-paper"></i></div>
+            </div>
+          </div>
+          <div class="col-lg-3 col-6">
+            <div class="small-box bg-danger stat-card">
+              <div class="inner">
+                <h3 id="completion-rate">0<sup style="font-size: 20px">%</sup></h3>
+                <p>完成率</p>
+              </div>
+              <div class="icon"><i class="fas fa-chart-line"></i></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 图表区域 -->
+        <div class="row">
+          <div class="col-md-8">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-chart-line mr-1"></i>任务发布频率趋势</h3>
+              </div>
+              <div class="card-body">
+                <canvas id="trendChart" style="min-height: 300px; height: 300px;"></canvas>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-chart-pie mr-1"></i>任务状态分布</h3>
+              </div>
+              <div class="card-body">
+                <canvas id="statusChart" style="min-height: 300px; height: 300px;"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-chart-bar mr-1"></i>任务类型分布</h3>
+              </div>
+              <div class="card-body">
+                <canvas id="typeChart" style="min-height: 250px; height: 250px;"></canvas>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-user-tie mr-1"></i>专家绩效排行</h3>
+                <div class="card-tools">
+                  <button class="btn btn-sm btn-primary" onclick="loadStatistics()" title="刷新">
+                    <i class="fas fa-sync-alt"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table table-sm table-hover">
+                    <thead>
+                      <tr>
+                        <th>排名</th>
+                        <th>专家</th>
+                        <th>等级</th>
+                        <th>总任务</th>
+                        <th>已完成</th>
+                        <th>平均响应时间</th>
+                        <th>决策数</th>
+                        <th>采纳率</th>
+                        <th>效果指数</th>
+                      </tr>
+                    </thead>
+                    <tbody id="expert-performance-table">
+                      <tr><td colspan="9" class="text-center text-muted">加载中...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 更多统计信息 -->
+        <div class="row">
+          <div class="col-md-12">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-info-circle mr-1"></i>详细统计信息</h3>
+              </div>
+              <div class="card-body">
+                <div class="row" id="detailed-stats">
+                  <div class="col-md-3">
+                    <div class="info-box">
+                      <span class="info-box-icon bg-info"><i class="fas fa-clock"></i></span>
+                      <div class="info-box-content">
+                        <span class="info-box-text">待分配任务</span>
+                        <span class="info-box-number" id="pending-tasks-count">0</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <div class="info-box">
+                      <span class="info-box-icon bg-primary"><i class="fas fa-user-check"></i></span>
+                      <div class="info-box-content">
+                        <span class="info-box-text">已分配任务</span>
+                        <span class="info-box-number" id="assigned-tasks-count">0</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <div class="info-box">
+                      <span class="info-box-icon bg-warning"><i class="fas fa-spinner"></i></span>
+                      <div class="info-box-content">
+                        <span class="info-box-text">进行中任务</span>
+                        <span class="info-box-number" id="in-progress-tasks-count">0</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <div class="info-box">
+                      <span class="info-box-icon bg-secondary"><i class="fas fa-ban"></i></span>
+                      <div class="info-box-content">
+                        <span class="info-box-text">已取消任务</span>
+                        <span class="info-box-number" id="cancelled-tasks-count">0</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // 检查认证
+    const token = getToken();
+    const userRole = getUserRole();
+    
+    if (!token || userRole !== 'admin') {
+        window.location.href = '/login';
+        return;
+    }
+    loadUserInfo();
+    loadStatistics();
+    initCharts();
+});
+
+function loadUserInfo() {
+    const user = getLoginUser();
+    if (user) {
+        document.getElementById('user-name').textContent = user.username || '管理员';
+        document.getElementById('sidebar-user-name').textContent = user.username || '管理员';
+        document.getElementById('user-info').innerHTML = `
+            ${user.username || '管理员'}
+            <small>管理员端</small>
+        `;
+    }
+}
+
+let trendChart, statusChart, typeChart, monthlyChart;
+
+async function loadStatistics() {
+    try {
+        // 显示加载状态
+        const loadingElements = document.querySelectorAll('#expert-performance-table, #total-tasks, #completed-tasks');
+        loadingElements.forEach(el => {
+            if (el) el.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 加载中...';
+        });
+        
+        const startDate = document.getElementById('start-date')?.value || '';
+        const endDate = document.getElementById('end-date')?.value || '';
+        const result = await getStatistics(startDate, endDate);
+        
+        if (result.code === 200) {
+            const data = result.data;
+            updateCharts(data);
+        } else {
+            showToast(result.msg || '获取统计数据失败', 'danger');
+            // 显示错误状态
+            if (document.getElementById('expert-performance-table')) {
+                document.getElementById('expert-performance-table').innerHTML = 
+                    '<tr><td colspan="9" class="text-center text-danger"><i class="fas fa-exclamation-triangle mr-2"></i>加载失败</td></tr>';
+            }
+        }
+    } catch (error) {
+        console.error('加载统计数据失败：', error);
+        showToast('加载失败：' + error.message, 'danger');
+        // 显示错误状态
+        if (document.getElementById('expert-performance-table')) {
+            document.getElementById('expert-performance-table').innerHTML = 
+                '<tr><td colspan="9" class="text-center text-danger"><i class="fas fa-exclamation-triangle mr-2"></i>加载失败：' + escapeHtml(error.message) + '</td></tr>';
+        }
+    }
+}
+
+function updateCharts(data) {
+    // 更新统计卡片
+    if (data.task_stats) {
+        const stats = data.task_stats;
+        if (document.getElementById('total-tasks')) {
+            document.getElementById('total-tasks').textContent = stats.total_tasks || 0;
+        }
+        if (document.getElementById('completed-tasks')) {
+            document.getElementById('completed-tasks').textContent = stats.completed_tasks || 0;
+        }
+        if (document.getElementById('pending-tasks-count')) {
+            document.getElementById('pending-tasks-count').textContent = stats.pending_tasks || 0;
+        }
+        if (document.getElementById('assigned-tasks-count')) {
+            document.getElementById('assigned-tasks-count').textContent = stats.assigned_tasks || 0;
+        }
+        if (document.getElementById('in-progress-tasks-count')) {
+            document.getElementById('in-progress-tasks-count').textContent = stats.in_progress_tasks || 0;
+        }
+        if (document.getElementById('cancelled-tasks-count')) {
+            document.getElementById('cancelled-tasks-count').textContent = stats.cancelled_tasks || 0;
+        }
+    }
+    
+    if (data.task_rates) {
+        const rates = data.task_rates;
+        if (document.getElementById('accept-rate')) {
+            const acceptRate = rates.accept_rate || 0;
+            document.getElementById('accept-rate').innerHTML = `${Number(acceptRate).toFixed(1)}<sup style="font-size: 20px">%</sup>`;
+        }
+        if (document.getElementById('completion-rate')) {
+            const completionRate = rates.completion_rate || 0;
+            document.getElementById('completion-rate').innerHTML = `${Number(completionRate).toFixed(1)}<sup style="font-size: 20px">%</sup>`;
+        }
+    }
+    
+    // 更新任务状态分布图
+    if (statusChart && data.task_stats) {
+        const stats = data.task_stats;
+        const statusData = [
+            stats.pending_tasks || 0,
+            stats.assigned_tasks || 0,
+            stats.in_progress_tasks || 0,
+            stats.completed_tasks || 0,
+            stats.cancelled_tasks || 0
+        ];
+        
+        // 如果所有数据都为0，显示提示
+        if (statusData.every(v => v === 0)) {
+            statusChart.data.datasets[0].data = [1];
+            statusChart.data.labels = ['暂无数据'];
+            statusChart.data.datasets[0].backgroundColor = ['#e9ecef'];
+        } else {
+            statusChart.data.datasets[0].data = statusData;
+        statusChart.data.labels = ['待分配', '已分配', '进行中', '已完成', '已取消'];
+            statusChart.data.datasets[0].backgroundColor = ['#f6c23e', '#4e73df', '#36b9cc', '#1cc88a', '#6c757d'];
+        }
+        statusChart.update();
+    }
+    
+    // 更新任务类型分布图
+    if (typeChart && data.task_type_distribution) {
+        const distribution = data.task_type_distribution || [];
+        if (distribution.length === 0) {
+            typeChart.data.labels = ['暂无数据'];
+            typeChart.data.datasets[0].data = [0];
+        } else {
+            const types = distribution.map(item => item.task_type || '未知类型');
+            const counts = distribution.map(item => item.count || 0);
+        typeChart.data.labels = types;
+        typeChart.data.datasets[0].data = counts;
+        }
+        typeChart.update();
+    }
+    
+    // 更新任务发布频率趋势图
+    if (trendChart && data.task_frequency) {
+        const frequency = data.task_frequency || [];
+        if (frequency.length === 0) {
+            trendChart.data.labels = ['暂无数据'];
+            trendChart.data.datasets[0].data = [0];
+        } else {
+            // 按日期排序（从早到晚）
+            const sorted = [...frequency].sort((a, b) => {
+                return new Date(a.date) - new Date(b.date);
+            });
+            
+            const dates = sorted.map(item => {
+            const date = new Date(item.date);
+            return `${date.getMonth() + 1}/${date.getDate()}`;
+            });
+            const counts = sorted.map(item => item.count || 0);
+            
+        trendChart.data.labels = dates;
+        trendChart.data.datasets[0].data = counts;
+        }
+        trendChart.update();
+    }
+    
+    // 更新专家绩效表格
+    if (data.expert_performance) {
+        renderExpertPerformance(data.expert_performance);
+    } else {
+        renderExpertPerformance([]);
+    }
+}
+
+function renderExpertPerformance(experts) {
+    const tbody = document.getElementById('expert-performance-table');
+    if (!experts || experts.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" class="text-center text-muted"><i class="fas fa-info-circle mr-2"></i>暂无专家绩效数据</td></tr>';
+        return;
+    }
+    
+    tbody.innerHTML = experts.slice(0, 20).map((expert, index) => {
+        const avgResponseTime = expert.avg_response_time ? 
+            (expert.avg_response_time < 60 ? `${expert.avg_response_time.toFixed(0)}分钟` : 
+             expert.avg_response_time < 1440 ? `${(expert.avg_response_time / 60).toFixed(1)}小时` : 
+             `${(expert.avg_response_time / 1440).toFixed(1)}天`) : '-';
+        
+        const adoptionRate = expert.avg_adoption_rate ? Number(expert.avg_adoption_rate * 100).toFixed(1) : '0.0';
+        const effectIndex = expert.avg_effect_index ? Number(expert.avg_effect_index).toFixed(1) : '-';
+        
+        // 排名徽章样式
+        let rankBadge = '';
+        if (index === 0) {
+            rankBadge = '<span class="badge bg-warning"><i class="fas fa-trophy"></i> 1</span>';
+        } else if (index === 1) {
+            rankBadge = '<span class="badge bg-secondary"><i class="fas fa-medal"></i> 2</span>';
+        } else if (index === 2) {
+            rankBadge = '<span class="badge bg-info"><i class="fas fa-award"></i> 3</span>';
+        } else {
+            rankBadge = `<span class="text-muted">${index + 1}</span>`;
+        }
+        
+        return `
+            <tr>
+                <td>${rankBadge}</td>
+                <td><strong>${escapeHtml(expert.real_name || expert.username || '未知')}</strong></td>
+                <td><span class="badge bg-info">${expert.level || 1}级</span></td>
+                <td>${expert.total_tasks || 0}</td>
+                <td><span class="badge bg-success">${expert.completed_tasks || 0}</span></td>
+                <td><small>${avgResponseTime}</small></td>
+                <td>${expert.total_decisions || 0}</td>
+                <td><span class="badge bg-primary">${adoptionRate}%</span></td>
+                <td>${effectIndex}</td>
+            </tr>
+        `;
+    }).join('');
+}
+
+function resetDateFilter() {
+    document.getElementById('start-date').value = '';
+    document.getElementById('end-date').value = '';
+    document.getElementById('quick-date-range').value = '';
+    loadStatistics();
+}
+
+function applyQuickDateRange() {
+    const range = document.getElementById('quick-date-range').value;
+    const today = new Date();
+    const startDate = document.getElementById('start-date');
+    const endDate = document.getElementById('end-date');
+    
+    if (!range) {
+        return;
+    }
+    
+    let start = new Date();
+    let end = new Date(today);
+    end.setHours(23, 59, 59, 999);
+    
+    switch(range) {
+        case 'today':
+            start.setHours(0, 0, 0, 0);
+            break;
+        case 'week':
+            start.setDate(today.getDate() - 7);
+            start.setHours(0, 0, 0, 0);
+            break;
+        case 'month':
+            start.setDate(today.getDate() - 30);
+            start.setHours(0, 0, 0, 0);
+            break;
+        case 'quarter':
+            start.setMonth(today.getMonth() - 3);
+            start.setHours(0, 0, 0, 0);
+            break;
+        case 'year':
+            start.setFullYear(today.getFullYear() - 1);
+            start.setHours(0, 0, 0, 0);
+            break;
+    }
+    
+    startDate.value = start.toISOString().split('T')[0];
+    endDate.value = end.toISOString().split('T')[0];
+    loadStatistics();
+}
+
+function initCharts() {
+    const trendCtx = document.getElementById('trendChart');
+    if (trendCtx) {
+        trendChart = new Chart(trendCtx, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: '任务发布数',
+                    data: [],
+                    borderColor: '#4e73df',
+                    backgroundColor: 'rgba(78, 115, 223, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { 
+                    legend: { position: 'top' },
+                    title: { display: true, text: '任务发布频率趋势' }
+                },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    }
+    
+    const statusCtx = document.getElementById('statusChart');
+    if (statusCtx) {
+        statusChart = new Chart(statusCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['待分配', '已分配', '进行中', '已完成', '已取消'],
+                datasets: [{
+                    data: [0, 0, 0, 0, 0],
+                    backgroundColor: ['#f6c23e', '#4e73df', '#36b9cc', '#1cc88a', '#6c757d']
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { 
+                    legend: { position: 'bottom' },
+                    title: { display: false }
+                }
+            }
+        });
+    }
+    
+    const typeCtx = document.getElementById('typeChart');
+    if (typeCtx) {
+        typeChart = new Chart(typeCtx, {
+            type: 'bar',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: '任务数量',
+                    data: [],
+                    backgroundColor: '#4e73df'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { 
+                    legend: { display: false },
+                    title: { display: true, text: '任务类型分布' }
+                },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    }
+    
+}
+
+function handleLogout() {
+    if (confirm('确定要退出登录吗？')) {
+        logout();
+    }
+}
+
+// 修复AdminLTE treeview菜单链接跳转问题
+jQuery(document).ready(function($) {
+    $('.nav-sidebar .nav-item:not(:has(.nav-treeview)) .nav-link').on('click', function(e) {
+        if ($(this).attr('href') !== '#' && $(this).attr('href') !== '') {
+            window.location.href = $(this).attr('href');
+        }
+    });
+});
+</script>
+</body>
+</html>
+

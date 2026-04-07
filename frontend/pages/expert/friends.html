@@ -1,0 +1,1045 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>好友管理 - 专家端</title>
+  <!-- AdminLTE 核心CSS（本地优先） -->
+  <link rel="stylesheet" href="/static/css/adminlte.min.css">
+  <!-- Font Awesome 图标 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- jQuery（直接使用 CDN，确保在 AdminLTE 之前加载成功） -->
+  <script src="/static/vendor/jquery/jquery-3.7.1.min.js"></script>
+  <!-- Bootstrap JS（依赖 jQuery，同样使用 CDN） -->
+  <script src="/static/vendor/bootstrap/bootstrap.bundle-4.6.2.min.js"></script>
+  <!-- AdminLTE JS（本地优先） -->
+  <script src="/static/js/adminlte.min.js"
+          onerror="this.onerror=null;this.src='/static/js/adminlte.min.js'"></script>
+  <!-- 公共样式 -->
+  <link rel="stylesheet" href="../../css/common.css">
+  <!-- 公共JS -->
+  <script src="../../js/api.js"></script>
+  <script src="../../js/utils.js"></script>
+  <script src="../../js/expert-api.js"></script>
+  <script src="../../js/sidebar.js"></script>
+  <script src="../../js/expert-sidebar.js"></script>
+  
+  <style>
+    body {
+      background-color: #f8f9fa;
+      color: #212529;
+    }
+    .main-sidebar {
+      background-color: #ffffff;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+    }
+    .brand-link {
+      background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+      border-bottom: 1px solid #e9ecef;
+    }
+    .nav-sidebar .nav-link {
+      color: #495057;
+      border-radius: 4px;
+      margin: 2px 10px;
+    }
+    .nav-sidebar .nav-link:hover {
+      background-color: #e9ecef;
+      color: #212529;
+    }
+    .nav-sidebar .nav-link.active {
+      background-color: #4e73df;
+      color: #fff;
+    }
+    .main-header {
+      background-color: #ffffff;
+      border-bottom: 1px solid #e9ecef;
+    }
+    .main-header .navbar-nav .nav-link {
+      color: #495057;
+    }
+    .content-wrapper {
+      background-color: #f8f9fa;
+      padding: 20px 15px;
+    }
+    .friend-card {
+      border-left: 4px solid #4e73df;
+      margin-bottom: 15px;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    .friend-card:hover {
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      transform: translateY(-2px);
+    }
+    .friend-card.selected {
+      border-left-color: #28a745;
+      background-color: #f0f8ff;
+    }
+    .online-indicator {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background-color: #28a745;
+      display: inline-block;
+      margin-right: 5px;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 2px #28a745;
+    }
+    .offline-indicator {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background-color: #6c757d;
+      display: inline-block;
+      margin-right: 5px;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 2px #6c757d;
+    }
+    .friend-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .expert-card {
+      border: 1px solid #dee2e6;
+      border-radius: 4px;
+      padding: 15px;
+      margin-bottom: 10px;
+      transition: all 0.2s;
+    }
+    .expert-card:hover {
+      border-color: #4e73df;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .request-card {
+      border-left: 4px solid #ffc107;
+      margin-bottom: 15px;
+    }
+    .request-card.accepted {
+      border-left-color: #28a745;
+    }
+    .request-card.rejected {
+      border-left-color: #dc3545;
+    }
+    /* 消除tab-pane之间的空白 */
+    .tab-content {
+      padding: 0;
+      margin: 0;
+    }
+    .tab-content .tab-pane {
+      padding: 0;
+      margin: 0;
+      min-height: auto;
+    }
+    .tab-content .tab-pane .card-title {
+      margin-top: 0;
+      margin-bottom: 1rem;
+    }
+    /* 确保card-body没有多余的padding */
+    #friends-tabs + .card-body {
+      padding-top: 1rem;
+    }
+    /* 确保tab-pane内容紧凑 */
+    #add-friend,
+    #requests-list {
+      padding-top: 0;
+    }
+  </style>
+</head>
+
+<body class="hold-transition sidebar-mini layout-fixed">
+<div class="wrapper">
+
+  <!-- 顶部导航栏 -->
+  <nav class="main-header navbar navbar-expand navbar-white navbar-light">
+    <ul class="navbar-nav">
+      <li class="nav-item">
+        <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+      </li>
+    </ul>
+
+    <ul class="navbar-nav ml-auto">
+      <li class="nav-item dropdown">
+        <a class="nav-link" data-toggle="dropdown" href="#">
+          <i class="far fa-bell"></i>
+          <span class="badge badge-warning navbar-badge" id="notification-count">0</span>
+        </a>
+        <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
+          <span class="dropdown-item dropdown-header">通知消息</span>
+          <div class="dropdown-divider"></div>
+          <div id="notification-list">
+            <a href="#" class="dropdown-item text-center text-muted">暂无通知</a>
+          </div>
+        </div>
+      </li>
+      
+      <li class="nav-item dropdown user-menu">
+        <a class="nav-link" data-toggle="dropdown" href="#">
+          <img src="https://adminlte.io/themes/v3/dist/img/user2-160x160.jpg" class="user-image img-circle elevation-2" alt="User Image">
+          <span class="d-none d-md-inline" id="user-name">专家用户</span>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
+          <li class="user-header bg-primary">
+            <img src="https://adminlte.io/themes/v3/dist/img/user2-160x160.jpg" class="img-circle elevation-2" alt="User Image">
+            <p id="user-info">
+              专家用户
+              <small>专家端</small>
+            </p>
+          </li>
+          <li class="user-footer">
+            <a href="#" class="btn btn-default btn-flat" onclick="handleLogout(); return false;">退出登录</a>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- 侧边栏 - 由 expert-sidebar.js 自动生成 -->
+  <aside class="main-sidebar sidebar-light-primary elevation-4" id="expert-sidebar-placeholder">
+    <!-- 侧边栏内容将由 JavaScript 动态生成 -->
+  </aside>
+
+  <!-- 内容区域 -->
+  <div class="content-wrapper">
+    <div class="content-header">
+      <div class="container-fluid">
+        <div class="row mb-2">
+          <div class="col-sm-6">
+            <h1 class="m-0"><i class="fas fa-user-friends mr-2"></i>好友管理</h1>
+          </div>
+          <div class="col-sm-6">
+            <ol class="breadcrumb float-sm-right">
+              <li class="breadcrumb-item"><a href="../expert_index.html">首页</a></li>
+              <li class="breadcrumb-item active">好友管理</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="content">
+      <div class="container-fluid">
+        <!-- 功能标签页 -->
+        <div class="card">
+          <div class="card-header p-0">
+            <ul class="nav nav-tabs" id="friends-tabs" role="tablist">
+              <li class="nav-item">
+                <a class="nav-link active" id="friends-tab" data-toggle="tab" href="#friends-list" role="tab" onclick="switchTab('friends')">
+                  <i class="fas fa-users mr-1"></i>好友列表
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" id="add-tab" data-toggle="tab" href="#add-friend" role="tab" onclick="switchTab('add')">
+                  <i class="fas fa-user-plus mr-1"></i>添加好友
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" id="requests-tab" data-toggle="tab" href="#requests-list" role="tab" onclick="switchTab('requests')">
+                  <i class="fas fa-inbox mr-1"></i>好友申请
+                  <span class="badge badge-warning" id="requests-badge">0</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+          <div class="card-body">
+            <div class="tab-content" id="friends-tab-content">
+              <!-- 好友列表标签页 -->
+              <div class="tab-pane fade show active" id="friends-list" role="tabpanel">
+              <!-- 搜索和筛选 -->
+              <div class="row mb-3">
+                <div class="col-md-4">
+                  <div class="input-group">
+                    <input type="text" class="form-control" id="friend-search-input" placeholder="搜索好友名称..." onkeypress="if(event.key==='Enter') searchFriends()">
+                    <div class="input-group-append">
+                      <button class="btn btn-primary" onclick="searchFriends()">
+                        <i class="fas fa-search"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <select class="form-control" id="status-filter" onchange="searchFriends()">
+                    <option value="">全部状态</option>
+                    <option value="online">在线</option>
+                    <option value="offline">离线</option>
+                  </select>
+                </div>
+                <div class="col-md-3">
+                  <select class="form-control" id="organization-filter" onchange="searchFriends()">
+                    <option value="">全部单位</option>
+                    <!-- 动态加载 -->
+                  </select>
+                </div>
+                <div class="col-md-2">
+                  <select class="form-control" id="field-filter" onchange="searchFriends()">
+                    <option value="">全部领域</option>
+                    <option value="technical">技术决策</option>
+                    <option value="management">管理决策</option>
+                    <option value="strategic">战略决策</option>
+                    <option value="financial">财务决策</option>
+                    <option value="marketing">市场决策</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- 好友列表 -->
+              <div class="row" id="friends-container">
+                <div class="col-md-12">
+                  <div class="text-center text-muted">
+                    <i class="fas fa-spinner fa-spin mr-2"></i>加载中...
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 添加好友标签页 -->
+            <div class="tab-pane fade" id="add-friend" role="tabpanel">
+              <h3 class="card-title mb-3">
+                <i class="fas fa-search mr-1"></i>搜索专家
+              </h3>
+              <div class="row mb-3">
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label>搜索方式</label>
+                    <select class="form-control" id="search-type">
+                      <option value="username">用户名</option>
+                      <option value="id">专家ID</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label>搜索关键词</label>
+                    <div class="input-group">
+                      <input type="text" class="form-control" id="add-friend-search" placeholder="输入用户名或专家ID..." onkeypress="if(event.key==='Enter') searchExpertToAdd()">
+                      <div class="input-group-append">
+                        <button class="btn btn-primary" onclick="searchExpertToAdd()">
+                          <i class="fas fa-search"></i> 搜索
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div id="add-friend-results">
+                <div class="text-center text-muted">
+                  <i class="fas fa-info-circle fa-2x mb-2"></i>
+                  <p>请输入搜索关键词查找专家</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- 好友申请标签页 -->
+            <div class="tab-pane fade" id="requests-list" role="tabpanel">
+              <h3 class="card-title mb-3">
+                <i class="fas fa-inbox mr-1"></i>收到的好友申请
+              </h3>
+              <div id="requests-container">
+                <div class="text-center text-muted">
+                  <i class="fas fa-spinner fa-spin mr-2"></i>加载中...
+                </div>
+              </div>
+            </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- 好友详情模态框 -->
+<div class="modal fade" id="friend-detail-modal">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 class="modal-title">好友详情</h4>
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+      </div>
+      <div class="modal-body" id="friend-detail-content">
+        <!-- 详情内容动态加载 -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">关闭</button>
+        <button type="button" class="btn btn-primary" onclick="goToChat()">
+          <i class="fas fa-comments mr-1"></i>发送消息
+        </button>
+        <button type="button" class="btn btn-success" onclick="inviteCollaborate()">
+          <i class="fas fa-user-plus mr-1"></i>邀请协同
+        </button>
+        <button type="button" class="btn btn-danger" onclick="confirmDeleteFriend()">
+          <i class="fas fa-trash mr-1"></i>删除好友
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// 全局变量
+let currentFriendId = null;
+let currentFriendData = null;
+let friendsList = [];
+let onlineStatusMap = {}; // 在线状态映射
+
+// 页面加载时初始化
+document.addEventListener('DOMContentLoaded', function() {
+    if (!checkAuth()) {
+        return;
+    }
+    
+    // 初始化侧边栏
+    initExpertSidebar();
+    
+    // 加载用户信息
+    loadUserInfo();
+    
+    // 加载好友列表
+    loadFriends();
+    
+    // 加载好友申请
+    loadFriendRequests();
+    
+    // 定期更新在线状态（模拟，实际应使用WebSocket）
+    setInterval(updateOnlineStatus, 30000);
+});
+
+// 切换标签页
+function switchTab(tab) {
+    if (tab === 'friends') {
+        loadFriends();
+    } else if (tab === 'requests') {
+        loadFriendRequests();
+    } else if (tab === 'add') {
+        document.getElementById('add-friend-search').value = '';
+        document.getElementById('add-friend-results').innerHTML = `
+            <div class="text-center text-muted">
+                <i class="fas fa-info-circle fa-2x mb-2"></i>
+                <p>请输入搜索关键词查找专家</p>
+            </div>
+        `;
+    }
+}
+
+// 加载好友列表
+async function loadFriends() {
+    try {
+        const search = document.getElementById('friend-search-input')?.value || '';
+        const statusFilter = document.getElementById('status-filter')?.value || '';
+        const orgFilter = document.getElementById('organization-filter')?.value || '';
+        const fieldFilter = document.getElementById('field-filter')?.value || '';
+        
+        const result = await getFriends(search, 'accepted');
+        
+        if (result && result.code === 200) {
+            friendsList = result.data || [];
+            
+            // 应用筛选
+            let filteredFriends = friendsList;
+            
+            if (orgFilter) {
+                filteredFriends = filteredFriends.filter(f => f.friend_organization === orgFilter);
+            }
+            
+            if (fieldFilter) {
+                filteredFriends = filteredFriends.filter(f => f.friend_field === fieldFilter);
+            }
+            
+            // 加载在线状态
+            await updateOnlineStatus();
+            
+            // 应用在线状态筛选
+            if (statusFilter === 'online') {
+                filteredFriends = filteredFriends.filter(f => onlineStatusMap[f.friend_id] === true);
+            } else if (statusFilter === 'offline') {
+                filteredFriends = filteredFriends.filter(f => onlineStatusMap[f.friend_id] !== true);
+            }
+            
+            renderFriends(filteredFriends);
+            updateOrganizationFilter(filteredFriends);
+        } else {
+            showToast(result?.msg || '加载好友列表失败', 'error');
+        }
+    } catch (error) {
+        console.error('加载好友列表失败：', error);
+        showToast('加载好友列表失败：' + error.message, 'error');
+    }
+}
+
+// 更新在线状态
+async function updateOnlineStatus() {
+    try {
+        // 这里应该调用API获取在线状态，暂时模拟
+        friendsList.forEach(friend => {
+            // 模拟在线状态（实际应从服务器获取）
+            onlineStatusMap[friend.friend_id] = Math.random() > 0.5;
+        });
+    } catch (error) {
+        console.error('更新在线状态失败：', error);
+    }
+}
+
+// 更新单位筛选选项
+function updateOrganizationFilter(friends) {
+    const orgSet = new Set();
+    friends.forEach(f => {
+        if (f.friend_organization) {
+            orgSet.add(f.friend_organization);
+        }
+    });
+    
+    const select = document.getElementById('organization-filter');
+    const currentValue = select.value;
+    select.innerHTML = '<option value="">全部单位</option>';
+    
+    Array.from(orgSet).sort().forEach(org => {
+        const option = document.createElement('option');
+        option.value = org;
+        option.textContent = org;
+        if (org === currentValue) {
+            option.selected = true;
+        }
+        select.appendChild(option);
+    });
+}
+
+// 渲染好友列表
+function renderFriends(friends) {
+    const container = document.getElementById('friends-container');
+    
+    if (!friends || friends.length === 0) {
+        container.innerHTML = `
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-body text-center text-muted">
+                        <i class="fas fa-users fa-3x mb-3"></i>
+                        <p>暂无好友，点击"添加好友"标签页添加好友</p>
+                    </div>
+                </div>
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = friends.map(friend => {
+        const isOnline = onlineStatusMap[friend.friend_id] === true;
+        const avatarUrl = friend.friend_avatar_url || 
+                         `https://ui-avatars.com/api/?name=${encodeURIComponent(friend.friend_real_name || friend.friend_username || '用户')}&background=4e73df&color=ffffff`;
+        
+        return `
+            <div class="col-md-3 mb-3">
+                <div class="card friend-card" onclick="showFriendDetail(${friend.friend_id})">
+                    <div class="card-body text-center">
+                        <img src="${avatarUrl}" class="friend-avatar mb-2" alt="Avatar">
+                        <h5 class="mb-1">
+                            ${isOnline ? '<span class="online-indicator"></span>' : '<span class="offline-indicator"></span>'}
+                            ${friend.friend_real_name || friend.friend_username || '未知'}
+                        </h5>
+                        <p class="text-muted mb-1 small">${friend.friend_username || ''}</p>
+                        <p class="text-muted mb-1 small">${friend.friend_organization || ''}</p>
+                        <p class="text-muted mb-2 small">
+                            <span class="badge badge-info">${getFieldName(friend.friend_field)}</span>
+                        </p>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-primary" onclick="event.stopPropagation(); goToChatWithFriend(${friend.friend_id})">
+                                <i class="fas fa-comments"></i>
+                            </button>
+                            <button class="btn btn-success" onclick="event.stopPropagation(); inviteCollaborateWithFriend(${friend.friend_id})">
+                                <i class="fas fa-user-plus"></i>
+                            </button>
+                            <button class="btn btn-danger" onclick="event.stopPropagation(); deleteFriendAction(${friend.friend_id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+// 获取领域名称
+function getFieldName(field) {
+    const fieldMap = {
+        'technical': '技术决策',
+        'management': '管理决策',
+        'strategic': '战略决策',
+        'financial': '财务决策',
+        'marketing': '市场决策'
+    };
+    return fieldMap[field] || field || '未设置';
+}
+
+// 搜索好友
+function searchFriends() {
+    loadFriends();
+}
+
+// 显示好友详情
+async function showFriendDetail(friendId) {
+    try {
+        currentFriendId = friendId;
+        
+        // 从好友列表中查找
+        const friend = friendsList.find(f => f.friend_id === friendId);
+        if (!friend) {
+            showToast('好友信息不存在', 'error');
+            return;
+        }
+        
+        currentFriendData = friend;
+        
+        // 获取详细信息（包括已发布的决策）
+        const result = await getExpertDetail(friendId);
+        
+        let html = '<div class="row">';
+        
+        // 左侧：基本信息
+        html += '<div class="col-md-6">';
+        html += '<h5 class="mb-3"><i class="fas fa-user mr-2"></i>基本信息</h5>';
+        html += '<table class="table table-bordered">';
+        html += `
+            <tr><th style="width: 120px">头像</th>
+                <td><img src="${friend.friend_avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(friend.friend_real_name || friend.friend_username || '用户')}&background=4e73df&color=ffffff`}" 
+                         class="friend-avatar" alt="Avatar"></td></tr>
+            <tr><th>姓名</th><td>${friend.friend_real_name || '-'}</td></tr>
+            <tr><th>用户名</th><td>${friend.friend_username || '-'}</td></tr>
+            <tr><th>所属单位</th><td>${friend.friend_organization || '-'}</td></tr>
+            <tr><th>岗位</th><td>${friend.friend_position || '-'}</td></tr>
+            <tr><th>联系方式</th><td>${friend.friend_email || '-'} / ${friend.friend_phone || '-'}</td></tr>
+            <tr><th>在线状态</th><td>${onlineStatusMap[friendId] ? '<span class="badge badge-success">在线</span>' : '<span class="badge badge-secondary">离线</span>'}</td></tr>
+        `;
+        html += '</table>';
+        html += '</div>';
+        
+        // 右侧：专属信息
+        html += '<div class="col-md-6">';
+        html += '<h5 class="mb-3"><i class="fas fa-briefcase mr-2"></i>专属信息</h5>';
+        html += '<table class="table table-bordered">';
+        html += `
+            <tr><th style="width: 120px">领域</th><td><span class="badge badge-info">${getFieldName(friend.friend_field)}</span></td></tr>
+            <tr><th>职称</th><td>${friend.friend_title || '-'}</td></tr>
+            <tr><th>擅长方向</th><td>${friend.friend_expertise || '-'}</td></tr>
+            <tr><th>过往案例</th><td>${friend.friend_cases || '-'}</td></tr>
+        `;
+        html += '</table>';
+        html += '</div>';
+        html += '</div>';
+        
+        // 已发布的决策
+        if (result && result.code === 200 && result.data.decisions) {
+            html += '<div class="row mt-3">';
+            html += '<div class="col-md-12">';
+            html += '<h5 class="mb-3"><i class="fas fa-lightbulb mr-2"></i>已发布的决策方案</h5>';
+            html += '<div class="table-responsive">';
+            html += '<table class="table table-bordered table-hover">';
+            html += '<thead><tr><th>决策ID</th><th>标题</th><th>效果指数</th><th>采纳率</th><th>发布时间</th><th>操作</th></tr></thead>';
+            html += '<tbody>';
+            
+            if (result.data.decisions.length > 0) {
+                result.data.decisions.forEach(decision => {
+                    html += `
+                        <tr>
+                            <td>${decision.id}</td>
+                            <td>${decision.title || '-'}</td>
+                            <td>${(decision.effect_index || 0).toFixed(2)}</td>
+                            <td>${(decision.adoption_rate || 0).toFixed(2)}%</td>
+                            <td>${formatDate(decision.publish_time)}</td>
+                            <td>
+                                <button class="btn btn-sm btn-info" onclick="viewDecision(${decision.id})">
+                                    <i class="fas fa-eye"></i> 查看
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            } else {
+                html += '<tr><td colspan="6" class="text-center text-muted">暂无已发布的决策</td></tr>';
+            }
+            
+            html += '</tbody></table>';
+            html += '</div>';
+            html += '</div>';
+            html += '</div>';
+        }
+        
+        // 统计数据（如公开）
+        if (result && result.code === 200 && result.data.statistics) {
+            const stats = result.data.statistics;
+            html += '<div class="row mt-3">';
+            html += '<div class="col-md-12">';
+            html += '<h5 class="mb-3"><i class="fas fa-chart-bar mr-2"></i>统计数据</h5>';
+            html += '<div class="row">';
+            html += `
+                <div class="col-md-3">
+                    <div class="info-box">
+                        <span class="info-box-icon bg-info"><i class="fas fa-tasks"></i></span>
+                        <div class="info-box-content">
+                            <span class="info-box-text">任务处理数</span>
+                            <span class="info-box-number">${stats.task_count || 0}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="info-box">
+                        <span class="info-box-icon bg-success"><i class="fas fa-lightbulb"></i></span>
+                        <div class="info-box-content">
+                            <span class="info-box-text">决策提交数</span>
+                            <span class="info-box-number">${stats.decision_count || 0}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            html += '</div>';
+            html += '</div>';
+            html += '</div>';
+        }
+        
+        document.getElementById('friend-detail-content').innerHTML = html;
+        $('#friend-detail-modal').modal('show');
+    } catch (error) {
+        console.error('获取好友详情失败：', error);
+        showToast('获取好友详情失败：' + error.message, 'error');
+    }
+}
+
+// 搜索专家添加好友
+async function searchExpertToAdd() {
+    try {
+        const searchType = document.getElementById('search-type').value;
+        const searchValue = document.getElementById('add-friend-search').value.trim();
+        
+        if (!searchValue) {
+            showToast('请输入搜索关键词', 'warning');
+            return;
+        }
+        
+        let result;
+        if (searchType === 'id') {
+            // 通过ID搜索
+            const expertId = parseInt(searchValue);
+            if (isNaN(expertId)) {
+                showToast('请输入有效的专家ID', 'warning');
+                return;
+            }
+            result = await getExpertDetail(expertId);
+            if (result && result.code === 200) {
+                renderAddFriendResults([result.data]);
+            } else {
+                showToast('未找到该专家', 'warning');
+            }
+        } else {
+            // 通过用户名搜索
+            result = await searchExperts(searchValue);
+            if (result && result.code === 200) {
+                renderAddFriendResults(result.data);
+            } else {
+                showToast(result?.msg || '搜索失败', 'error');
+            }
+        }
+    } catch (error) {
+        console.error('搜索失败：', error);
+        showToast('搜索失败：' + error.message, 'error');
+    }
+}
+
+// 渲染添加好友搜索结果
+function renderAddFriendResults(experts) {
+    const container = document.getElementById('add-friend-results');
+    
+    if (!experts || experts.length === 0) {
+        container.innerHTML = '<div class="text-center text-muted">未找到相关专家</div>';
+        return;
+    }
+    
+    // 确保experts是数组
+    const expertsArray = Array.isArray(experts) ? experts : [experts];
+    
+    container.innerHTML = expertsArray.map(expert => {
+        const expertId = expert.id || expert.user_id;
+        const isAlreadyFriend = friendsList.some(f => f.friend_id === expertId);
+        const avatarUrl = expert.avatar_url || 
+                         `https://ui-avatars.com/api/?name=${encodeURIComponent(expert.real_name || expert.username || '用户')}&background=4e73df&color=ffffff`;
+        
+        return `
+            <div class="expert-card">
+                <div class="row">
+                    <div class="col-md-2 text-center">
+                        <img src="${avatarUrl}" class="friend-avatar" alt="Avatar">
+                    </div>
+                    <div class="col-md-8">
+                        <h5 class="mb-1">${expert.real_name || expert.username || '未知'}</h5>
+                        <p class="text-muted mb-1 small">用户名：${expert.username || '-'}</p>
+                        <p class="text-muted mb-1 small">所属单位：${expert.organization || '-'}</p>
+                        <p class="text-muted mb-1 small">岗位：${expert.position || '-'}</p>
+                        <p class="mb-1">
+                            <span class="badge badge-info">${getFieldName(expert.field)}</span>
+                            ${expert.title ? `<span class="badge badge-secondary">${expert.title}</span>` : ''}
+                            ${expert.level ? `<span class="badge badge-warning">等级 ${expert.level}</span>` : ''}
+                        </p>
+                        ${expert.expertise ? `<p class="text-muted small mb-0">擅长：${expert.expertise}</p>` : ''}
+                    </div>
+                    <div class="col-md-2 text-right">
+                        ${isAlreadyFriend ? 
+                            '<span class="badge badge-success">已是好友</span>' :
+                            `<button class="btn btn-primary btn-sm" onclick="addFriendAction(${expertId})">
+                                <i class="fas fa-user-plus mr-1"></i>添加
+                            </button>`
+                        }
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+// 添加好友
+async function addFriendAction(userId) {
+    try {
+        const result = await addFriend(userId);
+        
+        if (result && result.code === 200) {
+            showToast('好友申请已发送', 'success');
+            loadFriendRequests();
+        } else {
+            showToast(result?.msg || '添加好友失败', 'error');
+        }
+    } catch (error) {
+        console.error('添加好友失败：', error);
+        showToast('添加好友失败：' + error.message, 'error');
+    }
+}
+
+// 加载好友申请
+async function loadFriendRequests() {
+    try {
+        const result = await getFriendRequests();
+        
+        if (result && result.code === 200) {
+            renderFriendRequests(result.data);
+            const pendingCount = result.data.filter(r => r.status === 'pending').length;
+            document.getElementById('requests-badge').textContent = pendingCount;
+        } else {
+            showToast(result?.msg || '加载好友申请失败', 'error');
+        }
+    } catch (error) {
+        console.error('加载好友申请失败：', error);
+        showToast('加载好友申请失败：' + error.message, 'error');
+    }
+}
+
+// 渲染好友申请
+function renderFriendRequests(requests) {
+    const container = document.getElementById('requests-container');
+    
+    if (!requests || requests.length === 0) {
+        container.innerHTML = '<div class="text-center text-muted"><i class="fas fa-inbox fa-3x mb-3"></i><p>暂无好友申请</p></div>';
+        return;
+    }
+    
+    // 分类显示：待处理、已同意、已拒绝
+    const pendingRequests = requests.filter(r => r.status === 'pending');
+    const acceptedRequests = requests.filter(r => r.status === 'accepted');
+    const rejectedRequests = requests.filter(r => r.status === 'rejected');
+    
+    let html = '';
+    
+    // 待处理的申请
+    if (pendingRequests.length > 0) {
+        html += '<h5 class="mb-3"><i class="fas fa-clock mr-2"></i>待处理</h5>';
+        html += pendingRequests.map(req => renderRequestCard(req, 'pending')).join('');
+    }
+    
+    // 已同意的申请
+    if (acceptedRequests.length > 0) {
+        html += '<h5 class="mb-3 mt-4"><i class="fas fa-check-circle mr-2"></i>已同意</h5>';
+        html += acceptedRequests.map(req => renderRequestCard(req, 'accepted')).join('');
+    }
+    
+    // 已拒绝的申请
+    if (rejectedRequests.length > 0) {
+        html += '<h5 class="mb-3 mt-4"><i class="fas fa-times-circle mr-2"></i>已拒绝</h5>';
+        html += rejectedRequests.map(req => renderRequestCard(req, 'rejected')).join('');
+    }
+    
+    container.innerHTML = html;
+}
+
+// 渲染申请卡片
+function renderRequestCard(req, status) {
+    const avatarUrl = req.requester_avatar_url || 
+                     `https://ui-avatars.com/api/?name=${encodeURIComponent(req.requester_real_name || req.requester_username || '用户')}&background=4e73df&color=ffffff`;
+    
+    return `
+        <div class="card request-card ${status} mb-3">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-2 text-center">
+                        <img src="${avatarUrl}" class="friend-avatar" alt="Avatar">
+                    </div>
+                    <div class="col-md-8">
+                        <h5 class="mb-1">${req.requester_real_name || req.requester_username || '未知'}</h5>
+                        <p class="text-muted mb-1 small">用户名：${req.requester_username || '-'}</p>
+                        <p class="text-muted mb-1 small">所属单位：${req.requester_organization || '-'}</p>
+                        <p class="text-muted mb-1 small">岗位：${req.requester_position || '-'}</p>
+                        <p class="mb-1">
+                            <span class="badge badge-info">${getFieldName(req.requester_field)}</span>
+                        </p>
+                        <small class="text-muted">申请时间：${formatDate(req.create_time)}</small>
+                    </div>
+                    <div class="col-md-2 text-right">
+                        ${status === 'pending' ? `
+                            <button class="btn btn-sm btn-success mb-2" onclick="acceptRequest(${req.id})">
+                                <i class="fas fa-check"></i> 同意
+                            </button>
+                            <br>
+                            <button class="btn btn-sm btn-danger" onclick="rejectRequest(${req.id})">
+                                <i class="fas fa-times"></i> 拒绝
+                            </button>
+                        ` : status === 'accepted' ? 
+                            '<span class="badge badge-success">已同意</span>' :
+                            '<span class="badge badge-danger">已拒绝</span>'
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+// 同意好友申请
+async function acceptRequest(friendshipId) {
+    try {
+        const result = await acceptFriendRequest(friendshipId);
+        
+        if (result && result.code === 200) {
+            showToast('已同意好友申请', 'success');
+            loadFriendRequests();
+            loadFriends();
+        } else {
+            showToast(result?.msg || '操作失败', 'error');
+        }
+    } catch (error) {
+        console.error('同意好友申请失败：', error);
+        showToast('同意好友申请失败：' + error.message, 'error');
+    }
+}
+
+// 拒绝好友申请
+async function rejectRequest(friendshipId) {
+    if (!confirm('确定要拒绝该好友申请吗？')) {
+        return;
+    }
+    
+    try {
+        const result = await rejectFriendRequest(friendshipId);
+        
+        if (result && result.code === 200) {
+            showToast('已拒绝好友申请', 'success');
+            loadFriendRequests();
+        } else {
+            showToast(result?.msg || '操作失败', 'error');
+        }
+    } catch (error) {
+        console.error('拒绝好友申请失败：', error);
+        showToast('拒绝好友申请失败：' + error.message, 'error');
+    }
+}
+
+// 删除好友
+async function deleteFriendAction(friendId) {
+    if (!confirm('确定要删除该好友吗？删除后将解除好友关系。')) {
+        return;
+    }
+    
+    try {
+        const result = await deleteFriend(friendId);
+        
+        if (result && result.code === 200) {
+            showToast('已删除好友', 'success');
+            loadFriends();
+            if ($('#friend-detail-modal').is(':visible')) {
+                $('#friend-detail-modal').modal('hide');
+            }
+        } else {
+            showToast(result?.msg || '删除失败', 'error');
+        }
+    } catch (error) {
+        console.error('删除好友失败：', error);
+        showToast('删除好友失败：' + error.message, 'error');
+    }
+}
+
+// 确认删除好友（从详情模态框）
+function confirmDeleteFriend() {
+    if (currentFriendId) {
+        $('#friend-detail-modal').modal('hide');
+        deleteFriendAction(currentFriendId);
+    }
+}
+
+// 跳转到聊天页面
+function goToChat() {
+    if (currentFriendId) {
+        window.location.href = `chat.html?friend_id=${currentFriendId}`;
+    }
+}
+
+// 与好友开始聊天
+function goToChatWithFriend(friendId) {
+    window.location.href = `chat.html?friend_id=${friendId}`;
+}
+
+// 邀请协同
+function inviteCollaborate() {
+    if (currentFriendId) {
+        window.location.href = `tasks.html?invite=${currentFriendId}`;
+    }
+}
+
+// 邀请好友协同
+function inviteCollaborateWithFriend(friendId) {
+    window.location.href = `tasks.html?invite=${friendId}`;
+}
+
+// 查看决策
+function viewDecision(decisionId) {
+    window.location.href = `decisions.html?decision_id=${decisionId}`;
+}
+
+// 获取专家详情
+async function getExpertDetail(expertId) {
+    return await getExpertPublicInfo(expertId);
+}
+
+// 加载用户信息
+function loadUserInfo() {
+    const user = getLoginUser();
+    if (user) {
+        document.getElementById('user-name').textContent = (user.real_name || user.name || user.username) || '专家用户';
+        const userInfo = document.getElementById('user-info');
+        if (userInfo) {
+            userInfo.innerHTML = `
+                ${(user.real_name || user.name || user.username) || '专家用户'}
+                <small>专家端</small>
+            `;
+        }
+    }
+}
+
+// 退出登录
+function handleLogout() {
+    if (confirm('确定要退出登录吗？')) {
+        logout().then(() => {
+            window.location.href = '/login';
+        });
+    }
+}
+</script>
+
+</body>
+</html>
+
+

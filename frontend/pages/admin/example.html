@@ -1,0 +1,469 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>示例页面 - 管理员端</title>
+  <!-- AdminLTE 核心CSS -->
+  <link rel="stylesheet" href="/static/css/adminlte.min.css">
+  <!-- Font Awesome 图标 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- jQuery -->
+  <script src="/static/vendor/jquery/jquery-3.7.1.min.js"></script>
+  <!-- Bootstrap JS -->
+  <script src="/static/vendor/bootstrap/bootstrap.bundle-4.6.2.min.js"></script>
+  <!-- AdminLTE JS -->
+  <script src="/static/js/adminlte.min.js"></script>
+  <!-- 公共样式 -->
+  <link rel="stylesheet" href="../css/common.css">
+  <!-- 公共JS -->
+  <script src="../js/api.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/admin-api.js"></script>
+  
+  <style>
+    body {
+      background-color: #f8f9fa;
+      color: #212529;
+    }
+    .main-sidebar {
+      background-color: #ffffff;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+    }
+    .brand-link {
+      background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+      border-bottom: 1px solid #e9ecef;
+    }
+    .nav-sidebar .nav-link {
+      color: #495057;
+      border-radius: 4px;
+      margin: 2px 10px;
+    }
+    .nav-sidebar .nav-link:hover {
+      background-color: #e9ecef;
+      color: #212529;
+    }
+    .nav-sidebar .nav-link.active {
+      background-color: #4e73df;
+      color: #fff;
+    }
+    .nav-sidebar .nav-header {
+      color: #6c757d;
+      font-weight: 600;
+    }
+    .main-header {
+      background-color: #ffffff;
+      border-bottom: 1px solid #e9ecef;
+    }
+    .main-header .navbar-nav .nav-link {
+      color: #495057;
+    }
+    .content-wrapper {
+      background-color: #f8f9fa;
+      padding: 20px 15px;
+    }
+  </style>
+</head>
+
+<body class="hold-transition sidebar-mini layout-fixed">
+<div class="wrapper">
+
+  <!-- 顶部导航栏 -->
+  <nav class="main-header navbar navbar-expand navbar-white navbar-light">
+    <ul class="navbar-nav">
+      <li class="nav-item">
+        <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+      </li>
+    </ul>
+
+    <ul class="navbar-nav ml-auto">
+      <li class="nav-item dropdown">
+        <a class="nav-link" data-toggle="dropdown" href="#">
+          <i class="far fa-bell"></i>
+          <span class="badge badge-warning navbar-badge" id="notification-count">0</span>
+        </a>
+        <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
+          <span class="dropdown-item dropdown-header">通知消息</span>
+          <div class="dropdown-divider"></div>
+          <div id="notification-list">
+            <a href="#" class="dropdown-item text-center text-muted">暂无通知</a>
+          </div>
+        </div>
+      </li>
+      
+      <li class="nav-item dropdown user-menu">
+        <a class="nav-link" data-toggle="dropdown" href="#">
+          <img src="https://ui-avatars.com/api/?name=管理员&background=4e73df&color=ffffff" class="user-image img-circle elevation-2" alt="User Image">
+          <span class="d-none d-md-inline" id="user-name">管理员</span>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
+          <li class="user-header bg-primary">
+            <img src="https://ui-avatars.com/api/?name=管理员&background=4e73df&color=ffffff" class="img-circle elevation-2" alt="User Image">
+            <p id="user-info">
+              管理员
+              <small>管理员端</small>
+            </p>
+          </li>
+          <li class="user-body">
+            <div class="row">
+              <div class="col-4 text-center">
+                <a href="#">系统设置</a>
+              </div>
+              <div class="col-4 text-center">
+                <a href="#">帮助中心</a>
+              </div>
+              <div class="col-4 text-center">
+                <a href="#">关于系统</a>
+              </div>
+            </div>
+          </li>
+          <li class="user-footer">
+            <a href="#" class="btn btn-default btn-flat">个人设置</a>
+            <a href="#" class="btn btn-default btn-flat float-right" onclick="handleLogout()">退出登录</a>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- 侧边栏 - 使用统一模板 -->
+  <aside class="main-sidebar sidebar-light-primary elevation-4">
+    <a href="/admin_index" class="brand-link">
+      <img src="https://adminlte.io/themes/v3/dist/img/AdminLTELogo.png" alt="AdminLTE Logo" class="brand-image img-circle elevation-3" style="opacity: .8">
+      <span class="brand-text font-weight-light">智能决策系统</span>
+    </a>
+
+    <div class="sidebar">
+      <!-- 用户面板 -->
+      <div class="user-panel mt-3 pb-3 mb-3 d-flex">
+        <div class="image">
+          <img src="https://ui-avatars.com/api/?name=管理员&background=4e73df&color=ffffff" class="img-circle elevation-2" alt="User Image" id="sidebar-user-avatar">
+        </div>
+        <div class="info">
+          <a href="#" class="d-block" id="sidebar-user-name">管理员</a>
+          <small class="text-muted">管理员端</small>
+        </div>
+      </div>
+
+      <!-- 侧边栏搜索 -->
+      <div class="form-inline">
+        <div class="input-group" data-widget="sidebar-search">
+          <input class="form-control form-control-sidebar" type="search" placeholder="搜索功能..." aria-label="Search" id="sidebar-search-input">
+          <div class="input-group-append">
+            <button class="btn btn-sidebar" type="button">
+              <i class="fas fa-search fa-fw"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 菜单 -->
+      <nav class="mt-2">
+        <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+          
+          <!-- 工作台 -->
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              <i class="nav-icon fas fa-tachometer-alt"></i>
+              <p>
+                工作台
+                <i class="right fas fa-angle-left"></i>
+              </p>
+            </a>
+            <ul class="nav nav-treeview">
+              <li class="nav-item">
+                <a href="/admin_index" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>仪表盘</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="/admin/statistics.html" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>数据统计</p>
+                </a>
+              </li>
+            </ul>
+          </li>
+
+          <!-- 用户管理 -->
+          <li class="nav-header">
+            <i class="nav-icon fas fa-users-cog"></i>
+            用户管理
+          </li>
+          <li class="nav-item">
+            <a href="/admin/experts.html" class="nav-link">
+              <i class="nav-icon fas fa-user-tie"></i>
+              <p>
+                专家管理
+                <span class="badge badge-info right" id="experts-count-badge">0</span>
+              </p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/admin/teams.html" class="nav-link">
+              <i class="nav-icon fas fa-users"></i>
+              <p>团队管理</p>
+            </a>
+          </li>
+
+          <!-- 任务管理 -->
+          <li class="nav-header">
+            <i class="nav-icon fas fa-tasks"></i>
+            任务管理
+          </li>
+          <li class="nav-item">
+            <a href="/admin/tasks.html" class="nav-link">
+              <i class="nav-icon fas fa-list-ul"></i>
+              <p>
+                任务列表
+                <span class="badge badge-danger right" id="tasks-count-badge">0</span>
+              </p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/admin/tasks.html?action=publish" class="nav-link">
+              <i class="nav-icon fas fa-plus-circle"></i>
+              <p>发布任务</p>
+            </a>
+          </li>
+
+          <!-- 决策管理 -->
+          <li class="nav-header">
+            <i class="nav-icon fas fa-lightbulb"></i>
+            决策管理
+          </li>
+          <li class="nav-item">
+            <a href="/admin/decisions.html" class="nav-link">
+              <i class="nav-icon fas fa-clipboard-list"></i>
+              <p>
+                决策列表
+                <span class="badge badge-warning right" id="decisions-count-badge">0</span>
+              </p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/admin/templates.html" class="nav-link">
+              <i class="nav-icon fas fa-file-alt"></i>
+              <p>决策模板</p>
+            </a>
+          </li>
+
+          <!-- 内容管理 -->
+          <li class="nav-header">
+            <i class="nav-icon fas fa-comments"></i>
+            内容管理
+          </li>
+          <li class="nav-item">
+            <a href="/admin/feedback.html" class="nav-link">
+              <i class="nav-icon fas fa-comment-dots"></i>
+              <p>
+                反馈管理
+                <span class="badge badge-success right" id="feedback-count-badge">0</span>
+              </p>
+            </a>
+          </li>
+
+          <!-- 系统管理 -->
+          <li class="nav-header">
+            <i class="nav-icon fas fa-cog"></i>
+            系统管理
+          </li>
+          <li class="nav-item">
+            <a href="/admin/example.html" class="nav-link active">
+              <i class="nav-icon fas fa-cogs"></i>
+              <p>示例页面</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/admin/logs.html" class="nav-link">
+              <i class="nav-icon fas fa-file-alt"></i>
+              <p>系统日志</p>
+            </a>
+          </li>
+
+        </ul>
+      </nav>
+    </div>
+  </aside>
+
+  <!-- 内容区域 -->
+  <div class="content-wrapper">
+    <div class="content-header">
+      <div class="container-fluid">
+        <div class="row mb-2">
+          <div class="col-sm-6">
+            <h1 class="m-0"><i class="fas fa-cogs mr-2"></i>示例页面</h1>
+          </div>
+          <div class="col-sm-6">
+            <ol class="breadcrumb float-sm-right">
+              <li class="breadcrumb-item"><a href="/admin_index">首页</a></li>
+              <li class="breadcrumb-item active">示例页面</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="content">
+      <div class="container-fluid">
+        <!-- 示例内容卡片 -->
+        <div class="row">
+          <div class="col-md-12">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-info-circle mr-2"></i>页面模板说明</h3>
+              </div>
+              <div class="card-body">
+                <div class="alert alert-info">
+                  <h5><i class="icon fas fa-info"></i> 这是一个基于统一侧边栏模板的示例页面</h5>
+                  <p>本页面展示了如何使用统一的管理员端侧边栏模板创建新页面。</p>
+                </div>
+
+                <h5>使用步骤：</h5>
+                <ol>
+                  <li>复制本页面的HTML结构</li>
+                  <li>修改页面标题和内容区域</li>
+                  <li>根据当前页面功能，在侧边栏菜单项上添加 <code>class="active"</code></li>
+                  <li>如果页面在工作台模块下，在父级 <code>&lt;li class="nav-item"&gt;</code> 上添加 <code>class="menu-open"</code></li>
+                  <li>更新页面路径和面包屑导航</li>
+                </ol>
+
+                <h5 class="mt-4">关键代码片段：</h5>
+                <div class="bg-light p-3 rounded">
+                  <pre><code>&lt;!-- 侧边栏菜单项激活示例 --&gt;
+&lt;li class="nav-item"&gt;
+  &lt;a href="/admin/example.html" class="nav-link active"&gt;
+    &lt;i class="nav-icon fas fa-cogs"&gt;&lt;/i&gt;
+    &lt;p&gt;示例页面&lt;/p&gt;
+  &lt;/a&gt;
+&lt;/li&gt;
+
+&lt;!-- 工作台模块展开示例 --&gt;
+&lt;li class="nav-item menu-open"&gt;
+  &lt;a href="#" class="nav-link active"&gt;
+    &lt;i class="nav-icon fas fa-tachometer-alt"&gt;&lt;/i&gt;
+    &lt;p&gt;工作台&lt;/p&gt;
+  &lt;/a&gt;
+  &lt;ul class="nav nav-treeview"&gt;
+    &lt;li class="nav-item"&gt;
+      &lt;a href="/admin/statistics.html" class="nav-link active"&gt;
+        &lt;i class="far fa-circle nav-icon"&gt;&lt;/i&gt;
+        &lt;p&gt;数据统计&lt;/p&gt;
+      &lt;/a&gt;
+    &lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/li&gt;</code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 示例数据卡片 -->
+        <div class="row mt-3">
+          <div class="col-md-4">
+            <div class="card">
+              <div class="card-body">
+                <h5 class="card-title">示例卡片 1</h5>
+                <p class="card-text">这是一个示例内容卡片，您可以根据需要修改内容。</p>
+                <a href="#" class="btn btn-primary">操作按钮</a>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card">
+              <div class="card-body">
+                <h5 class="card-title">示例卡片 2</h5>
+                <p class="card-text">展示如何使用统一的卡片样式。</p>
+                <a href="#" class="btn btn-success">操作按钮</a>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card">
+              <div class="card-body">
+                <h5 class="card-title">示例卡片 3</h5>
+                <p class="card-text">保持页面风格的一致性。</p>
+                <a href="#" class="btn btn-info">操作按钮</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 页脚 -->
+  <footer class="main-footer">
+    <div class="float-right d-none d-sm-block">
+      <b>Version</b> 1.0.0
+    </div>
+    <strong>Copyright &copy; 2024 <a href="#">智能决策系统</a>.</strong> All rights reserved.
+  </footer>
+</div>
+
+<script>
+// 退出登录处理
+function handleLogout() {
+    if (confirm('确定要退出登录吗？')) {
+        logout();
+    }
+}
+
+// 页面加载时初始化
+document.addEventListener('DOMContentLoaded', function() {
+    // 检查认证
+    const token = getToken();
+    const userRole = getUserRole();
+    
+    if (!token || userRole !== 'admin') {
+        window.location.href = '/login';
+        return;
+    }
+    
+    // 加载用户信息
+    loadUserInfo();
+    
+    // 初始化侧边栏搜索功能
+    if (typeof $ !== 'undefined' && $.fn.sidebarSearch) {
+        $('[data-widget="sidebar-search"]').sidebarSearch('toggle');
+    }
+});
+
+// 加载用户信息
+function loadUserInfo() {
+    const user = getLoginUser();
+    if (user) {
+        const userName = user.username || '管理员';
+        document.getElementById('user-name').textContent = userName;
+        document.getElementById('sidebar-user-name').textContent = userName;
+        document.getElementById('user-info').innerHTML = `
+            ${userName}
+            <small>管理员端</small>
+        `;
+        
+        // 更新头像
+        const avatarUrl = user.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(userName)}&background=4e73df&color=ffffff`;
+        document.getElementById('sidebar-user-avatar').src = avatarUrl;
+        document.querySelector('.user-menu img').src = avatarUrl;
+        document.querySelector('.user-header img').src = avatarUrl;
+    }
+}
+
+// 示例：加载数据
+async function loadExampleData() {
+    try {
+        // 这里可以调用API加载数据
+        // const result = await apiRequest('/api/admin/example', { method: 'GET' });
+        console.log('加载示例数据');
+    } catch (error) {
+        console.error('加载数据失败：', error);
+        showToast('加载数据失败：' + error.message, 'danger');
+    }
+}
+</script>
+
+</body>
+</html>
+

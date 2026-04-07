@@ -1,0 +1,15 @@
+[
+  {
+    "id": 1,
+    "user_id": 2,
+    "material_name": "dd.png",
+    "material_type": "image/png",
+    "file_url": "/uploads/qualification/7da11ade035c456a88f290f6c6a0e97c_dd.png",
+    "file_size": 702155,
+    "status": "approved",
+    "review_comment": "",
+    "review_time": "28/2/2026 12:06:17",
+    "create_time": "27/2/2026 21:58:27",
+    "update_time": "28/2/2026 12:06:17"
+  }
+]

@@ -1,0 +1,17 @@
+%%{init: {"theme":"default","themeVariables":{"fontFamily":"SimSun, Microsoft YaHei, Arial","fontSize":"14px"}}}%%
+sequenceDiagram
+  participant E as 专家
+  participant EF as 专家端前端
+  participant API as 后端服务
+  participant DB as 数据库
+  E->>EF: 查询我的任务并查看详情
+  EF->>API: 请求任务列表或任务详情
+  API->>DB: 查询 tasks、task_attachments、task_collaborators
+  DB-->>API: 返回任务数据
+  API-->>EF: 返回任务详情
+  E->>EF: 接收、拒绝或邀请协作者
+  EF->>API: 提交任务处理请求
+  API->>API: 校验任务可见范围与状态迁移
+  API->>DB: 更新任务状态并写入协作关系
+  DB-->>API: 确认更新
+  API-->>EF: 返回处理结果

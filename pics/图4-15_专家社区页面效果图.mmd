@@ -1,0 +1,11 @@
+%%{init: {"theme":"default","themeVariables":{"fontFamily":"SimSun, Microsoft YaHei, Arial","fontSize":"14px"}}}%%
+flowchart LR
+  subgraph Page["专家社区页面结构"]
+    List[话题列表]
+    Detail[话题详情]
+    Comment[评论区]
+    Action[点赞/收藏/发布]
+  end
+  List --> Detail
+  Detail --> Comment
+  Detail --> Action

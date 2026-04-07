@@ -1,0 +1,847 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>模板管理 - 管理员端</title>
+  <!-- AdminLTE 核心CSS -->
+  <link rel="stylesheet" href="/static/css/adminlte.min.css">
+  <!-- Font Awesome 图标 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- jQuery -->
+  <script src="/static/vendor/jquery/jquery-3.7.1.min.js"></script>
+  <!-- Bootstrap JS -->
+  <script src="/static/vendor/bootstrap/bootstrap.bundle-4.6.2.min.js"></script>
+  <!-- AdminLTE JS -->
+  <script src="/static/js/adminlte.min.js"></script>
+  <!-- 公共样式 -->
+  <link rel="stylesheet" href="../css/common.css">
+  <!-- 公共JS -->
+  <script src="../js/api.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/admin-api.js"></script>
+  
+  <style>
+    body {
+      background-color: #f8f9fa;
+      color: #212529;
+    }
+    .main-sidebar {
+      background-color: #ffffff;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+    }
+    .brand-link {
+      background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+      border-bottom: 1px solid #e9ecef;
+    }
+    .nav-sidebar .nav-link {
+      color: #495057;
+      border-radius: 4px;
+      margin: 2px 10px;
+    }
+    .nav-sidebar .nav-link:hover {
+      background-color: #e9ecef;
+      color: #212529;
+    }
+    .nav-sidebar .nav-link.active {
+      background-color: #4e73df;
+      color: #fff;
+    }
+    .nav-sidebar .nav-header {
+      color: #6c757d;
+      font-weight: 600;
+    }
+    .main-header {
+      background-color: #ffffff;
+      border-bottom: 1px solid #e9ecef;
+    }
+    .main-header .navbar-nav .nav-link {
+      color: #495057;
+    }
+    .content-wrapper {
+      background-color: #f8f9fa;
+      padding: 20px 15px;
+    }
+  </style>
+</head>
+
+<body class="hold-transition sidebar-mini layout-fixed">
+<div class="wrapper">
+
+  <!-- 顶部导航栏 -->
+  <nav class="main-header navbar navbar-expand navbar-white navbar-light">
+    <ul class="navbar-nav">
+      <li class="nav-item">
+        <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+      </li>
+    </ul>
+
+    <ul class="navbar-nav ml-auto">
+      <li class="nav-item dropdown">
+        <a class="nav-link" data-toggle="dropdown" href="#">
+          <i class="far fa-bell"></i>
+          <span class="badge badge-warning navbar-badge">0</span>
+        </a>
+        <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
+          <span class="dropdown-item dropdown-header">通知消息</span>
+          <div class="dropdown-divider"></div>
+          <a href="#" class="dropdown-item text-center text-muted">暂无通知</a>
+        </div>
+      </li>
+      
+      <li class="nav-item dropdown user-menu">
+        <a class="nav-link" data-toggle="dropdown" href="#">
+          <img src="https://ui-avatars.com/api/?name=管理员&background=4e73df&color=ffffff" class="user-image img-circle elevation-2" alt="User Image">
+          <span class="d-none d-md-inline" id="user-name">管理员</span>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
+          <li class="user-header bg-primary">
+            <img src="https://ui-avatars.com/api/?name=管理员&background=4e73df&color=ffffff" class="img-circle elevation-2" alt="User Image">
+            <p id="user-info">
+              管理员
+              <small>管理员端</small>
+            </p>
+          </li>
+          <li class="user-footer">
+            <a href="#" class="btn btn-default btn-flat" onclick="handleLogout(); return false;">退出登录</a>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- 侧边栏 -->
+  <aside class="main-sidebar sidebar-light-primary elevation-4">
+    <a href="/admin_index" class="brand-link">
+      <img src="https://adminlte.io/themes/v3/dist/img/AdminLTELogo.png" alt="AdminLTE Logo" class="brand-image img-circle elevation-3" style="opacity: .8">
+      <span class="brand-text font-weight-light">智能决策系统</span>
+    </a>
+
+    <div class="sidebar">
+      <!-- 用户面板 -->
+      <div class="user-panel mt-3 pb-3 mb-3 d-flex">
+        <div class="image">
+          <img src="https://ui-avatars.com/api/?name=管理员&background=4e73df&color=ffffff" class="img-circle elevation-2" alt="User Image" id="sidebar-user-avatar">
+        </div>
+        <div class="info">
+          <a href="#" class="d-block" id="sidebar-user-name">管理员</a>
+          <small class="text-muted">管理员端</small>
+        </div>
+      </div>
+
+      <!-- 侧边栏搜索 -->
+      <div class="form-inline">
+        <div class="input-group" data-widget="sidebar-search">
+          <input class="form-control form-control-sidebar" type="search" placeholder="搜索功能..." aria-label="Search">
+          <div class="input-group-append">
+            <button class="btn btn-sidebar">
+              <i class="fas fa-search fa-fw"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 菜单 -->
+      <nav class="mt-2">
+        <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+          
+          <!-- 工作台 -->
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              <i class="nav-icon fas fa-tachometer-alt"></i>
+              <p>
+                工作台
+                <i class="right fas fa-angle-left"></i>
+              </p>
+            </a>
+            <ul class="nav nav-treeview">
+              <li class="nav-item">
+                <a href="/admin_index" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>仪表盘</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="/admin/statistics.html" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>数据统计</p>
+                </a>
+              </li>
+            </ul>
+          </li>
+
+          <!-- 用户管理 -->
+          <li class="nav-header">
+            <i class="nav-icon fas fa-users-cog"></i>
+            用户管理
+          </li>
+          <li class="nav-item">
+            <a href="/admin/experts.html" class="nav-link">
+              <i class="nav-icon fas fa-user-tie"></i>
+              <p>
+                专家管理
+                <span class="badge badge-info right" id="experts-count-badge">0</span>
+              </p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/admin/teams.html" class="nav-link">
+              <i class="nav-icon fas fa-users"></i>
+              <p>团队管理</p>
+            </a>
+          </li>
+
+          <!-- 任务管理 -->
+          <li class="nav-header">
+            <i class="nav-icon fas fa-tasks"></i>
+            任务管理
+          </li>
+          <li class="nav-item">
+            <a href="/admin/tasks.html" class="nav-link">
+              <i class="nav-icon fas fa-list-ul"></i>
+              <p>
+                任务列表
+                <span class="badge badge-danger right" id="tasks-count-badge">0</span>
+              </p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/admin/tasks.html?action=publish" class="nav-link">
+              <i class="nav-icon fas fa-plus-circle"></i>
+              <p>发布任务</p>
+            </a>
+          </li>
+
+          <!-- 决策管理 -->
+          <li class="nav-header">
+            <i class="nav-icon fas fa-lightbulb"></i>
+            决策管理
+          </li>
+          <li class="nav-item">
+            <a href="/admin/decisions.html" class="nav-link">
+              <i class="nav-icon fas fa-clipboard-list"></i>
+              <p>
+                决策列表
+                <span class="badge badge-warning right" id="decisions-count-badge">0</span>
+              </p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/admin/templates.html" class="nav-link active">
+              <i class="nav-icon fas fa-file-alt"></i>
+              <p>决策模板</p>
+            </a>
+          </li>
+
+          <!-- 内容管理 -->
+          <li class="nav-header">
+            <i class="nav-icon fas fa-comments"></i>
+            内容管理
+          </li>
+          <li class="nav-item">
+            <a href="/admin/feedback.html" class="nav-link">
+              <i class="nav-icon fas fa-comment-dots"></i>
+              <p>
+                反馈管理
+                <span class="badge badge-success right" id="feedback-count-badge">0</span>
+              </p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/admin/community.html" class="nav-link">
+              <i class="nav-icon fas fa-comments"></i>
+              <p>社区管理</p>
+            </a>
+          </li>
+
+          <!-- 系统管理 -->
+          <li class="nav-header">
+            <i class="nav-icon fas fa-cog"></i>
+            系统管理
+          </li>
+          <li class="nav-item">
+            <a href="/admin/warnings.html" class="nav-link">
+              <i class="nav-icon fas fa-exclamation-triangle"></i>
+              <p>
+                异常预警
+                <span class="badge badge-danger right" id="warnings-count-badge">0</span>
+              </p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/admin/logs.html" class="nav-link">
+              <i class="nav-icon fas fa-file-alt"></i>
+              <p>系统日志</p>
+            </a>
+          </li>
+          
+
+        </ul>
+      </nav>
+    </div>
+  </aside>
+
+  <div class="content-wrapper">
+    <div class="content-header">
+      <div class="container-fluid">
+        <div class="row mb-2">
+          <div class="col-sm-6">
+            <h1 class="m-0"><i class="fas fa-file-alt mr-2"></i>模板管理</h1>
+          </div>
+          <div class="col-sm-6">
+            <ol class="breadcrumb float-sm-right">
+              <li class="breadcrumb-item"><a href="../admin_index.html">首页</a></li>
+              <li class="breadcrumb-item active">模板管理</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="content">
+      <div class="container-fluid">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">模板列表</h3>
+            <div class="card-tools">
+              <div class="input-group input-group-sm" style="width: 250px;">
+                <input type="text" class="form-control" id="search-input" placeholder="搜索模板..." onkeypress="if(event.key==='Enter') searchTemplates()">
+                <div class="input-group-append">
+                  <button class="btn btn-default" onclick="searchTemplates()">
+                    <i class="fas fa-search"></i>
+                  </button>
+                </div>
+              </div>
+              <button class="btn btn-primary btn-sm ml-2" onclick="showAddTemplateModal()">
+                <i class="fas fa-plus mr-1"></i>创建模板
+              </button>
+            </div>
+          </div>
+          <div class="card-body p-0">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>模板名称</th>
+                  <th>分类</th>
+                  <th>创建人</th>
+                  <th>状态</th>
+                  <th>创建时间</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="templates-table">
+                <tr><td colspan="7" class="text-center text-muted"><i class="fas fa-spinner fa-spin mr-2"></i>加载中...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card-footer">
+            <nav>
+              <ul class="pagination justify-content-center mb-0" id="pagination">
+              </ul>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- 添加/编辑模板模态框 -->
+<div class="modal fade" id="templateModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modal-title">创建模板</h5>
+        <button type="button" class="close" data-dismiss="modal">
+          <span>&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="template-form">
+          <input type="hidden" id="template-id">
+          <div class="form-group">
+            <label>模板名称 <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="template-name" required placeholder="请输入模板名称">
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label>分类</label>
+                <input type="text" class="form-control" id="template-category" placeholder="例如：技术决策、业务决策">
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label>状态</label>
+                <select class="form-control" id="template-status">
+                  <option value="active">启用</option>
+                  <option value="inactive">禁用</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>模板描述</label>
+            <textarea class="form-control" id="template-description" rows="3" placeholder="请输入模板描述"></textarea>
+          </div>
+          <div class="form-group">
+            <label>模板文件（doc/docx）</label>
+            <div class="input-group">
+              <div class="custom-file">
+                <input type="file" class="custom-file-input" id="template-file-input" accept=".doc,.docx">
+                <label class="custom-file-label" for="template-file-input">选择文件</label>
+              </div>
+              <div class="input-group-append">
+                <button class="btn btn-outline-secondary" type="button" onclick="uploadTemplateFile()">
+                  <i class="fas fa-upload"></i> 上传
+                </button>
+              </div>
+            </div>
+            <small class="form-text text-muted">上传模板文件（doc/docx格式），将在下发任务时提供给专家</small>
+            <div id="template-file-info" class="mt-2" style="display: none;">
+              <div class="alert alert-info mb-0">
+                <i class="fas fa-file-word"></i> 
+                <span id="template-file-name"></span>
+                <button type="button" class="btn btn-sm btn-link p-0 ml-2" onclick="clearTemplateFile()">
+                  <i class="fas fa-times"></i> 清除
+                </button>
+              </div>
+            </div>
+            <input type="hidden" id="template-file-url">
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+        <button type="button" class="btn btn-primary" onclick="saveTemplate()">保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 模板详情/预览模态框 -->
+<div class="modal fade" id="templateDetailModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">模板详情</h5>
+        <button type="button" class="close" data-dismiss="modal">
+          <span>&times;</span>
+        </button>
+      </div>
+      <div class="modal-body" id="template-detail-content">
+        <div class="text-center"><i class="fas fa-spinner fa-spin"></i> 加载中...</div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">关闭</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentPage = 1;
+
+document.addEventListener('DOMContentLoaded', function() {
+    // 检查认证
+    const token = getToken();
+    const userRole = getUserRole();
+    
+    if (!token || userRole !== 'admin') {
+        window.location.href = '/login';
+        return;
+    }
+    loadUserInfo();
+    loadTemplates();
+});
+
+function loadUserInfo() {
+    const user = getLoginUser();
+    if (user) {
+        document.getElementById('user-name').textContent = user.username || '管理员';
+        document.getElementById('sidebar-user-name').textContent = user.username || '管理员';
+        document.getElementById('user-info').innerHTML = `
+            ${user.username || '管理员'}
+            <small>管理员端</small>
+        `;
+    }
+}
+
+async function loadTemplates(page = 1) {
+    currentPage = page;
+    try {
+        const search = document.getElementById('search-input')?.value || '';
+        const result = await getTemplateList(page, 20, search);
+        if (result.code === 200) {
+            renderTemplates(result.data.list);
+            renderPagination(result.data.total, result.data.per_page, result.data.total_pages);
+        } else {
+            showToast(result.msg || '获取模板列表失败', 'danger');
+        }
+    } catch (error) {
+        console.error('加载模板失败：', error);
+        showToast('加载失败：' + error.message, 'danger');
+    }
+}
+
+function renderTemplates(templates) {
+    const tbody = document.getElementById('templates-table');
+    if (!templates || templates.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">暂无模板</td></tr>';
+        return;
+    }
+    
+    tbody.innerHTML = templates.map(template => {
+        const statusBadge = template.status === 'active' 
+            ? '<span class="badge bg-success">启用</span>'
+            : '<span class="badge bg-secondary">禁用</span>';
+        
+        return `
+            <tr>
+                <td>${template.id}</td>
+                <td><strong>${escapeHtml(template.name)}</strong></td>
+                <td>${escapeHtml(template.category || '-')}</td>
+                <td>${escapeHtml(template.creator_name || '-')}</td>
+                <td>${statusBadge}</td>
+                <td>${formatDate(template.create_time)}</td>
+                <td>
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-info" onclick="viewTemplateDetail(${template.id})" title="查看详情">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn btn-warning" onclick="editTemplate(${template.id})" title="编辑">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-${template.status === 'active' ? 'secondary' : 'success'}" onclick="toggleTemplateStatus(${template.id}, '${template.status}')" title="${template.status === 'active' ? '禁用' : '启用'}">
+                            <i class="fas fa-toggle-${template.status === 'active' ? 'on' : 'off'}"></i>
+                        </button>
+                        <button class="btn btn-danger" onclick="deleteTemplateConfirm(${template.id})" title="删除">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
+function renderPagination(total, perPage, totalPages) {
+    const pagination = document.getElementById('pagination');
+    
+    if (!totalPages || totalPages <= 1) {
+        pagination.innerHTML = '';
+        return;
+    }
+    
+    let html = '';
+    if (currentPage > 1) {
+        html += `<li class="page-item"><a class="page-link" href="#" onclick="loadTemplates(${currentPage - 1}); return false;">上一页</a></li>`;
+    }
+    
+    const startPage = Math.max(1, currentPage - 5);
+    const endPage = Math.min(totalPages, currentPage + 5);
+    
+    for (let i = startPage; i <= endPage; i++) {
+        if (i === currentPage) {
+            html += `<li class="page-item active"><span class="page-link">${i}</span></li>`;
+        } else {
+            html += `<li class="page-item"><a class="page-link" href="#" onclick="loadTemplates(${i}); return false;">${i}</a></li>`;
+        }
+    }
+    
+    if (currentPage < totalPages) {
+        html += `<li class="page-item"><a class="page-link" href="#" onclick="loadTemplates(${currentPage + 1}); return false;">下一页</a></li>`;
+    }
+    
+    pagination.innerHTML = html;
+}
+
+let templateFileUploaded = false;
+
+function showAddTemplateModal() {
+    document.getElementById('modal-title').textContent = '创建模板';
+    document.getElementById('template-form').reset();
+    document.getElementById('template-id').value = '';
+    document.getElementById('template-status').value = 'active';
+    document.getElementById('template-file-url').value = '';
+    document.getElementById('template-file-info').style.display = 'none';
+    templateFileUploaded = false;
+    $('#templateModal').modal('show');
+}
+
+async function uploadTemplateFile() {
+    const fileInput = document.getElementById('template-file-input');
+    const file = fileInput.files[0];
+    
+    if (!file) {
+        showToast('请先选择文件', 'warning');
+        return;
+    }
+    
+    // 检查文件类型
+    if (!file.name.toLowerCase().endsWith('.doc') && !file.name.toLowerCase().endsWith('.docx')) {
+        showToast('模板文件只支持doc/docx格式', 'warning');
+        return;
+    }
+    
+    try {
+        showToast('正在上传文件...', 'info');
+        
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('category', 'templates');
+        formData.append('type', 'document');
+        
+        const token = getToken();
+        if (!token) {
+            showToast('请先登录', 'warning');
+            return;
+        }
+        
+        const API_BASE_URL = (typeof window !== 'undefined' && (window.API_BASE_URL || window.location.origin)) || 'http://localhost:5000';
+        const response = await fetch(`${API_BASE_URL}/api/upload/file`, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${token}`
+            },
+            body: formData
+        });
+        
+        const result = await response.json();
+        
+        if (result.code === 200) {
+            document.getElementById('template-file-url').value = result.data.file_url;
+            document.getElementById('template-file-name').textContent = result.data.file_name;
+            document.getElementById('template-file-info').style.display = 'block';
+            templateFileUploaded = true;
+            showToast('文件上传成功', 'success');
+        } else {
+            showToast(result.msg || '上传失败', 'danger');
+        }
+    } catch (error) {
+        console.error('上传失败：', error);
+        showToast('上传失败：' + error.message, 'danger');
+    }
+}
+
+function clearTemplateFile() {
+    document.getElementById('template-file-input').value = '';
+    document.getElementById('template-file-url').value = '';
+    document.getElementById('template-file-info').style.display = 'none';
+    templateFileUploaded = false;
+}
+
+async function saveTemplate() {
+    const templateId = document.getElementById('template-id').value;
+    const name = document.getElementById('template-name').value.trim();
+    const description = document.getElementById('template-description').value.trim();
+    const category = document.getElementById('template-category').value.trim();
+    const status = document.getElementById('template-status').value;
+    
+    if (!name) {
+        showToast('请填写模板名称', 'warning');
+        return;
+    }
+    
+    const templateData = {
+        name,
+        description,
+        category,
+        status,
+        template_file_url: document.getElementById('template-file-url').value || ''
+    };
+    
+    try {
+        let result;
+        if (templateId) {
+            result = await updateTemplate(parseInt(templateId), templateData);
+        } else {
+            result = await createTemplate(templateData);
+        }
+        
+        if (result.code === 200) {
+            showToast(templateId ? '更新模板成功' : '创建模板成功', 'success');
+            $('#templateModal').modal('hide');
+            loadTemplates(currentPage);
+        } else {
+            showToast(result.msg || '操作失败', 'danger');
+        }
+    } catch (error) {
+        console.error('保存模板失败：', error);
+        showToast('保存失败：' + error.message, 'danger');
+    }
+}
+
+async function viewTemplateDetail(templateId) {
+    try {
+        const result = await getTemplateDetail(templateId);
+        if (result.code === 200) {
+            const template = result.data.template;
+            const statusBadge = template.status === 'active' 
+                ? '<span class="badge bg-success">启用</span>'
+                : '<span class="badge bg-secondary">禁用</span>';
+            
+            let html = `
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5><i class="fas fa-info-circle mr-2"></i>基本信息</h5>
+                        <table class="table table-sm">
+                            <tr><th width="120">模板名称：</th><td><strong>${escapeHtml(template.name)}</strong></td></tr>
+                            <tr><th>分类：</th><td>${escapeHtml(template.category || '-')}</td></tr>
+                            <tr><th>状态：</th><td>${statusBadge}</td></tr>
+                            <tr><th>创建人：</th><td>${escapeHtml(template.creator_name || '-')}</td></tr>
+                            <tr><th>创建时间：</th><td>${formatDate(template.create_time)}</td></tr>
+                            ${template.update_time ? `<tr><th>更新时间：</th><td>${formatDate(template.update_time)}</td></tr>` : ''}
+                        </table>
+                    </div>
+                </div>
+                
+                ${template.description ? `
+                    <div class="mt-3">
+                        <h5><i class="fas fa-align-left mr-2"></i>模板描述</h5>
+                        <p>${escapeHtml(template.description)}</p>
+                    </div>
+                ` : ''}
+                
+                ${template.template_file_url ? `
+                    <div class="mt-3">
+                        <h5><i class="fas fa-file-word mr-2"></i>模板文件</h5>
+                        <div class="alert alert-info">
+                            <i class="fas fa-file-word"></i> 
+                            <a href="${template.template_file_url}" target="_blank" class="ml-2">
+                                ${template.template_file_url.split('/').pop().replace(/^[^_]+_/, '')}
+                            </a>
+                            <button class="btn btn-sm btn-primary ml-2" onclick="downloadFile('${template.template_file_url}')">
+                                <i class="fas fa-download"></i> 下载
+                            </button>
+                        </div>
+                    </div>
+                ` : ''}
+            `;
+            
+            document.getElementById('template-detail-content').innerHTML = html;
+            $('#templateDetailModal').modal('show');
+        } else {
+            showToast(result.msg || '获取模板详情失败', 'danger');
+        }
+    } catch (error) {
+        console.error('获取模板详情失败：', error);
+        showToast('获取详情失败：' + error.message, 'danger');
+    }
+}
+
+async function editTemplate(templateId) {
+    try {
+        const result = await getTemplateDetail(templateId);
+        if (result.code === 200) {
+            const template = result.data.template;
+            
+            document.getElementById('modal-title').textContent = '编辑模板';
+            document.getElementById('template-id').value = template.id;
+            document.getElementById('template-name').value = template.name;
+            document.getElementById('template-description').value = template.description || '';
+            document.getElementById('template-category').value = template.category || '';
+            document.getElementById('template-status').value = template.status || 'active';
+            
+            // 处理模板文件
+            if (template.template_file_url) {
+                document.getElementById('template-file-url').value = template.template_file_url;
+                const fileName = template.template_file_url.split('/').pop().replace(/^[^_]+_/, '');
+                document.getElementById('template-file-name').textContent = fileName;
+                document.getElementById('template-file-info').style.display = 'block';
+                templateFileUploaded = true;
+            } else {
+                document.getElementById('template-file-url').value = '';
+                document.getElementById('template-file-info').style.display = 'none';
+                templateFileUploaded = false;
+            }
+            
+            $('#templateModal').modal('show');
+        } else {
+            showToast(result.msg || '获取模板详情失败', 'danger');
+        }
+    } catch (error) {
+        console.error('获取模板详情失败：', error);
+        showToast('获取详情失败：' + error.message, 'danger');
+    }
+}
+
+// 切换模板状态
+async function toggleTemplateStatus(templateId, currentStatus) {
+    const newStatus = currentStatus === 'active' ? 'inactive' : 'active';
+    const action = newStatus === 'active' ? '启用' : '禁用';
+    
+    if (confirm(`确定要${action}这个模板吗？`)) {
+        try {
+            const result = await updateTemplate(templateId, { status: newStatus });
+            if (result.code === 200) {
+                showToast(`${action}模板成功`, 'success');
+                loadTemplates(currentPage);
+            } else {
+                showToast(result.msg || `${action}失败`, 'danger');
+            }
+        } catch (error) {
+            console.error(`${action}模板失败：`, error);
+            showToast(`${action}失败：` + error.message, 'danger');
+        }
+    }
+}
+
+async function deleteTemplateConfirm(templateId) {
+    if (confirm('确定要删除这个模板吗？如果该模板已被任务使用，将无法删除！')) {
+        try {
+            const result = await deleteTemplate(templateId);
+            if (result.code === 200) {
+                showToast('删除模板成功', 'success');
+                loadTemplates(currentPage);
+            } else {
+                showToast(result.msg || '删除失败', 'danger');
+            }
+        } catch (error) {
+            console.error('删除模板失败：', error);
+            showToast('删除失败：' + error.message, 'danger');
+        }
+    }
+}
+
+function searchTemplates() {
+    loadTemplates(1);
+}
+
+function downloadFile(fileUrl) {
+    if (!fileUrl) {
+        showToast('文件不存在', 'warning');
+        return;
+    }
+    
+    const token = getToken();
+    const downloadUrl = `/api/upload/download/${fileUrl}`;
+    
+    // 创建隐藏的下载链接
+    const link = document.createElement('a');
+    link.href = downloadUrl;
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+function handleLogout() {
+    if (confirm('确定要退出登录吗？')) {
+        logout();
+    }
+}
+
+// 修复AdminLTE treeview菜单链接跳转问题
+jQuery(document).ready(function($) {
+    $('.nav-sidebar .nav-item:not(:has(.nav-treeview)) .nav-link').on('click', function(e) {
+        if ($(this).attr('href') !== '#' && $(this).attr('href') !== '') {
+            window.location.href = $(this).attr('href');
+        }
+    });
+});
+</script>
+</body>
+</html>
+

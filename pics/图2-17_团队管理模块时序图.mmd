@@ -1,0 +1,13 @@
+%%{init: {"theme":"default","themeVariables":{"fontFamily":"SimSun, Microsoft YaHei, Arial","fontSize":"14px"}}}%%
+sequenceDiagram
+  participant E as 专家
+  participant EF as 专家端前端
+  participant API as 后端服务
+  participant DB as 数据库
+  E->>EF: 创建团队或维护成员
+  EF->>API: 提交团队创建、修改、成员管理请求
+  API->>API: 校验负责人权限与成员合法性
+  API->>DB: 更新 teams、team_members、团队资质材料
+  DB-->>API: 返回团队编号或处理结果
+  API-->>EF: 返回团队详情与操作结果
+  EF-->>E: 展示团队最新状态

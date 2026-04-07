@@ -1,0 +1,918 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>专家管理 - 管理员端</title>
+  <!-- AdminLTE 核心CSS -->
+  <link rel="stylesheet" href="/static/css/adminlte.min.css">
+  <!-- Font Awesome 图标 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- jQuery -->
+  <script src="/static/vendor/jquery/jquery-3.7.1.min.js"></script>
+  <!-- Bootstrap JS -->
+  <script src="/static/vendor/bootstrap/bootstrap.bundle-4.6.2.min.js"></script>
+  <!-- AdminLTE JS -->
+  <script src="/static/js/adminlte.min.js"></script>
+  <!-- 公共样式 -->
+  <link rel="stylesheet" href="../css/common.css">
+  <!-- 公共JS -->
+  <script src="../js/api.js"></script>
+  <script src="../js/utils.js"></script>
+  <!-- 使用绝对路径加载，避免相对路径解析失败导致方法未定义 -->
+  <script src="/js/admin-api.js?v=1"></script>
+  
+  <style>
+    body {
+      background-color: #f8f9fa;
+      color: #212529;
+    }
+    .main-sidebar {
+      background-color: #ffffff;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+    }
+    .brand-link {
+      background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+      border-bottom: 1px solid #e9ecef;
+    }
+    .nav-sidebar .nav-link {
+      color: #495057;
+      border-radius: 4px;
+      margin: 2px 10px;
+    }
+    .nav-sidebar .nav-link:hover {
+      background-color: #e9ecef;
+      color: #212529;
+    }
+    .nav-sidebar .nav-link.active {
+      background-color: #4e73df;
+      color: #fff;
+    }
+    .nav-sidebar .nav-header {
+      color: #6c757d;
+      font-weight: 600;
+    }
+    .main-header {
+      background-color: #ffffff;
+      border-bottom: 1px solid #e9ecef;
+    }
+    .main-header .navbar-nav .nav-link {
+      color: #495057;
+    }
+    .content-wrapper {
+      background-color: #f8f9fa;
+      padding: 20px 15px;
+    }
+  </style>
+</head>
+
+<body class="hold-transition sidebar-mini layout-fixed">
+<div class="wrapper">
+
+  <!-- 顶部导航栏 -->
+  <nav class="main-header navbar navbar-expand navbar-white navbar-light">
+    <ul class="navbar-nav">
+      <li class="nav-item">
+        <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+      </li>
+    </ul>
+
+    <ul class="navbar-nav ml-auto">
+      <li class="nav-item dropdown">
+        <a class="nav-link" data-toggle="dropdown" href="#">
+          <i class="far fa-bell"></i>
+          <span class="badge badge-warning navbar-badge">0</span>
+        </a>
+        <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
+          <span class="dropdown-item dropdown-header">通知消息</span>
+          <div class="dropdown-divider"></div>
+          <a href="#" class="dropdown-item text-center text-muted">暂无通知</a>
+        </div>
+      </li>
+      
+      <li class="nav-item dropdown user-menu">
+        <a class="nav-link" data-toggle="dropdown" href="#">
+          <img src="https://ui-avatars.com/api/?name=管理员&background=4e73df&color=ffffff" class="user-image img-circle elevation-2" alt="User Image">
+          <span class="d-none d-md-inline" id="user-name">管理员</span>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
+          <li class="user-header bg-primary">
+            <img src="https://ui-avatars.com/api/?name=管理员&background=4e73df&color=ffffff" class="img-circle elevation-2" alt="User Image">
+            <p id="user-info">
+              管理员
+              <small>管理员端</small>
+            </p>
+          </li>
+          <li class="user-footer">
+            <a href="#" class="btn btn-default btn-flat" onclick="handleLogout(); return false;">退出登录</a>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- 侧边栏 -->
+  <aside class="main-sidebar sidebar-light-primary elevation-4">
+    <a href="/admin_index" class="brand-link">
+      <img src="https://adminlte.io/themes/v3/dist/img/AdminLTELogo.png" alt="AdminLTE Logo" class="brand-image img-circle elevation-3" style="opacity: .8">
+      <span class="brand-text font-weight-light">智能决策系统</span>
+    </a>
+
+    <div class="sidebar">
+      <!-- 用户面板 -->
+      <div class="user-panel mt-3 pb-3 mb-3 d-flex">
+        <div class="image">
+          <img src="https://ui-avatars.com/api/?name=管理员&background=4e73df&color=ffffff" class="img-circle elevation-2" alt="User Image">
+        </div>
+        <div class="info">
+          <a href="#" class="d-block" id="sidebar-user-name">管理员</a>
+          <small class="text-muted">管理员端</small>
+        </div>
+      </div>
+
+      <!-- 侧边栏搜索 -->
+      <div class="form-inline">
+        <div class="input-group" data-widget="sidebar-search">
+          <input class="form-control form-control-sidebar" type="search" placeholder="搜索" aria-label="Search">
+          <div class="input-group-append">
+            <button class="btn btn-sidebar">
+              <i class="fas fa-search fa-fw"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 菜单 -->
+      <nav class="mt-2">
+        <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+          
+          <!-- 工作台 -->
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              <i class="nav-icon fas fa-tachometer-alt"></i>
+              <p>
+                工作台
+                <i class="right fas fa-angle-left"></i>
+              </p>
+            </a>
+            <ul class="nav nav-treeview">
+              <li class="nav-item">
+                <a href="/admin_index" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+              <p>仪表盘</p>
+            </a>
+              </li>
+              <li class="nav-item">
+                <a href="/admin/statistics.html" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>数据统计</p>
+                </a>
+              </li>
+            </ul>
+          </li>
+
+          <!-- 用户管理 -->
+          <li class="nav-header">
+            <i class="nav-icon fas fa-users-cog"></i>
+            用户管理
+          </li>
+          <li class="nav-item">
+            <a href="/admin/experts.html" class="nav-link active">
+              <i class="nav-icon fas fa-user-tie"></i>
+              <p>
+                专家管理
+                <span class="badge badge-info right" id="experts-count-badge">0</span>
+              </p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/admin/teams.html" class="nav-link">
+              <i class="nav-icon fas fa-users"></i>
+              <p>团队管理</p>
+            </a>
+          </li>
+
+          <!-- 任务管理 -->
+          <li class="nav-header">
+            <i class="nav-icon fas fa-tasks"></i>
+            任务管理
+          </li>
+          <li class="nav-item">
+            <a href="/admin/tasks.html" class="nav-link">
+              <i class="nav-icon fas fa-list-ul"></i>
+              <p>
+                任务列表
+                <span class="badge badge-danger right" id="tasks-count-badge">0</span>
+              </p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/admin/tasks.html?action=publish" class="nav-link">
+              <i class="nav-icon fas fa-plus-circle"></i>
+              <p>发布任务</p>
+            </a>
+          </li>
+
+          <!-- 决策管理 -->
+          <li class="nav-header">
+            <i class="nav-icon fas fa-lightbulb"></i>
+            决策管理
+          </li>
+          <li class="nav-item">
+            <a href="/admin/decisions.html" class="nav-link">
+              <i class="nav-icon fas fa-clipboard-list"></i>
+              <p>
+                决策列表
+                <span class="badge badge-warning right" id="decisions-count-badge">0</span>
+              </p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/admin/templates.html" class="nav-link">
+              <i class="nav-icon fas fa-file-alt"></i>
+              <p>决策模板</p>
+            </a>
+          </li>
+
+          <!-- 内容管理 -->
+          <li class="nav-header">
+            <i class="nav-icon fas fa-comments"></i>
+            内容管理
+          </li>
+          <li class="nav-item">
+            <a href="/admin/feedback.html" class="nav-link">
+              <i class="nav-icon fas fa-comment-dots"></i>
+              <p>
+                反馈管理
+                <span class="badge badge-success right" id="feedback-count-badge">0</span>
+              </p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/admin/community.html" class="nav-link">
+              <i class="nav-icon fas fa-comments"></i>
+              <p>社区管理</p>
+            </a>
+          </li>
+
+          <!-- 系统管理 -->
+          <li class="nav-header">
+            <i class="nav-icon fas fa-cog"></i>
+            系统管理
+          </li>
+          <li class="nav-item">
+            <a href="/admin/warnings.html" class="nav-link">
+              <i class="nav-icon fas fa-exclamation-triangle"></i>
+              <p>
+                异常预警
+                <span class="badge badge-danger right" id="warnings-count-badge">0</span>
+              </p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/admin/logs.html" class="nav-link">
+              <i class="nav-icon fas fa-file-alt"></i>
+              <p>系统日志</p>
+            </a>
+          </li>
+          
+
+        </ul>
+      </nav>
+    </div>
+  </aside>
+
+  <div class="content-wrapper">
+    <div class="content-header">
+      <div class="container-fluid">
+        <div class="row mb-2">
+          <div class="col-sm-6">
+            <h1 class="m-0"><i class="fas fa-user-tie mr-2"></i>专家管理</h1>
+          </div>
+          <div class="col-sm-6">
+            <ol class="breadcrumb float-sm-right">
+              <li class="breadcrumb-item"><a href="../admin_index.html">首页</a></li>
+              <li class="breadcrumb-item active">专家管理</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="content">
+      <div class="container-fluid">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">专家列表</h3>
+            <div class="card-tools">
+              <div class="input-group input-group-sm" style="width: 250px;">
+                <input type="text" class="form-control" id="search-input" placeholder="搜索专家..." onkeypress="if(event.key==='Enter') searchExperts()">
+                <div class="input-group-append">
+                  <button class="btn btn-default" onclick="searchExperts()">
+                    <i class="fas fa-search"></i>
+                  </button>
+                </div>
+              </div>
+              <button class="btn btn-primary btn-sm ml-2" onclick="showAddExpertModal()">
+                <i class="fas fa-plus mr-1"></i>添加专家
+              </button>
+            </div>
+          </div>
+          <!-- 筛选区域 -->
+          <div class="card-body border-bottom">
+            <div class="row">
+              <div class="col-md-3">
+                <label>状态筛选</label>
+                <select class="form-control form-control-sm" id="status-filter" onchange="loadExperts(1)">
+                  <option value="">全部状态</option>
+                  <option value="enabled">启用</option>
+                  <option value="disabled">禁用</option>
+                  <option value="resigned">离职</option>
+                  <option value="deleted">已注销</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label>等级筛选</label>
+                <select class="form-control form-control-sm" id="level-filter" onchange="loadExperts(1)">
+                  <option value="">全部等级</option>
+                  <option value="1">1级</option>
+                  <option value="2">2级</option>
+                  <option value="3">3级</option>
+                  <option value="4">4级</option>
+                  <option value="5">5级</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label>资质状态</label>
+                <select class="form-control form-control-sm" id="qualification-filter" onchange="loadExperts(1)">
+                  <option value="">全部资质状态</option>
+                  <option value="pending">待审核</option>
+                  <option value="approved">已通过</option>
+                  <option value="rejected">已驳回</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label>&nbsp;</label>
+                <div>
+                  <button class="btn btn-secondary btn-sm btn-block" onclick="resetFilters()">
+                    <i class="fas fa-redo mr-1"></i>重置筛选
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card-body p-0">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>用户名</th>
+                  <th>真实姓名</th>
+                  <th>单位</th>
+                  <th>等级</th>
+                  <th>资质状态</th>
+                  <th>状态</th>
+                  <th>注册时间</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="experts-table">
+                <tr><td colspan="9" class="text-center text-muted"><i class="fas fa-spinner fa-spin mr-2"></i>加载中...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card-footer">
+            <nav>
+              <ul class="pagination justify-content-center mb-0" id="pagination">
+              </ul>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- 添加/编辑专家模态框 -->
+<div class="modal fade" id="expertModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modal-title">添加专家</h5>
+        <button type="button" class="close" data-dismiss="modal">
+          <span>&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="expert-form">
+          <input type="hidden" id="expert-id">
+          <div class="form-group">
+            <label>用户名</label>
+            <input type="text" class="form-control" id="expert-username" required>
+          </div>
+          <div class="form-group">
+            <label>密码</label>
+            <input type="password" class="form-control" id="expert-password" required>
+          </div>
+          <div class="form-group">
+            <label>状态</label>
+            <select class="form-control" id="expert-status">
+              <option value="enabled">启用</option>
+              <option value="disabled">禁用</option>
+            </select>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+        <button type="button" class="btn btn-primary" onclick="saveExpert()">保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 专家详情模态框 -->
+<div class="modal fade" id="expertDetailModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">专家详情</h5>
+        <button type="button" class="close" data-dismiss="modal">
+          <span>&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="expert-detail-content">
+          <div class="text-center"><i class="fas fa-spinner fa-spin"></i> 加载中...</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">关闭</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 资质审核模态框 -->
+<div class="modal fade" id="qualificationReviewModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">审核资质材料</h5>
+        <button type="button" class="close" data-dismiss="modal">
+          <span>&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="qualification-review-form">
+          <input type="hidden" id="review-expert-id">
+          <input type="hidden" id="review-qualification-id">
+          <div class="form-group">
+            <label>审核结果</label>
+            <select class="form-control" id="review-status" required>
+              <option value="">请选择</option>
+              <option value="approved">通过</option>
+              <option value="rejected">驳回</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>审核意见</label>
+            <textarea class="form-control" id="review-comment" rows="3" placeholder="请输入审核意见（可选）"></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+        <button type="button" class="btn btn-primary" onclick="submitQualificationReview()">提交审核</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentPage = 1;
+let currentRole = 'expert';
+
+document.addEventListener('DOMContentLoaded', function() {
+    // 检查认证
+    const token = getToken();
+    const userRole = getUserRole();
+    
+    if (!token || userRole !== 'admin') {
+        window.location.href = '/login';
+        return;
+    }
+    
+    loadUserInfo();
+    loadExperts();
+});
+
+function loadUserInfo() {
+    const user = getLoginUser();
+    if (user) {
+        document.getElementById('user-name').textContent = user.username || '管理员';
+        document.getElementById('sidebar-user-name').textContent = user.username || '管理员';
+        document.getElementById('user-info').innerHTML = `
+            ${user.username || '管理员'}
+            <small>管理员端</small>
+        `;
+    }
+}
+
+async function loadExperts(page = 1) {
+    currentPage = page;
+    try {
+        const search = document.getElementById('search-input')?.value || '';
+        const status = document.getElementById('status-filter')?.value || '';
+        const level = document.getElementById('level-filter')?.value || '';
+        const qualificationStatus = document.getElementById('qualification-filter')?.value || '';
+        
+        const result = await getExpertList(page, 20, search, status, level, qualificationStatus);
+        if (result.code === 200) {
+            renderExperts(result.data.list);
+            renderPagination(result.data.total, result.data.per_page, result.data.total_pages);
+        } else {
+            showToast(result.msg || '获取专家列表失败', 'danger');
+        }
+    } catch (error) {
+        console.error('加载专家失败：', error);
+        showToast('加载失败：' + error.message, 'danger');
+    }
+}
+
+function renderExperts(experts) {
+    const tbody = document.getElementById('experts-table');
+    if (!experts || experts.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" class="text-center text-muted">暂无专家</td></tr>';
+        return;
+    }
+    
+    tbody.innerHTML = experts.map(expert => {
+        // 状态徽章
+        const statusMap = {
+            'enabled': '<span class="badge bg-success">启用</span>',
+            'disabled': '<span class="badge bg-danger">禁用</span>',
+            'resigned': '<span class="badge bg-warning">离职</span>',
+            'deleted': '<span class="badge bg-secondary">已注销</span>'
+        };
+        const statusBadge = statusMap[expert.status] || '<span class="badge bg-secondary">未知</span>';
+        
+        // 资质状态徽章
+        const qualificationMap = {
+            'pending': '<span class="badge bg-warning">待审核</span>',
+            'approved': '<span class="badge bg-success">已通过</span>',
+            'rejected': '<span class="badge bg-danger">已驳回</span>'
+        };
+        const qualificationBadge = qualificationMap[expert.qualification_status] || '<span class="badge bg-secondary">-</span>';
+        
+        return `
+            <tr>
+                <td>${expert.id}</td>
+                <td>${escapeHtml(expert.username)}</td>
+                <td>${escapeHtml(expert.real_name || '-')}</td>
+                <td>${escapeHtml(expert.organization || '-')}</td>
+                <td><span class="badge bg-info">${expert.level || 1}级</span></td>
+                <td>${qualificationBadge}</td>
+                <td>${statusBadge}</td>
+                <td>${formatDate(expert.create_time)}</td>
+                <td>
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-info" onclick="viewExpertDetail(${expert.id})" title="查看详情">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn btn-warning" onclick="editExpertLevel(${expert.id}, ${expert.level || 1})" title="修改等级">
+                            <i class="fas fa-star"></i>
+                        </button>
+                        <button class="btn btn-secondary" onclick="toggleExpertStatus(${expert.id}, '${expert.status}')" title="${expert.status === 'enabled' ? '禁用' : '启用'}">
+                            <i class="fas fa-toggle-${expert.status === 'enabled' ? 'on' : 'off'}"></i>
+                        </button>
+                        ${expert.status !== 'deleted' ? `
+                        <button class="btn btn-danger" onclick="deleteExpertConfirm(${expert.id})" title="删除">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                        ` : ''}
+                    </div>
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
+function renderPagination(total, perPage, totalPages) {
+    const pagination = document.getElementById('pagination');
+    
+    if (!totalPages || totalPages <= 1) {
+        pagination.innerHTML = '';
+        return;
+    }
+    
+    let html = '';
+    if (currentPage > 1) {
+        html += `<li class="page-item"><a class="page-link" href="#" onclick="loadExperts(${currentPage - 1}); return false;">上一页</a></li>`;
+    }
+    
+    // 显示页码（最多显示10页）
+    const startPage = Math.max(1, currentPage - 5);
+    const endPage = Math.min(totalPages, currentPage + 5);
+    
+    for (let i = startPage; i <= endPage; i++) {
+        if (i === currentPage) {
+            html += `<li class="page-item active"><span class="page-link">${i}</span></li>`;
+        } else {
+            html += `<li class="page-item"><a class="page-link" href="#" onclick="loadExperts(${i}); return false;">${i}</a></li>`;
+        }
+    }
+    
+    if (currentPage < totalPages) {
+        html += `<li class="page-item"><a class="page-link" href="#" onclick="loadExperts(${currentPage + 1}); return false;">下一页</a></li>`;
+    }
+    
+    pagination.innerHTML = html;
+}
+
+function showAddExpertModal() {
+    document.getElementById('modal-title').textContent = '添加专家';
+    document.getElementById('expert-form').reset();
+    document.getElementById('expert-id').value = '';
+    $('#expertModal').modal('show');
+}
+
+async function saveExpert() {
+    const username = document.getElementById('expert-username').value;
+    const password = document.getElementById('expert-password').value;
+    const status = document.getElementById('expert-status').value;
+    
+    if (!username || !password) {
+        showToast('请填写完整信息', 'warning');
+        return;
+    }
+    
+    showToast('功能开发中...', 'info');
+    $('#expertModal').modal('hide');
+}
+
+// 查看专家详情
+async function viewExpertDetail(expertId) {
+    try {
+        const result = await getExpertDetail(expertId);
+        if (result.code === 200) {
+            const expert = result.data.expert;
+            const qualifications = result.data.qualifications || [];
+            const taskStats = result.data.task_stats || {};
+            const decisionStats = result.data.decision_stats || {};
+            
+            // 状态徽章
+            const statusMap = {
+                'enabled': '<span class="badge bg-success">启用</span>',
+                'disabled': '<span class="badge bg-danger">禁用</span>',
+                'resigned': '<span class="badge bg-warning">离职</span>',
+                'deleted': '<span class="badge bg-secondary">已注销</span>'
+            };
+            const statusBadge = statusMap[expert.status] || '<span class="badge bg-secondary">未知</span>';
+            
+            const qualificationMap = {
+                'pending': '<span class="badge bg-warning">待审核</span>',
+                'approved': '<span class="badge bg-success">已通过</span>',
+                'rejected': '<span class="badge bg-danger">已驳回</span>'
+            };
+            const qualificationBadge = qualificationMap[expert.qualification_status] || '<span class="badge bg-secondary">-</span>';
+            
+            let html = `
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5><i class="fas fa-user mr-2"></i>基本信息</h5>
+                        <table class="table table-sm">
+                            <tr><th width="120">用户名：</th><td>${escapeHtml(expert.username)}</td></tr>
+                            <tr><th>真实姓名：</th><td>${escapeHtml(expert.real_name || '-')}</td></tr>
+                            <tr><th>邮箱：</th><td>${escapeHtml(expert.email || '-')}</td></tr>
+                            <tr><th>电话：</th><td>${escapeHtml(expert.phone || '-')}</td></tr>
+                            <tr><th>单位：</th><td>${escapeHtml(expert.organization || '-')}</td></tr>
+                            <tr><th>职位：</th><td>${escapeHtml(expert.position || '-')}</td></tr>
+                            <tr><th>研究领域：</th><td>${escapeHtml(expert.research_field || '-')}</td></tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h5><i class="fas fa-info-circle mr-2"></i>系统信息</h5>
+                        <table class="table table-sm">
+                            <tr><th width="120">专家等级：</th><td><span class="badge bg-info">${expert.level || 1}级</span></td></tr>
+                            <tr><th>资质状态：</th><td>${qualificationBadge}</td></tr>
+                            <tr><th>账户状态：</th><td>${statusBadge}</td></tr>
+                            <tr><th>注册时间：</th><td>${formatDate(expert.create_time)}</td></tr>
+                            <tr><th>更新时间：</th><td>${formatDate(expert.update_time)}</td></tr>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="row mt-3">
+                    <div class="col-md-6">
+                        <h5><i class="fas fa-tasks mr-2"></i>任务统计</h5>
+                        <table class="table table-sm">
+                            <tr><th width="120">总任务数：</th><td>${taskStats.total_tasks || 0}</td></tr>
+                            <tr><th>已完成：</th><td>${taskStats.completed_tasks || 0}</td></tr>
+                            <tr><th>平均响应时间：</th><td>${taskStats.avg_response_time ? (taskStats.avg_response_time / 3600).toFixed(2) + ' 小时' : '-'}</td></tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h5><i class="fas fa-lightbulb mr-2"></i>决策统计</h5>
+                        <table class="table table-sm">
+                            <tr><th width="120">总决策数：</th><td>${decisionStats.total_decisions || 0}</td></tr>
+                            <tr><th>平均采纳率：</th><td>${decisionStats.avg_adoption_rate ? (Number(decisionStats.avg_adoption_rate) * 100).toFixed(2) + '%' : '-'}</td></tr>
+                            <tr><th>平均效果指数：</th><td>${Number.isFinite(Number(decisionStats.avg_effect_index)) ? Number(decisionStats.avg_effect_index).toFixed(2) : '-'}</td></tr>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="mt-3">
+                    <h5><i class="fas fa-certificate mr-2"></i>资质材料</h5>
+                    ${qualifications.length > 0 ? `
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>材料名称</th>
+                                        <th>类型</th>
+                                        <th>状态</th>
+                                        <th>上传时间</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${qualifications.map(q => `
+                                        <tr>
+                                            <td>${escapeHtml(q.material_name || '-')}</td>
+                                            <td>${escapeHtml(q.material_type || '-')}</td>
+                                            <td>${qualificationMap[q.status] || '-'}</td>
+                                            <td>${formatDate(q.create_time)}</td>
+                                            <td>
+                                                ${q.status === 'pending' ? `
+                                                    <button class="btn btn-sm btn-success" onclick="showQualificationReview(${expertId}, ${q.id})">
+                                                        <i class="fas fa-check"></i> 审核
+                                                    </button>
+                                                ` : ''}
+                                                ${q.file_url ? `
+                                                    <a href="${q.file_url}" target="_blank" class="btn btn-sm btn-info">
+                                                        <i class="fas fa-download"></i> 查看
+                                                    </a>
+                                                ` : ''}
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    ` : '<p class="text-muted">暂无资质材料</p>'}
+                </div>
+            `;
+            
+            document.getElementById('expert-detail-content').innerHTML = html;
+            $('#expertDetailModal').modal('show');
+        } else {
+            showToast(result.msg || '获取专家详情失败', 'danger');
+        }
+    } catch (error) {
+        console.error('获取专家详情失败：', error);
+        showToast('获取详情失败：' + error.message, 'danger');
+    }
+}
+
+// 显示资质审核模态框
+function showQualificationReview(expertId, qualificationId) {
+    document.getElementById('review-expert-id').value = expertId;
+    document.getElementById('review-qualification-id').value = qualificationId;
+    document.getElementById('qualification-review-form').reset();
+    $('#qualificationReviewModal').modal('show');
+}
+
+// 提交资质审核
+async function submitQualificationReview() {
+    const expertId = parseInt(document.getElementById('review-expert-id').value);
+    const qualificationId = parseInt(document.getElementById('review-qualification-id').value);
+    const status = document.getElementById('review-status').value;
+    const comment = document.getElementById('review-comment').value.trim();
+    
+    if (!status) {
+        showToast('请选择审核结果', 'warning');
+        return;
+    }
+    
+    try {
+        const result = await reviewQualification(expertId, qualificationId, status, comment);
+        if (result.code === 200) {
+            showToast('审核成功', 'success');
+            $('#qualificationReviewModal').modal('hide');
+            // 如果详情模态框打开，刷新详情
+            if ($('#expertDetailModal').is(':visible')) {
+                viewExpertDetail(expertId);
+            } else {
+                loadExperts(currentPage);
+            }
+        } else {
+            showToast(result.msg || '审核失败', 'danger');
+        }
+    } catch (error) {
+        console.error('审核失败：', error);
+        showToast('审核失败：' + error.message, 'danger');
+    }
+}
+
+// 重置筛选
+function resetFilters() {
+    document.getElementById('status-filter').value = '';
+    document.getElementById('level-filter').value = '';
+    document.getElementById('qualification-filter').value = '';
+    document.getElementById('search-input').value = '';
+    loadExperts(1);
+}
+
+// 修改专家等级
+async function editExpertLevel(expertId, currentLevel) {
+    const newLevel = prompt(`当前等级：${currentLevel}级\n请输入新等级（1-5）：`, currentLevel);
+    if (newLevel && newLevel >= 1 && newLevel <= 5) {
+        try {
+            const result = await updateExpertLevel(expertId, parseInt(newLevel));
+            if (result.code === 200) {
+                showToast('更新专家等级成功', 'success');
+                loadExperts(currentPage);
+            } else {
+                showToast(result.msg || '更新失败', 'danger');
+            }
+        } catch (error) {
+            console.error('更新专家等级失败：', error);
+            showToast('更新失败：' + error.message, 'danger');
+        }
+    }
+}
+
+// 切换专家状态
+async function toggleExpertStatus(expertId, currentStatus) {
+    let newStatus;
+    let action;
+    
+    if (currentStatus === 'enabled') {
+        newStatus = 'disabled';
+        action = '禁用';
+    } else if (currentStatus === 'disabled') {
+        newStatus = 'enabled';
+        action = '启用';
+    } else {
+        showToast('当前状态不支持此操作', 'warning');
+        return;
+    }
+    
+    if (confirm(`确定要${action}该专家吗？`)) {
+        try {
+            const result = await updateExpertStatus(expertId, newStatus);
+            if (result.code === 200) {
+                showToast(`${action}成功`, 'success');
+                loadExperts(currentPage);
+            } else {
+                showToast(result.msg || `${action}失败`, 'danger');
+            }
+        } catch (error) {
+            console.error(`${action}失败：`, error);
+            showToast(`${action}失败：` + error.message, 'danger');
+        }
+    }
+}
+
+// 删除专家确认
+async function deleteExpertConfirm(expertId) {
+    if (confirm('确定要删除该专家吗？此操作将把专家状态设为"已注销"！')) {
+        try {
+            const result = await deleteExpert(expertId);
+            if (result.code === 200) {
+                showToast('删除成功', 'success');
+                loadExperts(currentPage);
+            } else {
+                showToast(result.msg || '删除失败', 'danger');
+            }
+        } catch (error) {
+            console.error('删除失败：', error);
+            showToast('删除失败：' + error.message, 'danger');
+        }
+    }
+}
+
+// 搜索专家
+function searchExperts() {
+    loadExperts(1);
+}
+
+function handleLogout() {
+    if (confirm('确定要退出登录吗？')) {
+        logout();
+    }
+}
+
+// 修复AdminLTE treeview菜单链接跳转问题
+jQuery(document).ready(function($) {
+    $('.nav-sidebar .nav-item:not(:has(.nav-treeview)) .nav-link').on('click', function(e) {
+        if ($(this).attr('href') !== '#' && $(this).attr('href') !== '') {
+            window.location.href = $(this).attr('href');
+        }
+    });
+});
+</script>
+</body>
+</html>
+

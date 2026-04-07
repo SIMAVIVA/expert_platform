@@ -1,0 +1,12 @@
+%%{init: {"theme":"default","themeVariables":{"fontFamily":"SimSun, Microsoft YaHei, Arial","fontSize":"14px"}}}%%
+flowchart LR
+  subgraph Page["好友页面结构"]
+    Search[搜索专家/添加好友]
+    Friends[好友列表]
+    Requests[好友申请列表]
+    Action[同意/拒绝/发起聊天]
+  end
+  Search --> Friends
+  Search --> Requests
+  Requests --> Action
+  Friends --> Action

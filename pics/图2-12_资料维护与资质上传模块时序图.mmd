@@ -1,0 +1,13 @@
+%%{init: {"theme":"default","themeVariables":{"fontFamily":"SimSun, Microsoft YaHei, Arial","fontSize":"14px"}}}%%
+sequenceDiagram
+  participant E as 专家
+  participant EF as 专家端前端
+  participant API as 后端服务
+  participant DB as 数据库
+  E->>EF: 修改个人资料或上传资质材料
+  EF->>API: 提交资料更新或资质上传请求
+  API->>API: 校验专家身份与表单字段
+  API->>DB: 更新 expert_info 或写入 expert_qualifications
+  DB-->>API: 返回保存结果
+  API-->>EF: 返回更新成功与审核状态
+  EF-->>E: 展示最新资料与资质记录

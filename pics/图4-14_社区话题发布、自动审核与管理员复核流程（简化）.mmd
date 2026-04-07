@@ -1,0 +1,11 @@
+%%{init: {"theme":"default","themeVariables":{"fontFamily":"SimSun, Microsoft YaHei, Arial","fontSize":"14px"}}}%%
+flowchart LR
+  E[专家 POST /community/topics] --> A[自动审核评分]
+  A --> B{审核结果}
+  B -->|published| C[直接发布]
+  B -->|pending| D[进入待人工审核]
+  B -->|rejected| E2[自动驳回]
+  D --> F[管理员 POST /admin/topics/id/review]
+  F --> G{approve?}
+  G -->|是| H[published]
+  G -->|否| I[rejected]

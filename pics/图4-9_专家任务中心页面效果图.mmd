@@ -1,0 +1,11 @@
+%%{init: {"theme":"default","themeVariables":{"fontFamily":"SimSun, Microsoft YaHei, Arial","fontSize":"14px"}}}%%
+flowchart LR
+  subgraph Page["专家任务中心页面结构"]
+    Tabs[状态标签与筛选]
+    List[任务列表]
+    Detail[任务详情抽屉/区域]
+    Action[接收/拒绝/协作操作]
+  end
+  Tabs --> List
+  List --> Detail
+  Detail --> Action

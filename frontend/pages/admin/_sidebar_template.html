@@ -1,0 +1,180 @@
+<!-- 管理员端统一侧边栏模板 -->
+<!-- 使用方法：复制此模板到各个管理员页面，并根据当前页面调整 active 类 -->
+
+<aside class="main-sidebar sidebar-light-primary elevation-4">
+  <a href="/admin_index" class="brand-link">
+    <img src="https://adminlte.io/themes/v3/dist/img/AdminLTELogo.png" alt="AdminLTE Logo" class="brand-image img-circle elevation-3" style="opacity: .8">
+    <span class="brand-text font-weight-light">智能决策系统</span>
+  </a>
+
+  <div class="sidebar">
+    <!-- 用户面板 -->
+    <div class="user-panel mt-3 pb-3 mb-3 d-flex">
+      <div class="image">
+        <img src="https://ui-avatars.com/api/?name=管理员&background=4e73df&color=ffffff" class="img-circle elevation-2" alt="User Image" id="sidebar-user-avatar">
+      </div>
+      <div class="info">
+        <a href="#" class="d-block" id="sidebar-user-name">管理员</a>
+        <small class="text-muted">管理员端</small>
+      </div>
+    </div>
+
+    <!-- 侧边栏搜索 -->
+    <div class="form-inline">
+      <div class="input-group" data-widget="sidebar-search">
+        <input class="form-control form-control-sidebar" type="search" placeholder="搜索功能..." aria-label="Search" id="sidebar-search-input">
+        <div class="input-group-append">
+          <button class="btn btn-sidebar" type="button">
+            <i class="fas fa-search fa-fw"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 菜单 -->
+    <nav class="mt-2">
+      <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+        
+        <!-- 工作台 -->
+        <li class="nav-item">
+          <a href="#" class="nav-link">
+            <i class="nav-icon fas fa-tachometer-alt"></i>
+            <p>
+              工作台
+              <i class="right fas fa-angle-left"></i>
+            </p>
+          </a>
+          <ul class="nav nav-treeview">
+            <li class="nav-item">
+              <a href="/admin_index" class="nav-link">
+                <i class="far fa-circle nav-icon"></i>
+                <p>仪表盘</p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="/admin/statistics.html" class="nav-link">
+                <i class="far fa-circle nav-icon"></i>
+                <p>数据统计</p>
+              </a>
+            </li>
+          </ul>
+        </li>
+
+        <!-- 用户管理 -->
+        <li class="nav-header">
+          <i class="nav-icon fas fa-users-cog"></i>
+          用户管理
+        </li>
+        <li class="nav-item">
+          <a href="/admin/experts.html" class="nav-link">
+            <i class="nav-icon fas fa-user-tie"></i>
+            <p>
+              专家管理
+              <span class="badge badge-info right" id="experts-count-badge">0</span>
+            </p>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/admin/teams.html" class="nav-link">
+            <i class="nav-icon fas fa-users"></i>
+            <p>团队管理</p>
+          </a>
+        </li>
+
+        <!-- 任务管理 -->
+        <li class="nav-header">
+          <i class="nav-icon fas fa-tasks"></i>
+          任务管理
+        </li>
+        <li class="nav-item">
+          <a href="/admin/tasks.html" class="nav-link">
+            <i class="nav-icon fas fa-list-ul"></i>
+            <p>
+              任务列表
+              <span class="badge badge-danger right" id="tasks-count-badge">0</span>
+            </p>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/admin/tasks.html?action=publish" class="nav-link">
+            <i class="nav-icon fas fa-plus-circle"></i>
+            <p>发布任务</p>
+          </a>
+        </li>
+
+        <!-- 决策管理 -->
+        <li class="nav-header">
+          <i class="nav-icon fas fa-lightbulb"></i>
+          决策管理
+        </li>
+        <li class="nav-item">
+          <a href="/admin/decisions.html" class="nav-link">
+            <i class="nav-icon fas fa-clipboard-list"></i>
+            <p>
+              决策列表
+              <span class="badge badge-warning right" id="decisions-count-badge">0</span>
+            </p>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/admin/templates.html" class="nav-link">
+            <i class="nav-icon fas fa-file-alt"></i>
+            <p>决策模板</p>
+          </a>
+        </li>
+
+        <!-- 内容管理 -->
+        <li class="nav-header">
+          <i class="nav-icon fas fa-comments"></i>
+          内容管理
+        </li>
+        <li class="nav-item">
+          <a href="/admin/feedback.html" class="nav-link">
+            <i class="nav-icon fas fa-comment-dots"></i>
+            <p>
+              反馈管理
+              <span class="badge badge-success right" id="feedback-count-badge">0</span>
+            </p>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/admin/community.html" class="nav-link">
+            <i class="nav-icon fas fa-comments"></i>
+            <p>社区管理</p>
+          </a>
+        </li>
+
+        <!-- 系统管理 -->
+        <li class="nav-header">
+          <i class="nav-icon fas fa-cog"></i>
+          系统管理
+        </li>
+        <li class="nav-item">
+          <a href="/admin/warnings.html" class="nav-link">
+            <i class="nav-icon fas fa-exclamation-triangle"></i>
+            <p>
+              异常预警
+              <span class="badge badge-danger right" id="warnings-count-badge">0</span>
+            </p>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/admin/logs.html" class="nav-link">
+            <i class="nav-icon fas fa-file-alt"></i>
+            <p>系统日志</p>
+          </a>
+        </li>
+        
+
+      </ul>
+    </nav>
+  </div>
+</aside>
+
+<!-- 
+使用说明：
+1. 复制整个 <aside> 标签内容到目标页面
+2. 根据当前页面，在对应的 <li class="nav-item"> 的 <a> 标签上添加 class="active"
+3. 如果当前页面在工作台模块下，在 <li class="nav-item"> 上添加 class="menu-open"
+4. 确保所有链接路径正确
+-->

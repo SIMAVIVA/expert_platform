@@ -1,0 +1,696 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>智能决策系统 - 个人信息管理</title>
+  <!-- AdminLTE 核心CSS（本地优先） -->
+  <link rel="stylesheet" href="/static/css/adminlte.min.css">
+  <!-- Font Awesome 图标（CDN，可视情况本地化） -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- jQuery（直接使用 CDN，确保在 AdminLTE 之前加载成功） -->
+  <script src="/static/vendor/jquery/jquery-3.7.1.min.js"></script>
+  <!-- Bootstrap JS（依赖 jQuery，同样使用 CDN） -->
+  <script src="/static/vendor/bootstrap/bootstrap.bundle-4.6.2.min.js"></script>
+  <!-- AdminLTE JS（本地优先） -->
+  <script src="/static/js/adminlte.min.js"
+          onerror="this.onerror=null;this.src='/static/js/adminlte.min.js'"></script>
+  <!-- 公共样式 -->
+  <link rel="stylesheet" href="../css/common.css">
+  <!-- 公共JS -->
+  <script src="../js/api.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/expert-api.js"></script>
+  <script src="../js/sidebar.js"></script>
+  <script src="../js/expert-sidebar.js"></script>
+  
+  <style>
+    body {
+      background-color: #f8f9fa;
+      color: #212529;
+    }
+    .main-sidebar {
+      background-color: #ffffff;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+    }
+    .brand-link {
+      background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+    }
+    .nav-sidebar .nav-link {
+      color: #495057;
+      border-radius: 4px;
+      margin: 2px 10px;
+    }
+    .nav-sidebar .nav-link:hover {
+      background-color: #e9ecef;
+    }
+    .nav-sidebar .nav-link.active {
+      background-color: #4e73df;
+      color: #fff;
+    }
+    .main-header {
+      background-color: #ffffff;
+      border-bottom: 1px solid #e9ecef;
+    }
+    .content-wrapper {
+      background-color: #f8f9fa;
+      padding: 20px 15px;
+    }
+    .upload-area {
+      border: 2px dashed #ced4da;
+      border-radius: 8px;
+      padding: 30px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      background-color: #f8f9fa;
+    }
+    .upload-area:hover {
+      border-color: #4e73df;
+      background-color: #f1f3f7;
+    }
+    .document-item {
+      display: flex;
+      align-items: center;
+      padding: 12px;
+      border: 1px solid #e9ecef;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      background-color: #f8f9fa;
+    }
+  </style>
+</head>
+
+<body class="hold-transition sidebar-mini layout-fixed">
+<div class="wrapper">
+
+  <!-- 顶部导航栏 -->
+  <nav class="main-header navbar navbar-expand navbar-white navbar-light">
+    <ul class="navbar-nav">
+      <li class="nav-item">
+        <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+      </li>
+      <li class="nav-item d-none d-sm-inline-block">
+        <a href="../expert_index.html" class="nav-link">首页</a>
+      </li>
+      <li class="nav-item d-none d-sm-inline-block">
+        <a href="#" class="nav-link active">个人信息</a>
+      </li>
+    </ul>
+
+    <ul class="navbar-nav ml-auto">
+      <li class="nav-item dropdown user-menu">
+        <a class="nav-link" data-toggle="dropdown" href="#">
+          <img src="https://adminlte.io/themes/v3/dist/img/user2-160x160.jpg" class="user-image img-circle elevation-2" alt="User Image">
+          <span class="d-none d-md-inline" id="user-name">专家</span>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
+          <li class="user-header bg-primary">
+            <img src="https://adminlte.io/themes/v3/dist/img/user2-160x160.jpg" class="img-circle elevation-2" alt="User Image">
+            <p id="user-info">
+              专家用户
+              <small>专家端</small>
+            </p>
+          </li>
+          <li class="user-footer">
+            <a href="#" class="btn btn-default btn-flat" onclick="logout(); return false;">退出登录</a>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- 侧边栏 - 由 expert-sidebar.js 自动生成 -->
+  <aside class="main-sidebar sidebar-light-primary elevation-4" id="expert-sidebar-placeholder">
+    <!-- 侧边栏内容将由 JavaScript 动态生成 -->
+  </aside>
+
+  <!-- 内容区域 -->
+  <div class="content-wrapper">
+    <div class="content-header">
+      <div class="container-fluid">
+        <div class="row mb-2">
+          <div class="col-sm-6">
+            <h1 class="m-0">个人信息管理</h1>
+          </div>
+          <div class="col-sm-6">
+            <ol class="breadcrumb float-sm-right">
+              <li class="breadcrumb-item"><a href="../expert_index.html">首页</a></li>
+              <li class="breadcrumb-item active">个人信息</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="content">
+      <div class="container-fluid">
+        <div class="row">
+          <!-- 左侧个人信息概览 -->
+          <div class="col-md-4">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">个人资料</h3>
+              </div>
+              <div class="card-body box-profile">
+                <div class="text-center">
+                  <img class="profile-user-img img-fluid img-circle"
+                       src="https://adminlte.io/themes/v3/dist/img/user2-160x160.jpg"
+                       alt="User profile picture" id="avatar-img">
+                </div>
+                <h3 class="profile-username text-center" id="profile-name">专家用户</h3>
+                <p class="text-muted text-center">
+                  <span class="badge bg-primary">计算机科学</span> 
+                  <span class="badge bg-secondary">高级工程师</span>
+                </p>
+                <ul class="list-group list-group-unbordered mb-3">
+                  <li class="list-group-item">
+                    <b>所属单位</b> <a class="float-right">中国科学院计算技术研究所</a>
+                  </li>
+                  <li class="list-group-item">
+                    <b>注册时间</b> <a class="float-right">2023-01-15</a>
+                  </li>
+                  <li class="list-group-item">
+                    <b>认证状态</b> <a class="float-right"><span class="badge bg-success">已认证</span></a>
+                  </li>
+                </ul>
+                <button type="button" class="btn btn-primary btn-block" data-toggle="modal" data-target="#avatarModal">
+                  <i class="fas fa-camera"></i> 更换头像
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右侧信息编辑区域 -->
+          <div class="col-md-8">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">基础信息</h3>
+                <div class="card-tools">
+                  <button type="button" class="btn btn-tool" id="edit-basic-btn">
+                    <i class="fas fa-edit"></i> 编辑
+                  </button>
+                </div>
+              </div>
+              <div class="card-body">
+                <form id="basic-info-form">
+                  <div class="row">
+                    <div class="col-md-12">
+                      <div class="form-group">
+                        <label class="form-label">真实姓名</label>
+                        <input type="text" class="form-control" id="real-name" value="专家用户" disabled>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="row">
+                    <div class="col-md-6">
+                      <div class="form-group">
+                        <label class="form-label">手机号码</label>
+                        <input type="tel" class="form-control" id="phone" value="138****8888" disabled>
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="form-group">
+                        <label class="form-label">电子邮箱</label>
+                        <input type="email" class="form-control" id="email" value="expert@example.com" disabled>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label">所属单位</label>
+                    <input type="text" class="form-control" id="organization" value="中国科学院计算技术研究所" disabled>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label">个人简介</label>
+                    <textarea class="form-control" id="bio" rows="4" disabled>从事计算机系统结构研究20年，专注于高性能计算、分布式系统领域。</textarea>
+                  </div>
+
+                  <div class="form-group" id="basic-form-actions" style="display: none;">
+                    <button type="button" class="btn btn-primary" id="save-basic-btn">保存修改</button>
+                    <button type="button" class="btn btn-secondary" id="cancel-basic-btn">取消</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">专家信息</h3>
+                <div class="card-tools">
+                  <button type="button" class="btn btn-tool" id="edit-expert-btn">
+                    <i class="fas fa-edit"></i> 编辑
+                  </button>
+                </div>
+              </div>
+              <div class="card-body">
+                <form id="expert-info-form">
+                  <div class="row">
+                    <div class="col-md-6">
+                      <div class="form-group">
+                        <label class="form-label">研究领域</label>
+                        <select class="form-control" id="research-field" disabled>
+                          <option selected>计算机科学与技术</option>
+                          <option>电子工程</option>
+                          <option>人工智能</option>
+                          <option>通信工程</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="form-group">
+                        <label class="form-label">职称</label>
+                        <select class="form-control" id="title" disabled>
+                          <option>初级工程师</option>
+                          <option>中级工程师</option>
+                          <option selected>高级工程师</option>
+                          <option>教授级高工</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label">擅长方向</label>
+                    <div class="tags-input" id="expert-tags">
+                      <span class="badge bg-info mr-1">高性能计算</span>
+                      <span class="badge bg-info mr-1">分布式系统</span>
+                      <span class="badge bg-info mr-1">云计算</span>
+                    </div>
+                  </div>
+
+                  <div class="form-group" id="expert-form-actions" style="display: none;">
+                    <button type="button" class="btn btn-primary" id="save-expert-btn">保存修改</button>
+                    <button type="button" class="btn btn-secondary" id="cancel-expert-btn">取消</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <!-- 资质材料管理 -->
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">资质材料</h3>
+              </div>
+              <div class="card-body">
+                <div class="upload-area mb-3" onclick="document.getElementById('qualification-upload').click();">
+                  <input type="file" id="qualification-upload" multiple style="display: none;" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                  <i class="fas fa-cloud-upload-alt" style="font-size: 36px; color: #6c757d; margin-bottom: 10px;"></i>
+                  <p class="mb-0">点击上传资质材料（支持多个文件）</p>
+                  <small class="text-muted">支持 PDF、Word、图片等格式，单个文件不超过10MB</small>
+                </div>
+                
+                <div id="qualifications-list">
+                  <!-- 资质材料列表将在这里显示 -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- 更换头像模态框 -->
+<div class="modal fade" id="avatarModal" tabindex="-1">
+  <div class="modal-dialog modal-md">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">更换头像</h5>
+        <button type="button" class="close" data-dismiss="modal">
+          <span>&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="text-center mb-3">
+          <img src="https://adminlte.io/themes/v3/dist/img/user2-160x160.jpg" class="img-circle" width="150" alt="Current Avatar" id="avatar-preview">
+        </div>
+        <div class="upload-area" onclick="document.getElementById('avatar-upload').click();">
+          <input type="file" id="avatar-upload" style="display: none;" accept="image/jpeg,image/png">
+          <i class="fas fa-cloud-upload-alt" style="font-size: 48px; color: #6c757d; margin-bottom: 15px;"></i>
+          <h5>选择新头像</h5>
+          <p>支持JPG、PNG格式，建议尺寸200x200像素</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+        <button type="button" class="btn btn-primary" id="confirm-avatar-btn">确认更换</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    if (!checkAuth()) {
+        return;
+    }
+    
+    loadUserInfo();
+    loadExpertInfo();
+    initEditHandlers();
+    initQualificationUpload();
+});
+
+function loadUserInfo() {
+    const user = getLoginUser();
+    if (user) {
+        document.getElementById('user-name').textContent = (user.real_name || user.name || user.username) || '专家';
+        document.getElementById('sidebar-user-name').textContent = (user.real_name || user.name || user.username) || '专家用户';
+        document.getElementById('profile-name').textContent = (user.real_name || user.name || user.username) || '专家用户';
+        document.getElementById('user-info').innerHTML = `
+            ${(user.real_name || user.name || user.username) || '专家用户'}
+            <small>专家端</small>
+        `;
+    }
+}
+
+function initEditHandlers() {
+    // 基础信息编辑
+    $('#edit-basic-btn').click(function() {
+        $('#basic-info-form input, #basic-info-form select, #basic-info-form textarea').prop('disabled', false);
+        $('#basic-form-actions').show();
+        $(this).hide();
+    });
+
+    $('#cancel-basic-btn').click(function() {
+        $('#basic-info-form input, #basic-info-form select, #basic-info-form textarea').prop('disabled', true);
+        $('#basic-form-actions').hide();
+        $('#edit-basic-btn').show();
+    });
+
+    $('#save-basic-btn').click(async function() {
+        await saveBasicInfo();
+    });
+
+    // 专家信息编辑
+    $('#edit-expert-btn').click(function() {
+        $('#expert-info-form select').prop('disabled', false);
+        $('#expert-form-actions').show();
+        $(this).hide();
+    });
+
+    $('#cancel-expert-btn').click(function() {
+        $('#expert-info-form select').prop('disabled', true);
+        $('#expert-form-actions').hide();
+        $('#edit-expert-btn').show();
+    });
+
+    $('#save-expert-btn').click(async function() {
+        await saveExpertInfo();
+    });
+
+    // 头像上传预览
+    $('#avatar-upload').change(function(e) {
+        if (this.files && this.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                $('#avatar-preview').attr('src', e.target.result);
+            }
+            reader.readAsDataURL(this.files[0]);
+        }
+    });
+
+    $('#confirm-avatar-btn').click(async function() {
+        // 获取文件
+        const fileInput = document.getElementById('avatar-upload');
+        if (!fileInput.files || fileInput.files.length === 0) {
+            showToast('请选择头像文件', 'warning');
+            return;
+        }
+        
+        const file = fileInput.files[0];
+        
+        // 禁用按钮
+        const btn = $(this);
+        const originalText = btn.text();
+        btn.prop('disabled', true).text('上传中...');
+        
+        try {
+            // 上传头像
+            const result = await uploadAvatar(file);
+            if (result.code === 200) {
+                $('#avatarModal').modal('hide');
+                showToast('头像更换成功！', 'success');
+                
+                // 更新所有头像显示
+                const newSrc = result.data.file_url;
+                $('#avatar-img, .user-image, .user-panel .image img').attr('src', newSrc);
+            } else {
+                showToast(result.msg || '头像上传失败', 'danger');
+            }
+        } catch (error) {
+            console.error('头像上传失败：', error);
+            showToast('头像上传失败：' + error.message, 'danger');
+        } finally {
+            btn.prop('disabled', false).text(originalText);
+        }
+    });
+}
+
+// 加载专家信息
+async function loadExpertInfo() {
+    try {
+        const result = await getExpertInfo();
+        if (result.code === 200 && result.data) {
+            const data = result.data;
+            const expertInfo = data.expert_info || {};
+            const user = data.user || {};
+            const qualifications = data.qualifications || [];
+            
+            // 保存是否已有专家信息的状态，用于后续更新操作
+            window.hasExpertInfo = data.has_info;
+            
+            // 填充基础信息
+            if (expertInfo.real_name) $('#real-name').val(expertInfo.real_name);
+            if (expertInfo.phone) $('#phone').val(expertInfo.phone);
+            if (expertInfo.email) $('#email').val(expertInfo.email);
+            if (expertInfo.organization) $('#organization').val(expertInfo.organization);
+            if (expertInfo.bio) $('#bio').val(expertInfo.bio);
+            
+            // 填充专家信息
+            if (expertInfo.research_field) $('#research-field').val(expertInfo.research_field);
+            if (expertInfo.position) $('#title').val(expertInfo.position);
+            
+            // 更新头像
+            if (expertInfo.avatar_url) {
+                $('#avatar-img, .user-image, .user-panel .image img, #avatar-preview').attr('src', expertInfo.avatar_url);
+            }
+            
+            // 更新显示
+            if (expertInfo.real_name) $('#profile-name').text(expertInfo.real_name);
+            if (expertInfo.organization) {
+                $('.list-group-item:contains("所属单位") .float-right').text(expertInfo.organization);
+            }
+            if (user.create_time) {
+                $('.list-group-item:contains("注册时间") .float-right').text(formatDate(user.create_time));
+            }
+            
+            // 显示资质状态
+            const qualificationStatus = user.qualification_status || 'pending';
+            const statusMap = {
+                'pending': '<span class="badge bg-warning">待审核</span>',
+                'approved': '<span class="badge bg-success">已通过</span>',
+                'rejected': '<span class="badge bg-danger">已驳回</span>'
+            };
+            $('.list-group-item:contains("认证状态") .float-right').html(statusMap[qualificationStatus] || '<span class="badge bg-secondary">未知</span>');
+            
+            // 渲染资质材料列表
+            renderQualifications(qualifications);
+        }
+    } catch (error) {
+        console.error('加载专家信息失败：', error);
+    }
+}
+
+// 渲染资质材料列表
+function renderQualifications(qualifications) {
+    const listDiv = document.getElementById('qualifications-list');
+    if (!qualifications || qualifications.length === 0) {
+        listDiv.innerHTML = '<p class="text-muted">暂无资质材料</p>';
+        return;
+    }
+    
+    listDiv.innerHTML = qualifications.map(q => {
+        const statusMap = {
+            'pending': '<span class="badge bg-warning">待审核</span>',
+            'approved': '<span class="badge bg-success">已通过</span>',
+            'rejected': '<span class="badge bg-danger">已驳回</span>'
+        };
+        const statusBadge = statusMap[q.status] || '<span class="badge bg-secondary">未知</span>';
+        
+        return `
+            <div class="document-item">
+                <i class="fas fa-file-alt text-primary mr-3" style="font-size: 24px;"></i>
+                <div class="flex-grow-1">
+                    <div class="font-weight-bold">${escapeHtml(q.material_name || q.name || '未命名文件')}</div>
+                    <small class="text-muted">
+                        类型：${escapeHtml(q.material_type || '-')} | 
+                        上传时间：${formatDate(q.create_time)} | 
+                        状态：${statusBadge}
+                    </small>
+                    ${q.review_comment ? `<div class="mt-1"><small class="text-muted">审核意见：${escapeHtml(q.review_comment)}</small></div>` : ''}
+                </div>
+                ${q.file_url ? `
+                    <a href="${q.file_url}" target="_blank" class="btn btn-sm btn-info mr-2">
+                        <i class="fas fa-download"></i> 查看
+                    </a>
+                ` : ''}
+            </div>
+        `;
+    }).join('');
+}
+
+// 初始化资质材料上传
+function initQualificationUpload() {
+    $('#qualification-upload').change(async function(e) {
+        const files = Array.from(this.files);
+        if (files.length === 0) return;
+        
+        for (const file of files) {
+            if (file.size > 10 * 1024 * 1024) {
+                showToast(`文件 ${file.name} 超过10MB限制`, 'warning');
+                continue;
+            }
+            
+            try {
+                // 显示上传中提示
+                showToast(`正在上传 ${file.name}...`, 'info');
+                
+                // 上传文件
+                const uploadResult = await uploadFile(file, 'qualification', getFileType(file));
+                
+                if (uploadResult.code === 200) {
+                    // 文件上传成功，调用API保存记录
+                    const materialName = file.name;
+                    const materialType = file.type;
+                    const fileUrl = uploadResult.data.file_url;
+                    const fileSize = uploadResult.data.file_size;
+                    
+                    const result = await uploadQualification(materialName, materialType, fileUrl, fileSize);
+                    
+                    if (result.code === 200) {
+                        showToast(`资质材料 ${file.name} 上传成功`, 'success');
+                        // 重新加载资质材料列表
+                        loadExpertInfo();
+                    } else {
+                        showToast(result.msg || '资质材料记录保存失败', 'danger');
+                    }
+                } else {
+                    showToast(uploadResult.msg || '文件上传失败', 'danger');
+                }
+            } catch (error) {
+                console.error('上传失败：', error);
+                showToast(`文件 ${file.name} 上传失败：${error.message}`, 'danger');
+            }
+        }
+        
+        // 清空文件选择
+        this.value = '';
+    });
+}
+
+// 获取文件类型
+function getFileType(file) {
+    const imageTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/jpg'];
+    const documentTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 
+                          'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                          'application/vnd.ms-powerpoint', 'application/vnd.openxmlformats-officedocument.presentationml.presentation'];
+    
+    if (imageTypes.includes(file.type)) {
+        return 'image';
+    } else if (documentTypes.includes(file.type)) {
+        return 'document';
+    } else {
+        return 'all';
+    }
+}
+
+// 保存基础信息
+async function saveBasicInfo() {
+    // 显示保存中状态
+    const saveBtn = $('#save-basic-btn');
+    const originalText = saveBtn.text();
+    saveBtn.prop('disabled', true).text('保存中...');
+    
+    const data = {
+        real_name: $('#real-name').val().trim(),
+        phone: $('#phone').val().trim(),
+        email: $('#email').val().trim(),
+        organization: $('#organization').val().trim(),
+        bio: $('#bio').val().trim(),
+        has_info: window.hasExpertInfo  // 使用全局变量判断是否已有专家信息
+    };
+    
+    try {
+        console.log('提交基础信息数据:', data);
+        const result = await updateExpertInfo(data);
+        if (result.code === 200) {
+            $('#basic-info-form input, #basic-info-form select, #basic-info-form textarea').prop('disabled', true);
+            $('#basic-form-actions').hide();
+            $('#edit-basic-btn').show();
+            showToast('基础信息保存成功！', 'success');
+            loadExpertInfo();
+        } else {
+            showToast(result.msg || '保存失败', 'danger');
+        }
+    } catch (error) {
+        console.error('保存基础信息失败：', error);
+        showToast(error.message || '保存失败', 'danger');
+    } finally {
+        // 恢复按钮状态
+        saveBtn.prop('disabled', false).text(originalText);
+    }
+}
+
+// 保存专家信息
+async function saveExpertInfo() {
+    // 显示保存中状态
+    const saveBtn = $('#save-expert-btn');
+    const originalText = saveBtn.text();
+    saveBtn.prop('disabled', true).text('保存中...');
+    
+    const data = {
+        research_field: $('#research-field').val(),
+        position: $('#title').val(),
+        has_info: window.hasExpertInfo  // 使用全局变量判断是否已有专家信息
+    };
+    
+    try {
+        console.log('提交专家信息数据:', data);
+        const result = await updateExpertInfo(data);
+        if (result.code === 200) {
+            $('#expert-info-form select').prop('disabled', true);
+            $('#expert-form-actions').hide();
+            $('#edit-expert-btn').show();
+            showToast('专家信息保存成功！', 'success');
+            loadExpertInfo(); // 重新加载信息
+        } else {
+            showToast(result.msg || '保存失败', 'danger');
+        }
+    } catch (error) {
+        console.error('保存专家信息失败：', error);
+        showToast(error.message || '保存失败', 'danger');
+    } finally {
+        // 恢复按钮状态
+        saveBtn.prop('disabled', false).text(originalText);
+    }
+}
+
+// 修复AdminLTE treeview菜单链接跳转问题
+jQuery(document).ready(function($) {
+    $('.nav-sidebar .nav-item:not(:has(.nav-treeview)) .nav-link').on('click', function(e) {
+        if ($(this).attr('href') !== '#' && $(this).attr('href') !== '') {
+            window.location.href = $(this).attr('href');
+        }
+    });
+});
+</script>
+</body>
+</html>
+
+
+

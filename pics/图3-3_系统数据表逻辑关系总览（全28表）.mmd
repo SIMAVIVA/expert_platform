@@ -1,0 +1,86 @@
+%%{init: {"theme":"default","themeVariables":{"fontFamily":"SimSun, Microsoft YaHei, Arial","fontSize":"14px"}}}%%
+flowchart TB
+  users[(users 用户/角色根表)]
+  subgraph D1["用户与专家扩展"]
+    expert_info[(expert_info)]
+    expert_qualifications[(expert_qualifications)]
+    users --> expert_info
+    users --> expert_qualifications
+  end
+  subgraph D2["团队"]
+    teams[(teams)]
+    team_members[(team_members)]
+    users -->|leader_id| teams
+    teams --> team_members
+    users -->|成员| team_members
+  end
+  subgraph D3["任务与模板"]
+    decision_templates[(decision_templates)]
+    tasks[(tasks)]
+    task_attachments[(task_attachments)]
+    task_collaborators[(task_collaborators)]
+    users -->|creator_id| decision_templates
+    users -->|publisher_id| tasks
+    users -->|assigned_to| tasks
+    teams -->|team_id| tasks
+    decision_templates -->|template_id| tasks
+    tasks --> task_attachments
+    users -->|uploader_id| task_attachments
+    tasks --> task_collaborators
+    users -->|协作者| task_collaborators
+  end
+  subgraph D4["决策与反馈"]
+    decisions[(decisions)]
+    decision_feedback[(decision_feedback)]
+    decision_experts[(decision_experts)]
+    decision_teams[(decision_teams)]
+    decision_terms[(decision_terms)]
+    tasks -->|task_id| decisions
+    users -->|creator_id| decisions
+    users -->|reviewer_id| decisions
+    decisions --> decision_feedback
+    users -->|feedbacker_id| decision_feedback
+    decisions --> decision_experts
+    users --> decision_experts
+    decisions --> decision_teams
+    teams --> decision_teams
+    decisions --> decision_terms
+  end
+  subgraph D5["好友与聊天"]
+    friendships[(friendships)]
+    chat_groups[(chat_groups)]
+    chat_group_members[(chat_group_members)]
+    chat_messages[(chat_messages)]
+    users -->|user_id/friend_id| friendships
+    users -->|creator_id| chat_groups
+    chat_groups --> chat_group_members
+    users --> chat_group_members
+    chat_groups --> chat_messages
+    users -->|sender/receiver| chat_messages
+  end
+  subgraph D6["社区"]
+    community_topics[(community_topics)]
+    community_comments[(community_comments)]
+    community_likes[(community_likes)]
+    community_favorites[(community_favorites)]
+    users -->|author/reviewer| community_topics
+    community_topics --> community_comments
+    users --> community_comments
+    users --> community_likes
+    users --> community_favorites
+    community_topics --> community_favorites
+  end
+  subgraph D7["日志、通知与预警"]
+    operation_logs[(operation_logs)]
+    system_logs[(system_logs)]
+    error_logs[(error_logs)]
+    admin_notifications[(admin_notifications)]
+    warning_rules[(warning_rules)]
+    warnings[(warnings)]
+    users -->|可选 user_id| operation_logs
+    users -->|可选 user_id| error_logs
+    users --> admin_notifications
+    users -->|creator_id| warning_rules
+    warning_rules -->|rule_id| warnings
+    users -->|handler_id| warnings
+  end

@@ -1,0 +1,13 @@
+%%{init: {"theme":"default","themeVariables":{"fontFamily":"SimSun, Microsoft YaHei, Arial","fontSize":"14px"}}}%%
+sequenceDiagram
+  participant M as 管理员
+  participant AF as 管理端前端
+  participant API as 后端服务
+  participant DB as 数据库
+  M->>AF: 查看团队详情并执行审核或负责人调整
+  AF->>API: 提交团队查询、审核、等级或负责人变更请求
+  API->>API: 校验团队状态与管理员权限
+  API->>DB: 查询或更新 teams、team_members
+  DB-->>API: 返回团队记录或更新结果
+  API-->>AF: 返回团队详情与处理结果
+  AF-->>M: 展示团队最新状态

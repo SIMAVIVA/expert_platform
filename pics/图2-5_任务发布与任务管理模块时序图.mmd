@@ -1,0 +1,17 @@
+%%{init: {"theme":"default","themeVariables":{"fontFamily":"SimSun, Microsoft YaHei, Arial","fontSize":"14px"}}}%%
+sequenceDiagram
+  participant M as 管理员
+  participant AF as 管理端前端
+  participant API as 后端服务
+  participant DB as 数据库
+  M->>AF: 填写任务信息并选择分发方式
+  AF->>API: 提交发布或修改任务请求
+  API->>API: 校验任务字段并执行分发规则
+  API->>DB: 写入或更新 tasks、task_attachments、分配关系
+  DB-->>API: 返回任务编号与状态
+  API-->>AF: 返回发布、修改或归档结果
+  M->>AF: 查询任务详情与处理记录
+  AF->>API: 请求任务详情
+  API->>DB: 查询任务、附件、协作者与关联决策
+  DB-->>API: 返回聚合结果
+  API-->>AF: 返回任务全生命周期数据

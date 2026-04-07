@@ -1,0 +1,13 @@
+%%{init: {"theme":"default","themeVariables":{"fontFamily":"SimSun, Microsoft YaHei, Arial","fontSize":"14px"}}}%%
+sequenceDiagram
+  participant M as 管理员
+  participant AF as 管理端前端
+  participant API as 后端服务
+  participant DB as 数据库
+  M->>AF: 查看专家列表/详情并发起审核
+  AF->>API: 查询专家信息或提交审核、等级、状态请求
+  API->>API: 校验管理员权限与参数合法性
+  API->>DB: 查询或更新 users、expert_info、expert_qualifications
+  DB-->>API: 返回记录或更新结果
+  API-->>AF: 返回详情、审核结果或状态变更结果
+  AF-->>M: 展示专家最新信息

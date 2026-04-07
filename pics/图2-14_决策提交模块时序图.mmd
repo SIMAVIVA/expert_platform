@@ -1,0 +1,14 @@
+%%{init: {"theme":"default","themeVariables":{"fontFamily":"SimSun, Microsoft YaHei, Arial","fontSize":"14px"}}}%%
+sequenceDiagram
+  participant E as 专家
+  participant EF as 专家端前端
+  participant API as 后端服务
+  participant DB as 数据库
+  E->>EF: 编辑决策内容、词条与附件
+  EF->>API: 提交决策请求
+  API->>API: 校验任务归属与当前状态(in_progress)
+  API->>DB: 写入 decisions、decision_terms、task_attachments
+  API->>DB: 更新任务状态为 completed
+  DB-->>API: 返回决策编号与处理结果
+  API-->>EF: 返回提交成功与待审核状态
+  EF-->>E: 展示决策提交结果

@@ -1,0 +1,17 @@
+%%{init: {"theme":"default","themeVariables":{"fontFamily":"SimSun, Microsoft YaHei, Arial","fontSize":"14px"}}}%%
+flowchart LR
+  A[填写任务表单] --> B{assign_mode}
+  B -->|manual| C[读取 assigned_to 或 team_id]
+  B -->|auto| D[按研究领域查询专家负荷]
+  D --> E{找到可分配专家?}
+  E -->|是| F[assigned_to = 专家ID]
+  E -->|否| G[assigned_to 为空]
+  C --> H{已指定专家或团队?}
+  F --> H
+  G --> H
+  H -->|是| I[status = assigned]
+  H -->|否| J[status = pending]
+  I --> K[写入 tasks]
+  J --> K
+  K --> L[循环写入 task_attachments]
+  L --> M[返回 task_id]

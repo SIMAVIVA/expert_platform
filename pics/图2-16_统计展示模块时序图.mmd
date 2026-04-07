@@ -1,0 +1,13 @@
+%%{init: {"theme":"default","themeVariables":{"fontFamily":"SimSun, Microsoft YaHei, Arial","fontSize":"14px"}}}%%
+sequenceDiagram
+  participant E as 专家
+  participant EF as 专家端前端
+  participant API as 后端服务
+  participant DB as 数据库
+  E->>EF: 选择时间维度并查看统计图表
+  EF->>API: 提交趋势、效率或决策对比查询
+  API->>API: 解析筛选条件与统计维度
+  API->>DB: 查询任务趋势、处理效率、决策效果
+  DB-->>API: 返回聚合结果
+  API-->>EF: 返回统计数据
+  EF-->>E: 展示图表与报表

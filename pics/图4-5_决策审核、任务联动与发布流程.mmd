@@ -1,0 +1,14 @@
+%%{init: {"theme":"default","themeVariables":{"fontFamily":"SimSun, Microsoft YaHei, Arial","fontSize":"14px"}}}%%
+flowchart LR
+  A[打开决策列表] --> B[加载待审核决策]
+  B --> C[提交审核]
+  C --> D{状态是 pending?}
+  D -->|否| E[返回 400]
+  D -->|是| F{审核结果}
+  F -->|rejected| G[更新 decision 并回退 task]
+  F -->|approved| H[更新 decision 并保持 task 完成]
+  G --> I[专家端查看驳回意见]
+  H --> J[可选执行发布]
+  J --> K{状态是 approved?}
+  K -->|是| L[更新为 published]
+  K -->|否| M[拒绝发布]

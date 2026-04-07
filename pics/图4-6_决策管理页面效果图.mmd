@@ -1,0 +1,13 @@
+%%{init: {"theme":"default","themeVariables":{"fontFamily":"SimSun, Microsoft YaHei, Arial","fontSize":"14px"}}}%%
+flowchart LR
+  subgraph Page["决策管理页面结构"]
+    Filter[状态/关键字筛选]
+    List[决策列表]
+    Detail[决策详情]
+    Review[审核操作区]
+    Publish[发布操作区]
+  end
+  Filter --> List
+  List --> Detail
+  Detail --> Review
+  Review --> Publish

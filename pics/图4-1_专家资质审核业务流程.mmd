@@ -1,0 +1,15 @@
+%%{init: {"theme":"default","themeVariables":{"fontFamily":"SimSun, Microsoft YaHei, Arial","fontSize":"14px"}}}%%
+flowchart LR
+  A[打开专家管理页] --> B[加载专家列表]
+  B --> C[查看资质材料]
+  C --> D[提交审核]
+  D --> E{status 合法?}
+  E -->|否| F[返回 400]
+  E -->|是| G[更新资质记录]
+  G --> H{仍有 pending?}
+  H -->|是| I[提交并结束]
+  H -->|否| J{存在 rejected?}
+  J -->|否| K[更新用户资质为 approved]
+  J -->|是| L[更新用户资质为 rejected]
+  K --> M[COMMIT]
+  L --> M

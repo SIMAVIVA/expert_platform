@@ -1,0 +1,22 @@
+%%{init: {"theme":"default","themeVariables":{"fontFamily":"SimSun, Microsoft YaHei, Arial","fontSize":"14px"}}}%%
+erDiagram
+  users ||--o| expert_info : extends
+  users ||--o{ expert_qualifications : submits
+  users ||--o{ teams : leads
+  teams ||--o{ team_members : contains
+  users ||--o{ team_members : joins
+  users ||--o{ tasks : publishes
+  users ||--o{ tasks : assigned
+  teams ||--o{ tasks : assigned_team
+  decision_templates ||--o{ tasks : uses
+  tasks ||--o{ task_attachments : has
+  tasks ||--o{ task_collaborators : has
+  tasks ||--o{ decisions : produces
+  users ||--o{ decisions : creates
+  decisions ||--o{ decisions : iterates
+  decisions ||--o{ decision_feedback : receives
+  decisions ||--o{ decision_experts : links
+  decisions ||--o{ decision_teams : links
+  decisions ||--o{ decision_terms : has
+  users ||--o{ decision_experts : participates
+  teams ||--o{ decision_teams : participates

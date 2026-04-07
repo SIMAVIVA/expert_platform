@@ -1,0 +1,15 @@
+%%{init: {"theme":"default","themeVariables":{"fontFamily":"SimSun, Microsoft YaHei, Arial","fontSize":"14px"}}}%%
+flowchart LR
+  subgraph 客户端
+    B[浏览器]
+  end
+  subgraph 应用主机
+    F[Flask 应用]
+    U[上传文件目录]
+  end
+  subgraph 数据服务
+    DB[(MySQL)]
+  end
+  B <-->|HTTPS/HTTP JSON| F
+  F <-->|SQL| DB
+  F --- U

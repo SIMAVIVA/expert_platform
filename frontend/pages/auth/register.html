@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>专家决策智能辅助系统 - 专家注册</title>
+    <!-- 引入Bootstrap 5.3.0 CDN（使用国内CDN，更稳定） -->
+    <link href="https://cdn.bootcdn.net/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet" 
+          integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" 
+          crossorigin="anonymous"
+          onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css'">
+    <!-- 引入Font Awesome（使用国内CDN，更稳定） -->
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"
+          integrity="sha384-wvfXpqpZZVQGK6TAh5PVlGOfQNHSoD2xbE+QkPxCAFlNEevoEH3Sl0sibVcOQVnN" 
+          crossorigin="anonymous"
+          onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css'">
+    <style>
+        /* 全局样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #712cf9 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+
+        /* 注册容器 */
+        .register-container {
+            width: 100%;
+            max-width: 600px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.2);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 40px 30px;
+        }
+
+        /* 标题样式 */
+        .register-title {
+            text-align: center;
+            color: #712cf9;
+            margin-bottom: 20px;
+            font-weight: 600;
+            font-size: 22px;
+        }
+
+        .register-subtitle {
+            text-align: center;
+            color: #6c757d;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        /* 表单样式 */
+        .form-floating {
+            margin-bottom: 20px;
+        }
+
+        .form-control {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 12px 15px;
+            font-size: 14px;
+            height: auto;
+        }
+
+        .form-control:focus {
+            border-color: #712cf9;
+            box-shadow: 0 0 0 0.2rem rgba(113, 44, 249, 0.1);
+            outline: none;
+        }
+
+        .form-floating label {
+            color: #6c757d;
+            padding-left: 15px;
+        }
+
+        /* 注册按钮 */
+        .register-btn {
+            background-color: #712cf9;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 0;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            width: 100%;
+            color: white !important;
+        }
+
+        .register-btn:hover {
+            background-color: #5d1fdf;
+            transform: translateY(-2px);
+        }
+
+        .register-btn:disabled {
+            background-color: #9b72f5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* 消息提示区域 */
+        .message-container {
+            height: 24px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        /* 底部链接 */
+        .register-footer {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 14px;
+            color: #6c757d;
+        }
+
+        .register-footer a {
+            color: #712cf9;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .register-footer a:hover {
+            color: #5d1fdf;
+            text-decoration: underline;
+        }
+
+        /* 分隔线 */
+        .divider {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            margin: 20px 0;
+            color: #6c757d;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .divider::before {
+            margin-right: 10px;
+        }
+
+        .divider::after {
+            margin-left: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 注册容器 -->
+    <div class="register-container">
+        <!-- 标题区域 -->
+        <h3 class="register-title">专家决策智能辅助系统</h3>
+        <p class="register-subtitle">专家注册</p>
+
+        <!-- 消息提示区域 -->
+        <div class="message-container"></div>
+
+        <!-- 注册表单 -->
+        <form id="registerForm">
+            <div class="row">
+                <!-- 用户名输入框 -->
+                <div class="col-md-6">
+                    <div class="form-floating mb-3">
+                        <input type="text" class="form-control" id="username" placeholder="用户名" required>
+                        <label for="username">
+                            <i class="fa fa-user-o" aria-hidden="true"></i> 用户名
+                        </label>
+                        <small class="form-text text-muted">2-20位字母、数字或下划线</small>
+                    </div>
+                </div>
+
+                <!-- 真实姓名输入框 -->
+                <div class="col-md-6">
+                    <div class="form-floating mb-3">
+                        <input type="text" class="form-control" id="realName" placeholder="真实姓名">
+                        <label for="realName">
+                            <i class="fa fa-id-card-o" aria-hidden="true"></i> 真实姓名
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- 密码输入框 -->
+                <div class="col-md-6">
+                    <div class="form-floating mb-3">
+                        <input type="password" class="form-control" id="password" placeholder="密码" required>
+                        <label for="password">
+                            <i class="fa fa-lock" aria-hidden="true"></i> 密码
+                        </label>
+                        <small class="form-text text-muted">6-32位字符</small>
+                    </div>
+                </div>
+
+                <!-- 确认密码输入框 -->
+                <div class="col-md-6">
+                    <div class="form-floating mb-3">
+                        <input type="password" class="form-control" id="confirmPassword" placeholder="确认密码" required>
+                        <label for="confirmPassword">
+                            <i class="fa fa-lock" aria-hidden="true"></i> 确认密码
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- 电子邮箱输入框 -->
+                <div class="col-md-6">
+                    <div class="form-floating mb-3">
+                        <input type="email" class="form-control" id="email" placeholder="电子邮箱">
+                        <label for="email">
+                            <i class="fa fa-envelope-o" aria-hidden="true"></i> 电子邮箱
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 手机号码输入框 -->
+                <div class="col-md-6">
+                    <div class="form-floating mb-3">
+                        <input type="tel" class="form-control" id="phone" placeholder="手机号码">
+                        <label for="phone">
+                            <i class="fa fa-phone" aria-hidden="true"></i> 手机号码
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 所属单位输入框 -->
+            <div class="form-floating mb-3">
+                <input type="text" class="form-control" id="organization" placeholder="所属单位">
+                <label for="organization">
+                    <i class="fa fa-building-o" aria-hidden="true"></i> 所属单位
+                </label>
+            </div>
+
+            <!-- 注册按钮 -->
+            <button type="submit" class="register-btn">
+                <i class="fa fa-user-plus" aria-hidden="true"></i> 注册
+            </button>
+        </form>
+
+        <!-- 底部链接 -->
+        <div class="register-footer">
+            已有账号？<a href="login.html">立即登录</a>
+        </div>
+
+        <!-- 底部版权 -->
+        <div class="register-footer" style="margin-top: 10px;">
+            © 2026 专家决策智能辅助系统 - 华北电力大学
+        </div>
+    </div>
+
+    <!-- 引入Bootstrap JS（使用国内CDN，更稳定） -->
+    <script src="https://cdn.bootcdn.net/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"
+            integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" 
+            crossorigin="anonymous"
+            onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js'"></script>
+    <script>
+        // ========== 核心配置 ==========
+        const API_CONFIG = {
+            // 后端注册接口地址
+            registerUrl: 'http://localhost:5000/api/auth/register',
+            // 请求超时时间（毫秒）
+            timeout: 10000,
+            // 注册成功后跳转页面
+            successRedirect: '/expert_index'
+        };
+
+        // ========== 核心交互逻辑 ==========
+        // 1. 获取DOM元素
+        const registerForm = document.getElementById('registerForm');
+        const usernameInput = document.getElementById('username');
+        const realNameInput = document.getElementById('realName');
+        const passwordInput = document.getElementById('password');
+        const confirmPasswordInput = document.getElementById('confirmPassword');
+        const emailInput = document.getElementById('email');
+        const phoneInput = document.getElementById('phone');
+        const organizationInput = document.getElementById('organization');
+        const messageContainer = document.querySelector('.message-container');
+
+        // 2. 表单提交事件处理
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // 2.1 前端基础校验
+            const username = usernameInput.value.trim();
+            const realName = realNameInput.value.trim();
+            const password = passwordInput.value.trim();
+            const confirmPassword = confirmPasswordInput.value.trim();
+            const email = emailInput.value.trim();
+            const phone = phoneInput.value.trim();
+            const organization = organizationInput.value.trim();
+
+            // 用户名校验
+            if (!username) {
+                showMessage('请输入用户名', 'danger');
+                usernameInput.focus();
+                return;
+            }
+            if (!(/^[a-zA-Z0-9_]{2,20}$/.test(username))) {
+                showMessage('用户名只能包含字母、数字和下划线，长度为2-20位', 'danger');
+                usernameInput.focus();
+                return;
+            }
+
+            // 密码校验
+            if (!password) {
+                showMessage('请输入密码', 'danger');
+                passwordInput.focus();
+                return;
+            }
+            if (password.length < 6 || password.length > 32) {
+                showMessage('密码长度需在6-32位之间', 'danger');
+                passwordInput.focus();
+                return;
+            }
+
+            // 确认密码校验
+            if (password !== confirmPassword) {
+                showMessage('两次输入的密码不一致', 'danger');
+                confirmPasswordInput.focus();
+                return;
+            }
+
+            // 邮箱校验（如果提供）
+            if (email && !(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email))) {
+                showMessage('邮箱格式不正确', 'danger');
+                emailInput.focus();
+                return;
+            }
+
+            // 2.2 禁用注册按钮，防止重复提交
+            const registerBtn = registerForm.querySelector('.register-btn');
+            const originalBtnHtml = registerBtn.innerHTML;
+            registerBtn.disabled = true;
+            registerBtn.innerHTML = '<i class="fa fa-spinner fa-spin" aria-hidden="true"></i> 注册中...';
+
+            try {
+                // 2.3 调用注册接口
+                const registerResult = await submitRegister({
+                    username,
+                    password,
+                    real_name: realName,
+                    email,
+                    phone,
+                    organization
+                });
+
+                if (registerResult.code === 200) {
+                    showMessage('注册成功，即将跳转...', 'success');
+
+                    // 存储Token+角色
+                    localStorage.setItem('token', registerResult.data.token);
+                    localStorage.setItem('userRole', registerResult.data.role);
+                    localStorage.setItem('loginUser', JSON.stringify({
+                        username: username,
+                        role: registerResult.data.role
+                    }));
+
+                    // 跳转到专家首页
+                    setTimeout(() => {
+                        window.location.href = API_CONFIG.successRedirect;
+                    }, 1500);
+                } else {
+                    showMessage(registerResult.msg || '注册失败，请重试', 'danger');
+                }
+            } catch (error) {
+                console.error('注册请求异常：', error);
+                
+                // 根据错误类型显示不同的提示信息
+                if (error.message === 'timeout') {
+                    showMessage('请求超时，请检查网络或稍后重试', 'danger');
+                } else if (error.message === 'network') {
+                    showMessage('网络异常，请检查后端服务是否启动', 'danger');
+                } else if (error.message.includes('用户名已存在')) {
+                    showMessage('用户名已被注册，请更换其他用户名', 'danger');
+                } else if (error.message.includes('邮箱已被使用')) {
+                    showMessage('邮箱已被注册，请更换其他邮箱', 'danger');
+                } else if (error.message.includes('500')) {
+                    showMessage('服务器错误：可能是日志表未创建，请联系管理员', 'danger');
+                } else {
+                    showMessage('注册失败：' + error.message, 'danger');
+                }
+            } finally {
+                registerBtn.disabled = false;
+                registerBtn.innerHTML = originalBtnHtml;
+            }
+        });
+
+        // ========== 核心工具函数 ==========
+        function showMessage(text, type) {
+            const safeText = text.replace(/<|>|&|"|'/g, (match) => {
+                const map = { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' };
+                return map[match];
+            });
+
+            const typeConfig = {
+                success: { class: 'text-success', icon: 'fa-check-circle' },
+                danger: { class: 'text-danger', icon: 'fa-exclamation-circle' },
+                warning: { class: 'text-warning', icon: 'fa-exclamation-triangle' },
+                info: { class: 'text-info', icon: 'fa-info-circle' }
+            };
+
+            const config = typeConfig[type] || typeConfig.danger;
+            messageContainer.innerHTML = `
+                <span class="${config.class}">
+                    <i class="fa ${config.icon}" aria-hidden="true"></i> ${safeText}
+                </span>
+            `;
+
+            if (type !== 'success') {
+                setTimeout(() => {
+                    messageContainer.innerHTML = '';
+                }, 3000);
+            }
+        }
+
+        async function submitRegister(registerData) {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), API_CONFIG.timeout);
+
+            try {
+                const response = await fetch(API_CONFIG.registerUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    signal: controller.signal,
+                    body: JSON.stringify(registerData)
+                });
+
+                clearTimeout(timeoutId);
+
+                // 先尝试解析响应，即使状态码不是200
+                let result;
+                try {
+                    result = await response.json();
+                } catch (e) {
+                    // 如果无法解析JSON，抛出HTTP错误
+                    throw new Error(`HTTP错误，状态码：${response.status}`);
+                }
+
+                // 检查HTTP状态码
+                if (!response.ok) {
+                    // 如果后端返回了错误信息，使用后端的错误信息
+                    if (result && result.msg) {
+                        throw new Error(result.msg);
+                    }
+                    throw new Error(`HTTP错误，状态码：${response.status}`);
+                }
+
+                // 检查业务状态码
+                if (typeof result !== 'object' || result === null || !('code' in result)) {
+                    throw new Error('接口返回格式异常');
+                }
+
+                return result;
+            } catch (error) {
+                clearTimeout(timeoutId);
+
+                if (error.name === 'AbortError') {
+                    throw new Error('timeout');
+                } else if (error.message.includes('Failed to fetch')) {
+                    throw new Error('network');
+                } else {
+                    throw error;
+                }
+            }
+        }
+
+        // 监听回车键提交
+        [usernameInput, passwordInput, confirmPasswordInput].forEach(input => {
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    registerForm.querySelector('.register-btn').click();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

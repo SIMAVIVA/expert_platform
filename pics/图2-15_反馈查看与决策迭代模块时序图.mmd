@@ -1,0 +1,16 @@
+%%{init: {"theme":"default","themeVariables":{"fontFamily":"SimSun, Microsoft YaHei, Arial","fontSize":"14px"}}}%%
+sequenceDiagram
+  participant E as 专家
+  participant EF as 专家端前端
+  participant API as 后端服务
+  participant DB as 数据库
+  E->>EF: 查看反馈详情与历史版本
+  EF->>API: 查询决策详情、反馈与版本信息
+  API->>DB: 查询 decisions、decision_feedback、历史版本
+  DB-->>API: 返回聚合结果
+  API-->>EF: 返回反馈与版本数据
+  E->>EF: 回复反馈或提交迭代版本
+  EF->>API: 提交反馈回复或迭代请求
+  API->>DB: 更新 feedback 回复或插入新版本 decisions
+  DB-->>API: 确认写入
+  API-->>EF: 返回迭代结果

@@ -1,0 +1,13 @@
+%%{init: {"theme":"default","themeVariables":{"fontFamily":"SimSun, Microsoft YaHei, Arial","fontSize":"14px"}}}%%
+sequenceDiagram
+  participant E as 专家
+  participant EF as 专家端前端
+  participant API as 认证服务
+  participant DB as 数据库
+  E->>EF: 填写注册信息或登录凭据
+  EF->>API: 提交注册/登录请求
+  API->>API: 校验用户名、密码与账号状态
+  API->>DB: 查询或写入 users、expert_info
+  DB-->>API: 返回用户记录
+  API-->>EF: 返回注册结果或JWT
+  EF-->>E: 进入系统首页

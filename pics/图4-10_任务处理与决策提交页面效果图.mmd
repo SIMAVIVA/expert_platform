@@ -1,0 +1,14 @@
+%%{init: {"theme":"default","themeVariables":{"fontFamily":"SimSun, Microsoft YaHei, Arial","fontSize":"14px"}}}%%
+flowchart TB
+  subgraph Page["任务处理与决策提交页面结构"]
+    TaskInfo[任务信息区]
+    DecisionForm[决策表单]
+    Terms[词条编辑区]
+    Upload[附件上传区]
+    Submit[提交按钮与结果提示]
+  end
+  TaskInfo --> DecisionForm
+  DecisionForm --> Terms
+  DecisionForm --> Upload
+  Terms --> Submit
+  Upload --> Submit

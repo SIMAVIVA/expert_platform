@@ -1,0 +1,7 @@
+%%{init: {"theme":"default","themeVariables":{"fontFamily":"SimSun, Microsoft YaHei, Arial","fontSize":"14px"}}}%%
+flowchart LR
+  B[浏览器]
+  S[Web应用服务]
+  D[(MySQL数据库)]
+  B <-->|HTTP| S
+  S <-->|SQL| D

@@ -1,0 +1,18 @@
+%%{init: {"theme":"default","themeVariables":{"fontFamily":"SimSun, Microsoft YaHei, Arial","fontSize":"14px"}}}%%
+sequenceDiagram
+  participant M as 管理员
+  participant AF as 管理端前端
+  participant API as 后端服务
+  participant DB as 数据库
+  M->>AF: 查看待审核决策并填写审核意见
+  AF->>API: 提交决策审核请求
+  API->>API: 校验管理员权限与决策状态(pending)
+  API->>DB: 更新 decisions 为 approved/rejected
+  API->>DB: 按审核结果联动更新 tasks 状态
+  DB-->>API: 返回审核处理结果
+  API-->>AF: 返回审核结果与最新状态
+  M->>AF: 对已通过决策执行发布
+  AF->>API: 提交发布请求
+  API->>DB: 更新 decisions 为 published
+  DB-->>API: 确认发布
+  API-->>AF: 返回发布结果

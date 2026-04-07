@@ -1,0 +1,17 @@
+%%{init: {"theme":"default","themeVariables":{"fontFamily":"SimSun, Microsoft YaHei, Arial","fontSize":"14px"}}}%%
+sequenceDiagram
+  participant M as 管理员
+  participant AF as 管理端前端
+  participant API as 后端服务
+  participant DB as 数据库
+  M->>AF: 查看待审核帖子、评论或举报
+  AF->>API: 提交社区治理查询请求
+  API->>DB: 查询 community_topics、community_comments、community_reports
+  DB-->>API: 返回治理对象
+  API-->>AF: 返回审核详情
+  M->>AF: 执行通过、驳回、置顶或举报处理
+  AF->>API: 提交社区治理请求
+  API->>API: 校验对象状态与治理权限
+  API->>DB: 更新帖子、评论、举报或审核规则配置
+  DB-->>API: 确认处理结果
+  API-->>AF: 返回治理结果

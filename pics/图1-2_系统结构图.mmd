@@ -1,0 +1,54 @@
+%%{init: {"theme":"default","themeVariables":{"fontFamily":"SimSun, Microsoft YaHei, Arial","fontSize":"14px"}}}%%
+flowchart TB
+  subgraph Admin[决策智辅端]
+    direction TB
+    subgraph ARow1[ ]
+      direction LR
+      A1[专家管理]
+      A2[团队管理]
+      A3[统计展示]
+    end
+    subgraph ARow2[ ]
+      direction LR
+      A4[任务管理]
+      A5[模板管理]
+      A6[决策审核与发布]
+    end
+    subgraph ARow3[ ]
+      direction LR
+      A7[反馈管理]
+      A8[预警日志通知]
+      A9[社区治理]
+    end
+  end
+
+  subgraph Expert[用户交互端]
+    direction TB
+    subgraph ERow1[ ]
+      direction LR
+      E1[注册登录]
+      E2[资料维护与资质上传]
+      E3[任务接收与协同处理]
+    end
+    subgraph ERow2[ ]
+      direction LR
+      E4[决策提交]
+      E5[反馈查看与决策迭代]
+      E6[统计展示]
+    end
+    subgraph ERow3[ ]
+      direction LR
+      E7[团队管理]
+      E8[好友聊天与消息提醒]
+      E9[社区互动]
+    end
+  end
+
+  A4 --- E3
+  A6 --- E4
+  A7 --- E5
+  A2 --- E7
+  A9 --- E9
+  A3 --- E6
+  A1 --- E2
+  A8 --- E8

@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>消息提醒 - 专家端</title>
+  <!-- AdminLTE 核心CSS（本地优先） -->
+  <link rel="stylesheet" href="/static/css/adminlte.min.css">
+  <!-- Font Awesome 图标 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- jQuery（直接使用 CDN，确保在 AdminLTE 之前加载成功） -->
+  <script src="/static/vendor/jquery/jquery-3.7.1.min.js"></script>
+  <!-- Bootstrap JS（依赖 jQuery，同样使用 CDN） -->
+  <script src="/static/vendor/bootstrap/bootstrap.bundle-4.6.2.min.js"></script>
+  <!-- AdminLTE JS（优先本地，如加载失败再尝试 CDN 备用） -->
+  <script src="/static/js/adminlte.min.js"
+          onerror="this.onerror=null;this.src='/static/js/adminlte.min.js'"></script>
+  <!-- 公共样式 -->
+  <link rel="stylesheet" href="../../css/common.css">
+  <!-- 公共JS -->
+  <script src="../../js/api.js"></script>
+  <script src="../../js/utils.js"></script>
+  <script src="../../js/expert-api.js"></script>
+  <script src="../../js/sidebar.js"></script>
+  <script src="../../js/expert-sidebar.js"></script>
+  
+  <style>
+    body {
+      background-color: #f8f9fa;
+      color: #212529;
+    }
+    .main-sidebar {
+      background-color: #ffffff;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+    }
+    .brand-link {
+      background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+      border-bottom: 1px solid #e9ecef;
+    }
+    .nav-sidebar .nav-link {
+      color: #495057;
+      border-radius: 4px;
+      margin: 2px 10px;
+    }
+    .nav-sidebar .nav-link:hover {
+      background-color: #e9ecef;
+      color: #212529;
+    }
+    .nav-sidebar .nav-link.active {
+      background-color: #4e73df;
+      color: #fff;
+    }
+    .main-header {
+      background-color: #ffffff;
+      border-bottom: 1px solid #e9ecef;
+    }
+    .main-header .navbar-nav .nav-link {
+      color: #495057;
+    }
+    .content-wrapper {
+      background-color: #f8f9fa;
+      padding: 20px 15px;
+    }
+    
+    /* 消息卡片样式 */
+    .message-card {
+      border-left: 4px solid #4e73df;
+      margin-bottom: 15px;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      background-color: #fff;
+    }
+    .message-card:hover {
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      transform: translateY(-2px);
+    }
+    .message-card.unread {
+      border-left-color: #28a745;
+      background-color: #f0f8ff;
+    }
+    .message-card.selected {
+      border-left-color: #ffc107;
+      background-color: #fffbf0;
+    }
+    .message-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: #fff;
+      margin-right: 15px;
+    }
+    .message-icon.reply { background-color: #17a2b8; }
+    .message-icon.mention { background-color: #ffc107; }
+    .message-icon.like { background-color: #dc3545; }
+    .message-icon.review { background-color: #6f42c1; }
+    .message-icon.task { background-color: #28a745; }
+    .message-icon.decision { background-color: #007bff; }
+    .message-icon.team { background-color: #20c997; }
+    .message-icon.friend { background-color: #fd7e14; }
+    .message-icon.system { background-color: #6c757d; }
+    
+    .message-content {
+      flex: 1;
+    }
+    .message-title {
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #212529;
+    }
+    .message-preview {
+      color: #6c757d;
+      font-size: 14px;
+      margin-bottom: 5px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+    .message-meta {
+      font-size: 12px;
+      color: #adb5bd;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .message-time {
+      margin-left: auto;
+    }
+    .unread-badge {
+      background-color: #dc3545;
+      color: #fff;
+      border-radius: 10px;
+      padding: 2px 6px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    
+    /* 筛选面板 */
+    .filter-panel {
+      background-color: #fff;
+      padding: 15px;
+      border-radius: 4px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    
+    /* 消息详情面板 */
+    .message-detail-panel {
+      background-color: #fff;
+      padding: 20px;
+      border-radius: 4px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      margin-top: 20px;
+      display: none;
+    }
+    .message-detail-panel.show {
+      display: block;
+    }
+    .message-detail-header {
+      border-bottom: 1px solid #e9ecef;
+      padding-bottom: 15px;
+      margin-bottom: 15px;
+    }
+    .message-detail-content {
+      line-height: 1.6;
+      color: #495057;
+    }
+    .message-detail-actions {
+      margin-top: 20px;
+      padding-top: 15px;
+      border-top: 1px solid #e9ecef;
+    }
+    
+    /* 空状态 */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #6c757d;
+    }
+    .empty-state i {
+      font-size: 64px;
+      margin-bottom: 20px;
+      opacity: 0.5;
+    }
+    
+    /* 加载状态 */
+    .loading-state {
+      text-align: center;
+      padding: 40px;
+      color: #6c757d;
+    }
+    
+    /* 批量操作栏 */
+    .batch-actions {
+      background-color: #fff;
+      padding: 10px 15px;
+      border-radius: 4px;
+      margin-bottom: 15px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .batch-actions.show {
+      display: flex;
+    }
+    
+    /* 消息统计 */
+    .message-stats {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      flex: 1;
+      background-color: #fff;
+      padding: 15px;
+      border-radius: 4px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    .stat-card .stat-value {
+      font-size: 24px;
+      font-weight: 600;
+      color: #4e73df;
+      margin-bottom: 5px;
+    }
+    .stat-card .stat-label {
+      font-size: 14px;
+      color: #6c757d;
+    }
+  </style>
+</head>
+<body class="hold-transition sidebar-mini layout-fixed">
+  <div class="wrapper">
+    <!-- 导航栏 -->
+    <nav class="main-header navbar navbar-expand navbar-white navbar-light">
+      <ul class="navbar-nav">
+        <li class="nav-item">
+          <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+        </li>
+        <li class="nav-item d-none d-sm-inline-block">
+          <a href="../expert_index.html" class="nav-link">首页</a>
+        </li>
+        <li class="nav-item d-none d-sm-inline-block">
+          <a href="#" class="nav-link active">消息提醒</a>
+        </li>
+      </ul>
+      <ul class="navbar-nav ml-auto">
+        <li class="nav-item">
+          <a class="nav-link" href="#" onclick="logout(); return false;">
+            <i class="fas fa-sign-out-alt"></i> 退出
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- 侧边栏 -->
+    <aside class="main-sidebar sidebar-dark-primary elevation-4">
+      <a href="../expert_index.html" class="brand-link">
+        <span class="brand-text font-weight-light">专家决策系统</span>
+      </a>
+      <div class="sidebar">
+        <nav class="mt-2" id="expert-sidebar-nav"></nav>
+      </div>
+    </aside>
+
+    <!-- 内容区域 -->
+    <div class="content-wrapper">
+      <div class="content-header">
+        <div class="container-fluid">
+          <div class="row mb-2">
+            <div class="col-sm-6">
+              <h1 class="m-0">消息提醒</h1>
+            </div>
+            <div class="col-sm-6">
+              <ol class="breadcrumb float-sm-right">
+                <li class="breadcrumb-item"><a href="../expert_index.html">首页</a></li>
+                <li class="breadcrumb-item active">消息提醒</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="content">
+        <div class="container-fluid">
+          <!-- 消息统计 -->
+          <div class="message-stats" id="message-stats">
+            <div class="stat-card">
+              <div class="stat-value" id="stat-total">0</div>
+              <div class="stat-label">全部消息</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="stat-unread">0</div>
+              <div class="stat-label">未读消息</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="stat-today">0</div>
+              <div class="stat-label">今日消息</div>
+            </div>
+          </div>
+
+          <!-- 批量操作栏 -->
+          <div class="batch-actions" id="batch-actions">
+            <span id="selected-count">已选择 0 条消息</span>
+            <button class="btn btn-sm btn-primary" onclick="batchMarkAsRead()">
+              <i class="fas fa-check"></i> 标记已读
+            </button>
+            <button class="btn btn-sm btn-danger" onclick="batchDelete()">
+              <i class="fas fa-trash"></i> 删除
+            </button>
+            <button class="btn btn-sm btn-secondary ml-auto" onclick="clearSelection()">
+              <i class="fas fa-times"></i> 取消选择
+            </button>
+          </div>
+
+          <!-- 筛选面板 -->
+          <div class="filter-panel">
+            <div class="row">
+              <div class="col-md-3">
+                <div class="form-group">
+                  <label>消息类型</label>
+                  <select class="form-control" id="filter-type" onchange="loadMessages()">
+                    <option value="">全部类型</option>
+                    <option value="reply">回复消息</option>
+                    <option value="mention">@消息</option>
+                    <option value="like">点赞消息</option>
+                    <option value="review">审核结果</option>
+                    <option value="task">任务通知</option>
+                    <option value="decision">决策通知</option>
+                    <option value="team">团队通知</option>
+                    <option value="friend">好友通知</option>
+                    <option value="system">系统通知</option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="form-group">
+                  <label>消息状态</label>
+                  <select class="form-control" id="filter-status" onchange="loadMessages()">
+                    <option value="">全部状态</option>
+                    <option value="unread">未读</option>
+                    <option value="read">已读</option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-md-2">
+                <div class="form-group">
+                  <label>开始日期</label>
+                  <input type="date" class="form-control" id="filter-start-date" onchange="loadMessages()">
+                </div>
+              </div>
+              <div class="col-md-2">
+                <div class="form-group">
+                  <label>结束日期</label>
+                  <input type="date" class="form-control" id="filter-end-date" onchange="loadMessages()">
+                </div>
+              </div>
+              <div class="col-md-2">
+                <div class="form-group">
+                  <label>搜索</label>
+                  <div class="input-group">
+                    <input type="text" class="form-control" id="filter-search" placeholder="搜索消息内容..." onkeypress="if(event.key==='Enter') loadMessages()">
+                    <div class="input-group-append">
+                      <button class="btn btn-primary" onclick="loadMessages()">
+                        <i class="fas fa-search"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-12">
+                <button class="btn btn-sm btn-secondary" onclick="resetFilters()">
+                  <i class="fas fa-redo"></i> 重置筛选
+                </button>
+                <button class="btn btn-sm btn-success ml-2" onclick="markAllAsRead()">
+                  <i class="fas fa-check-double"></i> 全部标记已读
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 消息列表 -->
+          <div class="card">
+            <div class="card-body" id="messages-container">
+              <div class="loading-state">
+                <i class="fas fa-spinner fa-spin"></i> 加载中...
+              </div>
+            </div>
+          </div>
+
+          <!-- 分页 -->
+          <div class="row mt-3">
+            <div class="col-md-12">
+              <nav aria-label="消息分页">
+                <ul class="pagination justify-content-center" id="pagination">
+                </ul>
+              </nav>
+            </div>
+          </div>
+
+          <!-- 消息详情面板 -->
+          <div class="message-detail-panel" id="message-detail-panel">
+            <div class="message-detail-header">
+              <h5 id="detail-title"></h5>
+              <div class="message-meta">
+                <span id="detail-type"></span>
+                <span id="detail-time"></span>
+                <span id="detail-status"></span>
+              </div>
+            </div>
+            <div class="message-detail-content" id="detail-content">
+            </div>
+            <div class="message-detail-actions">
+              <button class="btn btn-primary" id="detail-jump-btn" onclick="jumpToRelated()">
+                <i class="fas fa-external-link-alt"></i> 跳转到相关页面
+              </button>
+              <button class="btn btn-success" id="detail-mark-read-btn" onclick="markCurrentAsRead()" style="display: none;">
+                <i class="fas fa-check"></i> 标记为已读
+              </button>
+              <button class="btn btn-danger" id="detail-delete-btn" onclick="deleteCurrentMessage()">
+                <i class="fas fa-trash"></i> 删除消息
+              </button>
+              <button class="btn btn-secondary" onclick="closeDetailPanel()">
+                <i class="fas fa-times"></i> 关闭
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // 全局变量
+    let currentPage = 1;
+    let perPage = 20;
+    let totalPages = 1;
+    let selectedMessages = new Set();
+    let currentMessage = null;
+    let messagePollingInterval = null;
+
+    // 消息类型配置
+    const messageTypeConfig = {
+      'reply': { icon: 'fa-reply', label: '回复消息', color: 'reply' },
+      'mention': { icon: 'fa-at', label: '@消息', color: 'mention' },
+      'like': { icon: 'fa-heart', label: '点赞消息', color: 'like' },
+      'review': { icon: 'fa-check-circle', label: '审核结果', color: 'review' },
+      'task': { icon: 'fa-tasks', label: '任务通知', color: 'task' },
+      'decision': { icon: 'fa-file-alt', label: '决策通知', color: 'decision' },
+      'team': { icon: 'fa-users', label: '团队通知', color: 'team' },
+      'friend': { icon: 'fa-user-plus', label: '好友通知', color: 'friend' },
+      'system': { icon: 'fa-bell', label: '系统通知', color: 'system' }
+    };
+
+    // 页面加载完成后初始化
+    $(document).ready(function() {
+      if (typeof checkAuth === 'function' && !checkAuth()) {
+        return;
+      }
+      loadMessageStats();
+      loadMessages();
+      startMessagePolling();
+    });
+
+    // 加载消息统计
+    async function loadMessageStats() {
+      try {
+        const response = await getMessageStats();
+        if (response.code === 200 && response.data) {
+          const stats = response.data;
+          const unread = Number(stats.unread) || 0;
+          $('#stat-total').text(stats.total || 0);
+          $('#stat-unread').text(unread);
+          $('#stat-today').text(stats.today || 0);
+          updateSidebarMessageBadge(unread);
+        }
+      } catch (error) {
+        console.error('加载消息统计失败:', error);
+      }
+    }
+
+    // 同步侧边栏“消息提醒”角标
+    function updateSidebarMessageBadge(unread) {
+      const badge = document.getElementById('message-count');
+      if (!badge) return;
+      if (unread > 0) {
+        badge.textContent = unread > 99 ? '99+' : String(unread);
+        badge.style.display = 'inline-block';
+      } else {
+        badge.textContent = '';
+        badge.style.display = 'none';
+      }
+    }
+
+    // 加载消息列表
+    async function loadMessages(page = 1) {
+      currentPage = page;
+      selectedMessages.clear();
+      updateBatchActions();
+
+      const type = $('#filter-type').val();
+      const status = $('#filter-status').val();
+      const startDate = $('#filter-start-date').val();
+      const endDate = $('#filter-end-date').val();
+      const search = $('#filter-search').val();
+
+      $('#messages-container').html('<div class="loading-state"><i class="fas fa-spinner fa-spin"></i> 加载中...</div>');
+
+      try {
+        const response = await getMessages(currentPage, perPage, type, status, startDate, endDate, search);
+        
+        if (response.code === 200 && response.data) {
+          const messages = response.data.list || [];
+          totalPages = response.data.total_pages || 1;
+
+          if (messages.length === 0) {
+            $('#messages-container').html(`
+              <div class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <p>暂无消息</p>
+              </div>
+            `);
+          } else {
+            renderMessages(messages);
+            renderPagination();
+          }
+
+          // 更新统计
+          loadMessageStats();
+        } else {
+          showToast(response.msg || '加载消息失败', 'error');
+          $('#messages-container').html(`
+            <div class="empty-state">
+              <i class="fas fa-exclamation-triangle"></i>
+              <p>${response.msg || '加载消息失败'}</p>
+            </div>
+          `);
+        }
+      } catch (error) {
+        console.error('加载消息失败:', error);
+        showToast('加载消息失败：' + error.message, 'error');
+        $('#messages-container').html(`
+          <div class="empty-state">
+            <i class="fas fa-exclamation-triangle"></i>
+            <p>加载消息失败</p>
+          </div>
+        `);
+      }
+    }
+
+    // 格式化时间
+    function formatTime(timeStr) {
+      if (!timeStr) return '';
+      
+      const time = new Date(timeStr);
+      const now = new Date();
+      const diff = now - time;
+      const minutes = Math.floor(diff / 1000 / 60);
+      const hours = Math.floor(minutes / 60);
+      const days = Math.floor(hours / 24);
+      
+      if (minutes < 1) {
+        return '刚刚';
+      } else if (minutes < 60) {
+        return `${minutes}分钟前`;
+      } else if (hours < 24) {
+        return `${hours}小时前`;
+      } else if (days < 7) {
+        return `${days}天前`;
+      } else {
+        return formatDate(timeStr, 'YYYY-MM-DD HH:mm');
+      }
+    }
+
+    // 渲染消息列表
+    function renderMessages(messages) {
+      const html = messages.map(msg => {
+        const typeConfig = messageTypeConfig[msg.type] || messageTypeConfig['system'];
+        const isUnread = msg.status === 'unread' || msg.status === 'unread';
+        const timeStr = formatTime(msg.create_time || msg.create_time || msg.created_at);
+        const isSelected = selectedMessages.has(msg.id);
+
+        return `
+          <div class="card message-card ${isUnread ? 'unread' : ''} ${isSelected ? 'selected' : ''}" 
+               onclick="toggleMessageSelection(${msg.id}, event)" 
+               data-message-id="${msg.id}">
+            <div class="card-body d-flex align-items-start">
+              <div class="form-check mr-3" style="margin-top: 5px;">
+                <input class="form-check-input" type="checkbox" 
+                       ${isSelected ? 'checked' : ''} 
+                       onclick="event.stopPropagation(); toggleMessageSelection(${msg.id}, event)">
+              </div>
+              <div class="message-icon ${typeConfig.color}">
+                <i class="fas ${typeConfig.icon}"></i>
+              </div>
+              <div class="message-content" onclick="viewMessageDetail(${msg.id}, event)">
+                <div class="message-title">
+                  ${escapeHtml(msg.title || msg.content || '无标题')}
+                  ${isUnread ? '<span class="unread-badge ml-2">未读</span>' : ''}
+                </div>
+                <div class="message-preview">
+                  ${escapeHtml((msg.content || msg.message || '').substring(0, 100))}
+                </div>
+                <div class="message-meta">
+                  <span class="badge badge-secondary">${typeConfig.label}</span>
+                  ${msg.sender_name ? `<span>来自：${escapeHtml(msg.sender_name)}</span>` : ''}
+                  <span class="message-time">${timeStr}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      $('#messages-container').html(html);
+    }
+
+    // 渲染分页
+    function renderPagination() {
+      if (totalPages <= 1) {
+        $('#pagination').html('');
+        return;
+      }
+
+      let paginationHtml = '';
+      
+      // 上一页
+      paginationHtml += `
+        <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+          <a class="page-link" href="#" onclick="loadMessages(${currentPage - 1}); return false;">上一页</a>
+        </li>
+      `;
+
+      // 页码
+      const maxVisible = 5;
+      let startPage = Math.max(1, currentPage - Math.floor(maxVisible / 2));
+      let endPage = Math.min(totalPages, startPage + maxVisible - 1);
+      
+      if (endPage - startPage < maxVisible - 1) {
+        startPage = Math.max(1, endPage - maxVisible + 1);
+      }
+
+      if (startPage > 1) {
+        paginationHtml += `<li class="page-item"><a class="page-link" href="#" onclick="loadMessages(1); return false;">1</a></li>`;
+        if (startPage > 2) {
+          paginationHtml += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
+        }
+      }
+
+      for (let i = startPage; i <= endPage; i++) {
+        paginationHtml += `
+          <li class="page-item ${i === currentPage ? 'active' : ''}">
+            <a class="page-link" href="#" onclick="loadMessages(${i}); return false;">${i}</a>
+          </li>
+        `;
+      }
+
+      if (endPage < totalPages) {
+        if (endPage < totalPages - 1) {
+          paginationHtml += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
+        }
+        paginationHtml += `<li class="page-item"><a class="page-link" href="#" onclick="loadMessages(${totalPages}); return false;">${totalPages}</a></li>`;
+      }
+
+      // 下一页
+      paginationHtml += `
+        <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+          <a class="page-link" href="#" onclick="loadMessages(${currentPage + 1}); return false;">下一页</a>
+        </li>
+      `;
+
+      $('#pagination').html(paginationHtml);
+    }
+
+    // 切换消息选择状态
+    function toggleMessageSelection(messageId, event) {
+      if (event) {
+        event.stopPropagation();
+      }
+      
+      if (selectedMessages.has(messageId)) {
+        selectedMessages.delete(messageId);
+      } else {
+        selectedMessages.add(messageId);
+      }
+      
+      updateBatchActions();
+      updateMessageCardSelection(messageId);
+    }
+
+    // 更新消息卡片选择状态
+    function updateMessageCardSelection(messageId) {
+      const card = $(`.message-card[data-message-id="${messageId}"]`);
+      const checkbox = card.find('.form-check-input');
+      
+      if (selectedMessages.has(messageId)) {
+        card.addClass('selected');
+        checkbox.prop('checked', true);
+      } else {
+        card.removeClass('selected');
+        checkbox.prop('checked', false);
+      }
+    }
+
+    // 更新批量操作栏
+    function updateBatchActions() {
+      const count = selectedMessages.size;
+      if (count > 0) {
+        $('#batch-actions').addClass('show');
+        $('#selected-count').text(`已选择 ${count} 条消息`);
+      } else {
+        $('#batch-actions').removeClass('show');
+      }
+    }
+
+    // 清除选择
+    function clearSelection() {
+      selectedMessages.clear();
+      updateBatchActions();
+      $('.message-card').removeClass('selected');
+      $('.form-check-input').prop('checked', false);
+    }
+
+    // 查看消息详情
+    async function viewMessageDetail(messageId, event) {
+      if (event) {
+        event.stopPropagation();
+      }
+
+      try {
+        const response = await getMessageDetail(messageId);
+        
+        if (response.code === 200 && response.data) {
+          const msg = response.data;
+          currentMessage = msg;
+          
+          const typeConfig = messageTypeConfig[msg.type] || messageTypeConfig['system'];
+          const timeStr = formatTime(msg.create_time || msg.created_at);
+          
+          // 填充详情面板
+          $('#detail-title').text(msg.title || msg.content || '无标题');
+          $('#detail-type').html(`<span class="badge badge-secondary">${typeConfig.label}</span>`);
+          $('#detail-time').text(timeStr);
+          $('#detail-status').html(msg.status === 'unread' ? '<span class="badge badge-success">未读</span>' : '<span class="badge badge-secondary">已读</span>');
+          $('#detail-content').html(escapeHtml(msg.content || msg.message || '无内容').replace(/\n/g, '<br>'));
+          
+          // 显示/隐藏标记已读按钮
+          if (msg.status === 'unread') {
+            $('#detail-mark-read-btn').show();
+          } else {
+            $('#detail-mark-read-btn').hide();
+          }
+          
+          // 设置跳转按钮
+          if (msg.related_id && msg.related_type) {
+            $('#detail-jump-btn').show().data('related-type', msg.related_type).data('related-id', msg.related_id);
+          } else {
+            $('#detail-jump-btn').hide();
+          }
+          
+          // 显示详情面板
+          $('#message-detail-panel').addClass('show');
+          
+          // 如果消息未读，自动标记为已读
+          if (msg.status === 'unread') {
+            markMessagesAsRead([messageId]);
+          }
+        } else {
+          showToast(response.msg || '加载消息详情失败', 'error');
+        }
+      } catch (error) {
+        console.error('加载消息详情失败:', error);
+        showToast('加载消息详情失败：' + error.message, 'error');
+      }
+    }
+
+    // 标记当前消息为已读
+    async function markCurrentAsRead() {
+      if (!currentMessage) return;
+      
+      try {
+        const response = await markMessagesAsRead([currentMessage.id]);
+        if (response.code === 200) {
+          showToast('标记为已读成功', 'success');
+          currentMessage.status = 'read';
+          $('#detail-status').html('<span class="badge badge-secondary">已读</span>');
+          $('#detail-mark-read-btn').hide();
+          loadMessages(currentPage); // 刷新列表
+          loadMessageStats(); // 更新统计
+        } else {
+          showToast(response.msg || '标记为已读失败', 'error');
+        }
+      } catch (error) {
+        console.error('标记为已读失败:', error);
+        showToast('标记为已读失败：' + error.message, 'error');
+      }
+    }
+
+    // 删除当前消息
+    async function deleteCurrentMessage() {
+      if (!currentMessage) return;
+      
+      if (!confirm('确定要删除这条消息吗？')) {
+        return;
+      }
+      
+      try {
+        const response = await deleteMessages([currentMessage.id]);
+        if (response.code === 200) {
+          showToast('删除消息成功', 'success');
+          closeDetailPanel();
+          loadMessages(currentPage); // 刷新列表
+          loadMessageStats(); // 更新统计
+        } else {
+          showToast(response.msg || '删除消息失败', 'error');
+        }
+      } catch (error) {
+        console.error('删除消息失败:', error);
+        showToast('删除消息失败：' + error.message, 'error');
+      }
+    }
+
+    // 批量标记为已读
+    async function batchMarkAsRead() {
+      if (selectedMessages.size === 0) {
+        showToast('请先选择要标记的消息', 'warning');
+        return;
+      }
+      
+      try {
+        const messageIds = Array.from(selectedMessages);
+        const response = await markMessagesAsRead(messageIds);
+        if (response.code === 200) {
+          showToast(`已标记 ${messageIds.length} 条消息为已读`, 'success');
+          clearSelection();
+          loadMessages(currentPage); // 刷新列表
+          loadMessageStats(); // 更新统计
+        } else {
+          showToast(response.msg || '标记为已读失败', 'error');
+        }
+      } catch (error) {
+        console.error('批量标记为已读失败:', error);
+        showToast('批量标记为已读失败：' + error.message, 'error');
+      }
+    }
+
+    // 批量删除
+    async function batchDelete() {
+      if (selectedMessages.size === 0) {
+        showToast('请先选择要删除的消息', 'warning');
+        return;
+      }
+      
+      if (!confirm(`确定要删除选中的 ${selectedMessages.size} 条消息吗？`)) {
+        return;
+      }
+      
+      try {
+        const messageIds = Array.from(selectedMessages);
+        const response = await deleteMessages(messageIds);
+        if (response.code === 200) {
+          showToast(`已删除 ${messageIds.length} 条消息`, 'success');
+          clearSelection();
+          loadMessages(currentPage); // 刷新列表
+          loadMessageStats(); // 更新统计
+        } else {
+          showToast(response.msg || '删除消息失败', 'error');
+        }
+      } catch (error) {
+        console.error('批量删除失败:', error);
+        showToast('批量删除失败：' + error.message, 'error');
+      }
+    }
+
+    // 全部标记为已读
+    async function markAllAsRead() {
+      if (!confirm('确定要将所有消息标记为已读吗？')) {
+        return;
+      }
+      
+      try {
+        const response = await markAllMessagesAsRead();
+        if (response.code === 200) {
+          showToast('已将所有消息标记为已读', 'success');
+          loadMessages(currentPage); // 刷新列表
+          loadMessageStats(); // 更新统计
+        } else {
+          showToast(response.msg || '标记为已读失败', 'error');
+        }
+      } catch (error) {
+        console.error('全部标记为已读失败:', error);
+        showToast('全部标记为已读失败：' + error.message, 'error');
+      }
+    }
+
+    // 重置筛选条件
+    function resetFilters() {
+      $('#filter-type').val('');
+      $('#filter-status').val('');
+      $('#filter-start-date').val('');
+      $('#filter-end-date').val('');
+      $('#filter-search').val('');
+      loadMessages(1);
+    }
+
+    // 跳转到相关页面
+    function jumpToRelated() {
+      if (!currentMessage) return;
+      
+      const relatedType = $('#detail-jump-btn').data('related-type');
+      const relatedId = $('#detail-jump-btn').data('related-id');
+      
+      if (!relatedType || !relatedId) {
+        showToast('该消息没有关联对象', 'warning');
+        return;
+      }
+      
+      // 根据类型跳转到不同页面
+      const jumpMap = {
+        'topic': `../expert/community.html?topic_id=${relatedId}`,
+        'comment': `../expert/community.html?comment_id=${relatedId}`,
+        'task': `../expert/tasks.html?task_id=${relatedId}`,
+        'decision': `../expert/decisions.html?decision_id=${relatedId}`,
+        'team': `../expert/teams.html?team_id=${relatedId}`,
+        'friend': `../expert/friends.html?friend_id=${relatedId}`,
+        'friend_request': `../expert/friends.html?tab=requests`
+      };
+      
+      const url = jumpMap[relatedType];
+      if (url) {
+        window.location.href = url;
+      } else {
+        showToast('未知的关联类型', 'warning');
+      }
+    }
+
+    // 关闭详情面板
+    function closeDetailPanel() {
+      $('#message-detail-panel').removeClass('show');
+      currentMessage = null;
+    }
+
+    // 开始消息轮询（作为WebSocket的占位）
+    function startMessagePolling() {
+      // 每30秒轮询一次新消息
+      messagePollingInterval = setInterval(() => {
+        loadMessageStats(); // 更新统计
+        // 如果当前没有筛选未读消息，则刷新列表
+        if ($('#filter-status').val() !== 'unread') {
+          loadMessages(currentPage);
+        }
+      }, 30000);
+    }
+
+    // 页面卸载时清理定时器
+    $(window).on('beforeunload', function() {
+      if (messagePollingInterval) {
+        clearInterval(messagePollingInterval);
+      }
+    });
+  </script>
+</body>
+</html>
+      
