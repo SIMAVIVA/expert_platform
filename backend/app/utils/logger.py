@@ -20,39 +20,58 @@ FORMATTER = logging.Formatter(
     '[%(asctime)s] [%(levelname)s] [%(module)s:%(lineno)d] - %(message)s'
 )
 
+
+def _attach_handler_safely(logger, file_handler_factory):
+    """
+    Attach file handler safely.
+    If file handler initialization fails (e.g. permission denied),
+    fallback to a StreamHandler so app startup is not blocked.
+    """
+    if logger.handlers:
+        return
+    try:
+        handler = file_handler_factory()
+    except Exception:
+        handler = logging.StreamHandler()
+    handler.setFormatter(FORMATTER)
+    logger.addHandler(handler)
+
 # 操作日志记录器
 operation_logger = logging.getLogger('operation')
 operation_logger.setLevel(logging.INFO)
-operation_handler = TimedRotatingFileHandler(
-    os.path.join(LOG_DIR, 'operation.log'),
-    when='midnight',
-    interval=1,
-    backupCount=30
+_attach_handler_safely(
+    operation_logger,
+    lambda: TimedRotatingFileHandler(
+        os.path.join(LOG_DIR, 'operation.log'),
+        when='midnight',
+        interval=1,
+        backupCount=30
+    )
 )
-operation_handler.setFormatter(FORMATTER)
-operation_logger.addHandler(operation_handler)
 
 # 系统日志记录器
 system_logger = logging.getLogger('system')
 system_logger.setLevel(logging.INFO)
-system_handler = RotatingFileHandler(
-    os.path.join(LOG_DIR, 'system.log'),
-    maxBytes=10 * 1024 * 1024,  # 10MB
-    backupCount=10
+_attach_handler_safely(
+    system_logger,
+    lambda: RotatingFileHandler(
+        os.path.join(LOG_DIR, 'system.log'),
+        maxBytes=10 * 1024 * 1024,  # 10MB
+        backupCount=10
+    )
 )
-system_handler.setFormatter(FORMATTER)
-system_logger.addHandler(system_handler)
 
 # 错误日志记录器
 error_logger = logging.getLogger('error')
 error_logger.setLevel(logging.ERROR)
-error_handler = RotatingFileHandler(
-    os.path.join(LOG_DIR, 'error.log'),
-    maxBytes=10 * 1024 * 1024,  # 10MB
-    backupCount=20
+_attach_handler_safely(
+    error_logger,
+    lambda: RotatingFileHandler(
+        os.path.join(LOG_DIR, 'error.log'),
+        maxBytes=10 * 1024 * 1024,  # 10MB
+        backupCount=20
+    )
 )
-error_handler.setFormatter(FORMATTER)
-error_logger.addHandler(error_handler)
 
 
 def log_operation(user_id, username, action, module, details=None):
